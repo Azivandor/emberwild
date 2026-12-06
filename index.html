@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Emberwild</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="labels"></div>
+<div id="vignette"></div>
+
+<div id="hud" class="hidden">
+  <div id="stats" class="panel">
+    <div class="name">Wanderer <span class="lvl">Lv <span id="lvl">1</span></span></div>
+    <div class="bar hp"><div class="fill" id="hpFill"></div><span id="hpText"></span></div>
+    <div class="bar mp"><div class="fill" id="mpFill"></div><span id="mpText"></span></div>
+    <div class="bar xp"><div class="fill" id="xpFill"></div></div>
+    <div class="gold"><span class="coin"></span><span id="gold">0</span> gold</div>
+  </div>
+
+  <div id="mapwrap" class="panel"><canvas id="minimap" width="180" height="180"></canvas></div>
+
+  <div id="quest" class="panel">
+    <div class="qhead">Quest</div>
+    <div class="qtitle" id="qTitle"></div>
+    <div id="qText"></div>
+  </div>
+
+  <div id="bossbar" class="hidden">
+    <div class="bname">Grukk, the Troll King</div>
+    <div class="bar boss"><div class="fill" id="bossFill"></div></div>
+  </div>
+
+  <div id="actions">
+    <div class="slot" id="slotAtk"><div class="key">LMB / J</div><div class="ico sword"></div><div class="lbl">Strike</div></div>
+    <div class="slot" id="slotFire"><div class="key">Q / RMB</div><div class="ico fire"></div><div class="lbl">Fireball</div><div class="cd" id="fireCd"></div></div>
+    <div class="slot" id="slotPot"><div class="key">R</div><div class="ico potion"></div><div class="lbl">Potion &times;<span id="potCount">0</span></div></div>
+  </div>
+
+  <div id="prompt" class="hidden"></div>
+  <div id="toast"></div>
+  <div id="help">WASD move &middot; Shift sprint &middot; Space jump &middot; Click to look with mouse (Esc to release) or hold right mouse &middot; Wheel zoom &middot; E talk</div>
+</div>
+
+<div id="dialog" class="hidden">
+  <div class="speaker" id="dSpeaker"></div>
+  <div id="dText"></div>
+  <div class="hint">E, Space or click to continue</div>
+</div>
+
+<div id="death" class="hidden"><h2>You have fallen</h2><p>The embers of Ashvale call you back&hellip;</p></div>
+
+<div id="title">
+  <div class="card">
+    <h1>Emberwild</h1>
+    <p class="sub">A small fantasy adventure</p>
+    <p class="story">The village of Ashvale is beset by goblins, wolves and worse. Elder Maren seeks a champion.</p>
+    <div class="buttons">
+      <button id="btnContinue" class="hidden">Continue</button>
+      <button id="btnNew">New Journey</button>
+    </div>
+    <table class="controls">
+      <tr><td>WASD</td><td>Move</td><td>Shift</td><td>Sprint</td></tr>
+      <tr><td>Mouse</td><td>Look (click to lock)</td><td>Space</td><td>Jump</td></tr>
+      <tr><td>LMB / J</td><td>Sword strike</td><td>Q / RMB</td><td>Fireball</td></tr>
+      <tr><td>R</td><td>Drink potion</td><td>E</td><td>Talk</td></tr>
+    </table>
+    <p class="tip">Tip: jump to dodge the Troll King's ground slam.</p>
+  </div>
+</div>
+
+<div id="loading">Loading the wilds&hellip;</div>
+<script type="module" src="main.js"></script>
+</body>
+</html>
