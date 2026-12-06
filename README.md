@@ -5,14 +5,16 @@ colorFrom: yellow
 colorTo: red
 sdk: static
 pinned: false
-short_description: A small single-player 3D fantasy RPG in the browser
+short_description: A single-player 3D fantasy RPG in the browser
 ---
 
 # Emberwild
 
-A small single-player 3D fantasy RPG built with Three.js. It runs entirely in the browser and needs no build step.
+A single-player 3D fantasy RPG built with Three.js and TypeScript. It runs entirely in the browser.
 
 Save the village of Ashvale: take quests from Elder Maren, clear the goblin camps, hunt the wolves and defeat Grukk, the Troll King.
+
+**Play:** https://huggingface.co/spaces/Azivandor/emberwild
 
 ## Controls
 
@@ -28,10 +30,21 @@ Save the village of Ashvale: take quests from Elder Maren, clear the goblin camp
 | E | Talk |
 | Wheel | Zoom |
 
-Progress is saved in the browser's localStorage.
+Progress is saved in the browser.
 
-## Files
+## Development
 
-- `index.html`, `style.css`: page and HUD
-- `main.js`: the whole game (world generation, combat, AI, quests, audio)
-- `lib/`: vendored Three.js r187 (MIT license, see `lib/THREE-LICENSE`)
+Requires Node.js 20 or later.
+
+```bash
+npm install
+npm run dev        # local dev server at http://localhost:8123
+npm run build      # type-check and build to dist/
+npm run smoke      # automated playthrough in headless Chromium (needs Playwright)
+npm run deploy     # build, smoke test, then upload dist/ to the Hugging Face Space
+```
+
+Game content (places, enemies, spawns, NPCs, items, quests) lives in `src/data/*.json`.
+The plan and roadmap are in [`docs/DESIGN.md`](docs/DESIGN.md).
+
+Three.js is MIT licensed.

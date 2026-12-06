@@ -1,0 +1,7 @@
+{
+  "village": { "name": "Ashvale", "kind": "village", "x": 0, "z": 0, "flat": { "r": 26, "R": 48, "h": 2 }, "mapLabel": true },
+  "campA": { "name": "Goblin camp", "kind": "goblinCamp", "x": 64, "z": 70, "flat": { "r": 13, "R": 28, "h": 3 } },
+  "campB": { "name": "Goblin camp", "kind": "goblinCamp", "x": -86, "z": 82, "flat": { "r": 13, "R": 28, "h": 3 } },
+  "den": { "name": "Wolf den", "kind": "den", "x": -92, "z": -72, "flat": { "r": 14, "R": 30, "h": 2.5 } },
+  "ruins": { "name": "Ruins", "kind": "ruins", "x": 112, "z": -112, "flat": { "r": 20, "R": 38, "h": 4 }, "mapLabel": true }
+}

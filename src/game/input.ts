@@ -1,0 +1,60 @@
+import { initAudio } from '../audio/sfx';
+import { canvas } from '../engine/renderer';
+import { $ } from '../ui/dom';
+import { addPitch, cam } from './camera';
+import { castFireball, startAttack } from './combat';
+import { advanceDialog } from './dialog';
+import { useItem } from './items';
+import { keys } from './keys';
+import { nearestNpc } from './npcs';
+import { player } from './player';
+import { talkTo } from './quests';
+import { state } from './state';
+
+function tryTalk() {
+  if (player.dead) return;
+  const n = nearestNpc(player.pos);
+  if (n) talkTo(n.id);
+}
+
+export function initInput(): void {
+  addEventListener('keydown', e => {
+    if (!state.started) return;
+    if (e.code === 'Tab' || e.code === 'Space') e.preventDefault();
+    if (e.repeat) return;
+    keys[e.code] = true;
+    if (state.dialog) { if (['KeyE', 'Space', 'Enter'].includes(e.code)) advanceDialog(); return; }
+    if (e.code === 'KeyJ') startAttack();
+    if (e.code === 'KeyQ') castFireball();
+    if (e.code === 'KeyR') useItem('potion');
+    if (e.code === 'KeyE') tryTalk();
+  });
+  addEventListener('keyup', e => { keys[e.code] = false; });
+  addEventListener('blur', () => { for (const k in keys) keys[k] = false; cam.drag = false; });
+
+  canvas.addEventListener('contextmenu', e => e.preventDefault());
+  canvas.addEventListener('mousedown', e => {
+    if (!state.started) return;
+    initAudio();
+    if (state.dialog) { advanceDialog(); return; }
+    const locked = document.pointerLockElement === canvas;
+    if (e.button === 0) {
+      if (!locked) {
+        // Pointer lock can be refused (for example inside some iframes); right-drag still works then.
+        try { const p = canvas.requestPointerLock() as unknown as Promise<void> | undefined; p?.catch?.(() => {}); } catch { /* refused */ }
+      }
+      startAttack();
+    } else if (e.button === 2) {
+      if (locked) castFireball(); else cam.drag = true;
+    }
+  });
+  addEventListener('mouseup', e => { if (e.button === 2) cam.drag = false; });
+  addEventListener('mousemove', e => {
+    if (document.pointerLockElement === canvas || cam.drag) {
+      cam.yaw -= e.movementX * 0.0035;
+      addPitch(e.movementY * 0.003);
+    }
+  });
+  canvas.addEventListener('wheel', e => { cam.dist = Math.max(4, Math.min(18, cam.dist + Math.sign(e.deltaY) * 0.8)); e.preventDefault(); }, { passive: false });
+  $('dialog').addEventListener('mousedown', () => advanceDialog());
+}

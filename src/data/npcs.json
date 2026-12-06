@@ -1,0 +1,6 @@
+{
+  "maren": {
+    "name": "Elder Maren", "model": "elder", "x": 4.5, "z": 4, "facing": -2.4,
+    "idle": ["Rest by the fire, hero. Goblins and wolves still roam the hills if you want more sport."]
+  }
+}

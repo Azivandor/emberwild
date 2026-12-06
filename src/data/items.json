@@ -1,0 +1,3 @@
+{
+  "potion": { "name": "Health potion", "type": "consumable", "heal": 60 }
+}

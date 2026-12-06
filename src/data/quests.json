@@ -1,0 +1,58 @@
+{
+  "start": ["call_for_aid"],
+  "newGameItems": { "potion": 2 },
+  "quests": {
+    "call_for_aid": {
+      "title": "A Call for Aid", "giver": "maren", "main": true,
+      "objective": { "type": "talk", "npc": "maren" },
+      "text": "Speak with Elder Maren by the fire in Ashvale.",
+      "complete": [
+        "Ah, a traveler! The embers be thanked. I am Maren, elder of Ashvale.",
+        "Goblins have been raiding our stores from two camps in the hills. They grow bolder every night."
+      ],
+      "next": "goblin_trouble"
+    },
+    "goblin_trouble": {
+      "title": "Goblin Trouble", "giver": "maren", "main": true,
+      "objective": { "type": "kill", "enemy": "goblin", "count": 6 },
+      "text": "Slay goblins at the camps marked on your map. ({progress}/{count})",
+      "marker": { "places": ["campA", "campB"], "enemy": "goblin" },
+      "offer": ["Drive them back. Slay six of the wretches and Ashvale will owe you a great debt. Their camps are marked on your map."],
+      "progress": ["Six goblins, friend. Their camps are marked on your map. Mind their clubs, and drink a potion if you must."],
+      "complete": ["You did it! The raids will slow now. Take this, you have earned it."],
+      "reward": { "xp": 120, "gold": 40, "items": { "potion": 2 } },
+      "next": "hungry_wood"
+    },
+    "hungry_wood": {
+      "title": "The Hungry Wood", "giver": "maren", "main": true,
+      "objective": { "type": "kill", "enemy": "wolf", "count": 5 },
+      "text": "Hunt wolves around the den. ({progress}/{count})",
+      "marker": { "places": ["den"] },
+      "offer": ["But there is more. Wolves have grown hungry in the southwestern wood and taken our sheep. Hunt five of them."],
+      "progress": ["The wolves den among the boulders in the southwest. They hunt in packs. Do not let them surround you."],
+      "complete": ["The flock is safe again. Well done."],
+      "reward": { "xp": 200, "gold": 60, "items": { "potion": 3 } },
+      "next": "troll_king"
+    },
+    "troll_king": {
+      "title": "The Troll King", "giver": "maren", "main": true,
+      "objective": { "type": "kill", "enemy": "troll", "count": 1 },
+      "text": "Defeat Grukk, the Troll King, in the old ruins.",
+      "marker": { "places": ["ruins"] },
+      "offer": [
+        "Now hear the truth of our trouble. Grukk, a Troll King, has claimed the old ruins to the southeast. The goblins serve him.",
+        "When he raises his club, leap! His slam shakes the earth itself. Strike him down and Ashvale is free."
+      ],
+      "progress": ["Grukk waits in the ruins to the southeast. Jump when the ground glows red beneath him. Your fire magic will serve you well."],
+      "complete": [
+        "Grukk is slain?! Then the songs will be sung for a hundred winters.",
+        "Ashvale is in your debt forever, hero. Stay as long as you like. The wilds are yours."
+      ],
+      "reward": { "xp": 300, "gold": 150, "items": { "potion": 3 } },
+      "finale": {
+        "toast": "Ashvale is saved!", "subtitle": "Thank you for playing Emberwild.",
+        "title": "Hero of Ashvale", "text": "Ashvale is safe. The wilds are yours to roam."
+      }
+    }
+  }
+}

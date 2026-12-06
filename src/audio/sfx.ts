@@ -1,0 +1,46 @@
+/** Sound effects synthesised with Web Audio, so there are no audio files to load. */
+let actx: AudioContext | null = null;
+let noiseBuf: AudioBuffer | null = null;
+
+/** Must be called from a user gesture (click or key) before sounds will play. */
+export function initAudio(): void {
+  if (actx) return;
+  try { actx = new AudioContext(); } catch { /* audio unavailable */ }
+}
+
+function tone(f: number, dur: number, type: OscillatorType = 'sine', vol = 0.15, f2 = f, delay = 0) {
+  if (!actx) return;
+  const t = actx.currentTime + delay, o = actx.createOscillator(), g = actx.createGain();
+  o.type = type;
+  o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f2), t + dur);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  o.connect(g).connect(actx.destination); o.start(t); o.stop(t + dur + 0.02);
+}
+function noise(dur: number, vol = 0.2, freq = 1200, q = 1, delay = 0) {
+  if (!actx) return;
+  const t = actx.currentTime + delay;
+  if (!noiseBuf) {
+    noiseBuf = actx.createBuffer(1, actx.sampleRate, actx.sampleRate);
+    const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  }
+  const s = actx.createBufferSource(); s.buffer = noiseBuf;
+  const f = actx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = q;
+  const g = actx.createGain(); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  s.connect(f).connect(g).connect(actx.destination); s.start(t); s.stop(t + dur);
+}
+
+export const SFX = {
+  swing: () => noise(0.18, 0.25, 2500, 0.8),
+  hit: () => { tone(160, 0.12, 'square', 0.12, 60); noise(0.08, 0.2, 800); },
+  crit: () => { tone(240, 0.15, 'square', 0.14, 70); noise(0.12, 0.3, 1500); },
+  fire: () => { noise(0.4, 0.25, 600, 0.6); tone(200, 0.35, 'sawtooth', 0.05, 500); },
+  boom: () => { noise(0.5, 0.4, 300, 0.5); tone(90, 0.4, 'sine', 0.3, 30); },
+  hurt: () => tone(220, 0.2, 'sawtooth', 0.08, 110),
+  potion: () => { tone(500, 0.12, 'sine', 0.12, 800); tone(700, 0.18, 'sine', 0.1, 1100, 0.08); },
+  pickup: () => { tone(880, 0.08, 'square', 0.06); tone(1320, 0.12, 'square', 0.06, 1320, 0.07); },
+  level: () => [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.3, 'triangle', 0.14, f, i * 0.11)),
+  quest: () => [392, 523, 659].forEach((f, i) => tone(f, 0.35, 'triangle', 0.12, f, i * 0.14)),
+  slam: () => { noise(0.7, 0.5, 120, 0.4); tone(60, 0.6, 'sine', 0.4, 25); },
+  die: () => [330, 262, 196].forEach((f, i) => tone(f, 0.5, 'triangle', 0.12, f * 0.95, i * 0.22)),
+  nope: () => tone(140, 0.12, 'square', 0.06),
+};

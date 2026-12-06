@@ -1,0 +1,90 @@
+import { state, type QuestProgress } from './state';
+
+/**
+ * Versioned saves. When the save format changes:
+ *   1. bump SAVE_VERSION
+ *   2. add a migration from the previous version to MIGRATIONS
+ * Old saves are then upgraded step by step when loaded, so players never lose progress.
+ */
+export const SAVE_VERSION = 2;
+const KEY = 'emberwild-save';
+const LEGACY_KEY = 'emberwild-save-v1'; // the v0.1 prototype stored saves here, without a version field
+
+export interface SaveData {
+  version: number;
+  level: number;
+  xp: number;
+  gold: number;
+  inventory: Record<string, number>;
+  quests: Record<string, QuestProgress>;
+  killedUniques: string[];
+}
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type AnySave = any;
+
+const MIGRATIONS: Record<number, (s: AnySave) => AnySave> = {
+  // v1 (prototype): { level, xp, gold, potions, stage 0-4, progress, ready }
+  1: s => {
+    const chain = ['call_for_aid', 'goblin_trouble', 'hungry_wood', 'troll_king'];
+    const quests: Record<string, QuestProgress> = {};
+    const stage: number = s.stage ?? 0;
+    chain.forEach((id, i) => {
+      if (i < stage) quests[id] = { status: 'done', progress: 0 };
+      else if (i === stage) quests[id] = { status: s.ready ? 'ready' : 'active', progress: s.progress ?? 0 };
+    });
+    // In v1 the intro (stage 0) was the talk step and stage 1 started at the goblin quest.
+    if (stage >= 1) quests.call_for_aid = { status: 'done', progress: 0 };
+    const trollDead = stage >= 4 || (stage === 3 && s.ready);
+    return {
+      version: 2, level: s.level ?? 1, xp: s.xp ?? 0, gold: s.gold ?? 0,
+      inventory: s.potions ? { potion: s.potions } : {},
+      quests, killedUniques: trollDead ? ['grukk'] : [],
+    };
+  },
+};
+
+function migrate(s: AnySave): SaveData {
+  let v: number = s.version ?? 1;
+  while (v < SAVE_VERSION) {
+    const m = MIGRATIONS[v];
+    if (!m) throw new Error(`No save migration from version ${v}`);
+    s = m(s); v = s.version;
+  }
+  return s as SaveData;
+}
+
+function read(key: string): AnySave | null {
+  try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : null; } catch { return null; }
+}
+
+export function loadSave(): SaveData | null {
+  const s = read(KEY) ?? read(LEGACY_KEY);
+  if (!s) return null;
+  try { return migrate(s); } catch (e) { console.warn('Could not load save', e); return null; }
+}
+
+export const hasSave = () => loadSave() !== null;
+
+export function writeSave(): void {
+  if (!state.started) return;
+  const data: SaveData = {
+    version: SAVE_VERSION, level: state.level, xp: state.xp, gold: state.gold,
+    inventory: state.inventory, quests: state.quests, killedUniques: state.killedUniques,
+  };
+  try {
+    localStorage.setItem(KEY, JSON.stringify(data));
+    localStorage.removeItem(LEGACY_KEY);
+  } catch { /* storage full or unavailable: keep playing */ }
+}
+
+export function clearSave(): void {
+  try { localStorage.removeItem(KEY); localStorage.removeItem(LEGACY_KEY); } catch { /* ignore */ }
+}
+
+export function applySave(s: SaveData): void {
+  Object.assign(state, {
+    level: s.level, xp: s.xp, gold: s.gold,
+    inventory: { ...s.inventory }, quests: structuredClone(s.quests), killedUniques: [...s.killedUniques],
+  });
+}

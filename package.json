@@ -1,0 +1,22 @@
+{
+  "name": "emberwild",
+  "private": true,
+  "version": "0.2.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --port 8123",
+    "typecheck": "tsc --noEmit",
+    "smoke": "node scripts/smoke.cjs",
+    "deploy": "npm run build && npm run smoke && python3 scripts/deploy.py"
+  },
+  "dependencies": {
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.187.0",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.1"
+  }
+}

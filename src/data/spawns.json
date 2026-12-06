@@ -1,0 +1,11 @@
+[
+  { "enemy": "goblin", "place": "campA", "count": 4, "radius": 4.5 },
+  { "enemy": "goblin", "place": "campB", "count": 4, "radius": 4.5 },
+  { "enemy": "wolf", "place": "den", "count": 5, "radius": 5 },
+  { "enemy": "wolf", "x": -40, "z": -95 },
+  { "enemy": "wolf", "x": -130, "z": -30 },
+  { "enemy": "goblin", "x": 30, "z": 40 },
+  { "enemy": "goblin", "x": -45, "z": 50 },
+  { "enemy": "goblin", "place": "ruins", "dx": -22, "dz": 18, "count": 2, "radius": 2 },
+  { "enemy": "troll", "place": "ruins", "dz": -3, "unique": "grukk" }
+]

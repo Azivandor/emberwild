@@ -1,41 +1,51 @@
 # Emberwild
 
-A browser-based 3D fantasy RPG built with Three.js. The long-term plan and roadmap are in `docs/DESIGN.md`. Read it before starting a new phase.
+A browser-based 3D fantasy RPG built with Three.js and TypeScript (Vite). The long-term plan and roadmap are in `docs/DESIGN.md`. Read it before starting a new phase, and update its "Current state" and roadmap checkboxes when a phase or feature lands.
+
+The owner is not a programmer: explain changes in plain language, and keep the game playable after every change.
 
 ## Layout
 
-- `index.html`, `style.css`: page, HUD and menus
-- `main.js`: the whole game (prototype; to be split into modules in Phase 1)
-- `lib/`: vendored Three.js r187 (`three.module.js` imports `three.core.js`)
-- `README.md`: also the Hugging Face Space config (the YAML header with `sdk: static` must stay at the top)
+- `index.html`: page, HUD and menu markup. `src/style.css`: styles.
+- `src/main.ts`: start-up order and the game loop. Exposes `window.__game` for tests.
+- `src/data/*.json`: all game content. `src/data/types.ts` describes each file; `validateData()` in `src/data/index.ts` checks references at start-up.
+- `src/core/`: math and noise helpers, typed event bus (`events.emit('enemyKilled', ...)`).
+- `src/engine/`: renderer, scene, camera, lights, shared materials.
+- `src/world/`: terrain height function, chunk streaming (terrain, trees, rocks per 70 m chunk), collision grid, hand-built structures per place `kind`.
+- `src/models/characters.ts`: placeholder primitive models behind `buildModel(key)`. Phase 2 swaps these for glTF here.
+- `src/game/`: player, enemies, combat, items and pickups, quests, NPCs, dialogue, progression, camera, input, state, saves.
+- `src/ui/`: DOM helpers, HUD, floating labels, minimap.
+- `scripts/smoke.cjs`: automated playthrough. `scripts/deploy.py`: uploads `dist/` to Hugging Face.
 
-## Run locally
+## Adding content
 
-No build step yet. Serve the folder and open it:
+- New enemy type: add to `enemies.json` (its `model` must exist in `buildModel`), then place it in `spawns.json`.
+- New quest: add to `quests.json` with a `giver` NPC; chain it with `next`, or add it to `start`.
+- New place: add to `places.json` with a `kind` that has a builder in `src/world/structures.ts`.
+- New item: add to `items.json`; effects are handled in `useItem()` in `src/game/items.ts`.
 
-    python3 -m http.server 8123
+## Saves
 
-## Test
+`src/game/save.ts` holds `SAVE_VERSION` and `MIGRATIONS`. Any change to what is saved must bump the version and add a migration, so existing players keep their progress. The smoke test checks that a prototype (v1) save still loads.
 
-Use Playwright with Chromium headless. WebGL needs software rendering flags:
+## Commands
 
-    chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] })
+    npm install
+    npm run dev        # http://localhost:8123
+    npm run build      # tsc + vite build to dist/
+    npm run smoke      # needs a build first
+    npm run deploy     # build + smoke + upload to the Space
 
-`window.__game` exposes `state`, `player`, `enemies`, `troll`, `heightAt`, `startGame` and `keys` for scripted tests.
-Check that there are no page errors, take screenshots and look at them. Headless frame rates (about 8 fps) say nothing about real hardware.
+## Testing
+
+`npm run build && npm run smoke` must pass before committing gameplay changes. The smoke test uses the preinstalled Playwright and headless Chromium with SwiftShader. Headless WebGL runs at about 8 fps and game time is capped per frame, so in-game timers run about 2.5 times slower than real time there; frame rate there says nothing about real hardware. Set `SMOKE_SHOTS=<dir>` to save screenshots, then look at them.
 
 ## Deploy
 
-The game is hosted on the Hugging Face Static Space `Azivandor/emberwild` (https://huggingface.co/spaces/Azivandor/emberwild).
-A Hugging Face token is saved as a network secret in the cloud environment, so the proxy adds it to requests to huggingface.co.
-Upload with `huggingface_hub` and a placeholder token:
-
-    HF_TOKEN=proxy-injected python3 -c "from huggingface_hub import HfApi; HfApi().upload_folder(folder_path='.', repo_id='Azivandor/emberwild', repo_type='space', ignore_patterns=['.git/*', '.gitignore', 'CLAUDE.md', 'docs/*'])"
-
-Deploy only after the smoke test passes, and only when the user asks.
+The game is hosted on the Hugging Face Static Space `Azivandor/emberwild` (https://huggingface.co/spaces/Azivandor/emberwild). In cloud sessions a Hugging Face token is saved as a network secret, so the proxy adds it to requests to huggingface.co. `scripts/deploy.py` uses a placeholder `HF_TOKEN` for that. Deploy only when the user asks.
 
 ## Conventions
 
 - Original content only: no names, characters or art from existing games.
 - Third-party assets must be CC0 or similarly permissive; record each source and license in `docs/CREDITS.md`.
-- Keep the game playable after every change.
+- Work on a branch; merge to `main` when the user approves.

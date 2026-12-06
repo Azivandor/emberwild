@@ -16,13 +16,14 @@ A large open-world fantasy RPG that runs in the browser. The long-term goal incl
 - Building
 - Good-looking stylized graphics (polished indie quality, not photorealism)
 
-## Current state (v0.1 prototype)
+## Current state (v0.2)
 
 One region with a village (Ashvale), two goblin camps, a wolf den and ruins with a boss (Grukk, the Troll King).
-A four-step quest chain from Elder Maren. Sword attack, fireball, potions, XP and levels, gold, death and respawn,
-a minimap and progress saved in localStorage. All models are primitives built in code (boxes and cones).
+A four-step main quest from Elder Maren. Sword attack, fireball, potions, XP and levels, gold, death and respawn,
+a minimap and saves in localStorage. All models are primitives built in code (boxes and cones).
 
-Everything lives in a single `main.js`. That is fine for a prototype but will not scale; see Phase 1.
+Phase 1 (foundation) is done: TypeScript modules, content in JSON data files, chunk streaming, versioned saves,
+and an automated smoke test.
 
 ## Technology decisions
 
@@ -40,17 +41,18 @@ Everything lives in a single `main.js`. That is fine for a prototype but will no
 
 Each phase should leave the game playable.
 
-### Phase 1: Foundation
+### Phase 1: Foundation (done)
 
-- Move to TypeScript and Vite; split `main.js` into modules (world, player, enemies, combat, quests, UI, audio, save)
-- Move content into data files
-- Chunked world that streams in as the player moves
-- Versioned save format with migrations
-- Asset loader for glTF models and animations
-- Automated smoke test (Playwright) run before each deploy
+- [x] Move to TypeScript and Vite; split the game into modules (world, player, enemies, combat, quests, UI, audio, saves)
+- [x] Move content into data files (places, enemies, spawns, NPCs, items, quests), validated at start-up
+- [x] Chunked world that streams in as the player moves (70 m chunks), with a spatial collision grid
+- [x] Versioned save format with migrations (prototype saves upgrade automatically)
+- [x] Automated smoke test (Playwright) run before each deploy
+- [ ] glTF asset loader: moved to Phase 2, where the first models arrive
 
 ### Phase 2: The look
 
+- glTF asset loader with caching and animation mixer
 - Replace primitives with animated CC0 models (KayKit adventurers map onto classes: knight, barbarian, mage, rogue)
 - Textured terrain, instanced grass, better water, sky and day/night cycle
 - Post-processing (bloom, ambient occlusion where affordable)
