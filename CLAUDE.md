@@ -12,14 +12,17 @@ The owner is not a programmer: explain changes in plain language, and keep the g
 - `src/core/`: math and noise helpers, typed event bus (`events.emit('enemyKilled', ...)`).
 - `src/engine/`: renderer, scene, camera, lights, shared materials.
 - `src/world/`: terrain height function, chunk streaming (terrain, trees, rocks per 70 m chunk), collision grid, hand-built structures per place `kind`.
-- `src/models/characters.ts`: placeholder primitive models behind `buildModel(key)`. Phase 2 swaps these for glTF here.
+- `src/engine/assets.ts`: loads `public/models/*.glb` once at start-up (behind the loading bar) and hands out copies: `cloneModel`, `prop`, `propParts` (for instancing), `propSize`.
+- `src/models/characters.ts`: `Character`, an animated model with `play('walk' | 'attack' | ...)`. Animation names per model family are in `PROFILES`. `src/data/models.json` lists each model: file, scale, tint, hidden parts, things attached to bones.
 - `src/game/`: player, enemies, combat, items and pickups, quests, NPCs, dialogue, progression, camera, input, state, saves.
 - `src/ui/`: DOM helpers, HUD, floating labels, minimap.
 - `scripts/smoke.cjs`: automated playthrough. `scripts/deploy.py`: uploads `dist/` to Hugging Face.
 
 ## Adding content
 
-- New enemy type: add to `enemies.json` (its `model` must exist in `buildModel`), then place it in `spawns.json`.
+- New enemy type: add to `enemies.json` (its `model` must be a key in `models.json`), then place it in `spawns.json`. Set `height` to the model's height in metres.
+- New model: put the source pack outside the repo, add it to `scripts/build-assets.mjs`, run `node scripts/build-assets.mjs`, then add it to `models.json`. Check scale and animations in the dev-only viewer: `npm run dev`, then `/viewer.html?set=chars` or `?set=props`. Record the source in `docs/CREDITS.md`.
+- New building or prop: add its name to the props list in `scripts/build-assets.mjs`, rebuild, and place it with `place()` / `building()` in `src/world/structures.ts`. KayKit props are tiny: buildings use scale 8, small props about 4.
 - New quest: add to `quests.json` with a `giver` NPC; chain it with `next`, or add it to `start`.
 - New place: add to `places.json` with a `kind` that has a builder in `src/world/structures.ts`.
 - New item: add to `items.json`; effects are handled in `useItem()` in `src/game/items.ts`.
@@ -42,7 +45,7 @@ The owner is not a programmer: explain changes in plain language, and keep the g
 
 ## Deploy
 
-The game is hosted on the Hugging Face Static Space `Azivandor/emberwild` (https://huggingface.co/spaces/Azivandor/emberwild). In cloud sessions a Hugging Face token is saved as a network secret, so the proxy adds it to requests to huggingface.co. `scripts/deploy.py` uses a placeholder `HF_TOKEN` for that. Deploy only when the user asks.
+The game is hosted on the Hugging Face Static Space `Azivandor/emberwild` (https://huggingface.co/spaces/Azivandor/emberwild). In cloud sessions a Hugging Face token is saved as a network secret, so the proxy adds it to requests to huggingface.co. `scripts/deploy.py` uses a placeholder `HF_TOKEN` for that. The token is saved on the Default cloud environment, not on the "emberwild" one (which adds the asset download hosts), so a session on "emberwild" must switch to Default or ask for the credential again before deploying. Deploy only when the user asks.
 
 ## Conventions
 

@@ -6,6 +6,6 @@
   { "enemy": "wolf", "x": -130, "z": -30 },
   { "enemy": "goblin", "x": 30, "z": 40 },
   { "enemy": "goblin", "x": -45, "z": 50 },
-  { "enemy": "goblin", "place": "ruins", "dx": -22, "dz": 18, "count": 2, "radius": 2 },
+  { "enemy": "skeleton", "place": "ruins", "dx": -22, "dz": 18, "count": 3, "radius": 2.5 },
   { "enemy": "troll", "place": "ruins", "dz": -3, "unique": "grukk" }
 ]

@@ -1,8 +1,8 @@
 import * as THREE from 'three';
 import { SFX } from '../audio/sfx';
-import { angleLerp, clamp, lerp } from '../core/math';
+import { angleLerp, clamp } from '../core/math';
 import { scene } from '../engine/renderer';
-import { animateBiped, buildModel, type BipedModel } from '../models/characters';
+import { Character, type Anim } from '../models/characters';
 import { $, flashHit, floatText, toast } from '../ui/dom';
 import { resolveCollisions } from '../world/collision';
 import { heightAt, WATER } from '../world/terrain';
@@ -29,13 +29,23 @@ export const player = {
   lastHurt: -99,
   dead: false,
   deadT: 0,
-  model: null as unknown as BipedModel,
+  /** Time left on a one-shot animation (attack, cast, potion) before movement animations take over again. */
+  actionT: 0,
+  combo: 0,
+  char: null as unknown as Character,
 };
 
+/** Play a one-shot animation that movement animations should not interrupt. */
+export function playerAction(anim: Anim, duration: number): void {
+  player.char.play(anim, { duration, restart: true, fade: 0.08 });
+  player.actionT = duration;
+}
+
 export function initPlayer(): void {
-  player.model = buildModel('knight') as BipedModel;
+  player.char = new Character('knight');
   player.pos.y = heightAt(player.pos.x, player.pos.z);
-  scene.add(player.model.group);
+  player.char.root.position.copy(player.pos);
+  scene.add(player.char.root);
 }
 
 export function hurtPlayer(n: number): void {
@@ -51,6 +61,7 @@ export function hurtPlayer(n: number): void {
 function killPlayer(): void {
   state.hp = 0; player.dead = true; player.deadT = 0;
   SFX.die();
+  player.char.play('death', { fade: 0.1 });
   $('death').classList.remove('hidden');
   if (document.pointerLockElement) document.exitPointerLock();
 }
@@ -63,7 +74,8 @@ function respawn(): void {
   state.hp = maxHp(); state.mp = maxMp();
   player.pos.set(SPAWN_POINT.x, heightAt(SPAWN_POINT.x, SPAWN_POINT.z), SPAWN_POINT.z);
   player.vy = 0;
-  player.model.body.rotation.set(0, 0, 0);
+  player.actionT = 0;
+  player.char.play('idle', { restart: true });
   if (lost) toast('', 'You lost ' + lost + ' gold.', 2);
   writeSave();
 }
@@ -71,10 +83,10 @@ function respawn(): void {
 const fwd = new THREE.Vector3(), right = new THREE.Vector3();
 
 export function updatePlayer(dt: number): void {
-  const m = player.model;
+  const c = player.char;
   if (player.dead) {
     player.deadT += dt;
-    m.body.rotation.x = -Math.min(1, player.deadT / 0.6) * Math.PI / 2;
+    c.update(dt);
     if (player.deadT > 3.5) respawn();
     return;
   }
@@ -90,7 +102,8 @@ export function updatePlayer(dt: number): void {
     if (keys.ArrowDown) cam.pitch = clamp(cam.pitch + dt, PITCH_MIN, PITCH_MAX);
   }
   const il = Math.hypot(ix, iz);
-  let speed = keys.ShiftLeft || keys.ShiftRight ? 10 : 6.2;
+  const sprinting = !!(keys.ShiftLeft || keys.ShiftRight);
+  let speed = sprinting ? 10 : 6.2;
   if (player.attackT >= 0 || player.castT >= 0) speed *= 0.35;
   if (il > 0) {
     ix /= il; iz /= il;
@@ -126,13 +139,13 @@ export function updatePlayer(dt: number): void {
   if (state.time - player.lastHurt > 6) state.hp = Math.min(maxHp(), state.hp + dt * maxHp() * 0.02);
 
   // animation
-  m.group.position.copy(player.pos);
-  m.group.rotation.y = player.facing;
-  animateBiped(m, player.phase, il > 0 ? 1 : 0, !player.onGround);
-  if (player.attackT >= 0) {
-    const t = player.attackT;
-    m.armR.rotation.x = t < 0.15 ? lerp(0, -2.8, t / 0.15) : t < 0.28 ? lerp(-2.8, 0.5, (t - 0.15) / 0.13) : lerp(0.5, 0, (t - 0.28) / 0.17);
-    m.body.rotation.y = t < 0.15 ? (-0.3 * t) / 0.15 : lerp(-0.3, 0.25, Math.min(1, (t - 0.15) / 0.13));
-  } else m.body.rotation.y = 0;
-  if (player.castT >= 0) { m.armL.rotation.x = -1.5; m.armR.rotation.x = -1.4; }
+  c.root.position.copy(player.pos);
+  c.root.rotation.y = player.facing;
+  player.actionT = Math.max(0, player.actionT - dt);
+  if (player.actionT <= 0) {
+    if (!player.onGround) c.play('jump', { fade: 0.1 });
+    else if (il > 0) c.play('run', { duration: sprinting ? 0.55 : 0.75 });
+    else c.play('idle', { fade: 0.2 });
+  }
+  c.update(dt);
 }

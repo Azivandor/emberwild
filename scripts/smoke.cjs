@@ -36,6 +36,7 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
   const g = (fn, arg) => page.evaluate(fn, arg);
   const shot = async name => { if (SHOTS) await page.screenshot({ path: path.join(SHOTS, name + '.png') }); };
+  const waitReady = () => page.waitForFunction(() => window.__game && window.__game.ready, null, { timeout: 60000 });
   const quest = id => g(`window.__game.state.quests[${JSON.stringify(id)}]?.status`);
   const talkAll = async () => { // talk to Maren and click through the whole conversation
     await g(() => window.__game.talkTo('maren'));
@@ -47,7 +48,7 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
     // --- Old prototype save is upgraded ---
     await page.goto(url);
     await page.evaluate(() => localStorage.setItem('emberwild-save-v1', JSON.stringify({ level: 3, xp: 10, gold: 50, potions: 4, stage: 2, progress: 3, ready: false })));
-    await page.reload(); await page.waitForTimeout(1500);
+    await page.reload(); await waitReady();
     check(await page.isVisible('#btnContinue'), 'Continue button shows for a prototype save');
     await page.click('#btnContinue'); await page.waitForTimeout(300);
     check(await quest('hungry_wood') === 'active' && await quest('goblin_trouble') === 'done', 'prototype save migrated to quest ids');
@@ -56,7 +57,7 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
     check(await g(() => JSON.parse(localStorage.getItem('emberwild-save')).version) === await g(() => window.__game.SAVE_VERSION), 'save rewritten in current format');
 
     // --- New game, full main quest line ---
-    await page.reload(); await page.waitForTimeout(1500);
+    await page.reload(); await waitReady();
     await shot('1-title');
     await page.click('#btnNew'); await page.waitForTimeout(800);
     check(await quest('call_for_aid') === 'active', 'new game starts the first quest');
@@ -93,7 +94,7 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
 
     // --- Save and reload ---
     await g(() => window.__game.writeSave());
-    await page.reload(); await page.waitForTimeout(1500);
+    await page.reload(); await waitReady();
     await page.click('#btnContinue'); await page.waitForTimeout(300);
     check(await quest('troll_king') === 'done', 'progress survives a reload');
     check(await g(() => window.__game.enemies.find(e => e.unique === 'grukk').dead), 'killed boss stays dead after reload');

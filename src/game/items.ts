@@ -6,7 +6,7 @@ import { scene } from '../engine/renderer';
 import { floatText, toast } from '../ui/dom';
 import { heightAt } from '../world/terrain';
 import { spawnBurst } from './effects';
-import { player } from './player';
+import { player, playerAction } from './player';
 import { writeSave } from './save';
 import { addItem, itemCount, maxHp, removeItem, state } from './state';
 
@@ -21,6 +21,7 @@ export function useItem(id: string): boolean {
     const heal = Math.min(maxHp() - state.hp, def.heal);
     state.hp += heal;
     SFX.potion();
+    playerAction('use', 0.7);
     floatText(player.pos.clone().setY(player.pos.y + 2.4), '+' + heal, 'heal');
     spawnBurst(player.pos.clone().setY(player.pos.y + 1), 0x7dff8c, 1.6, 0.4);
   }

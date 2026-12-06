@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { mulberry32 } from '../core/math';
-import { box, M, mesh } from '../engine/materials';
+import { box, mesh } from '../engine/materials';
+import { prop, propSize } from '../engine/assets';
 import { scene } from '../engine/renderer';
 import { PLACES } from '../data';
 import type { PlaceDef } from '../data/types';
@@ -31,28 +32,27 @@ function campfire(x: number, z: number, withLight: boolean) {
   scene.add(g);
 }
 
-function house(x: number, z: number, rot: number, wall = 0xd9c7a3, roof = 0x8c3b2a) {
-  const g = new THREE.Group(); g.position.set(x, heightAt(x, z) - 0.2, z); g.rotation.y = rot;
-  const w = box(6, 3.6, 5, wall); w.position.y = 1.8; g.add(w);
-  const base = box(6.3, 0.5, 5.3, 0x6f6a62); base.position.y = 0.25; g.add(base);
-  const r = mesh(new THREE.ConeGeometry(5.0, 2.8, 4), roof); r.position.y = 5.0; r.rotation.y = Math.PI / 4; r.scale.set(1, 1, 0.85); g.add(r);
-  const door = box(1.2, 2.1, 0.12, 0x5a3b22); door.position.set(0, 1.25, 2.53); g.add(door);
-  for (const sx of [-1.9, 1.9]) { const wd = box(0.9, 0.9, 0.12, 0xffd58a, { emissive: 0x553300 }); wd.position.set(sx, 2.2, 2.53); g.add(wd); }
-  const beam = box(6.1, 0.2, 0.2, 0x5a3b22); beam.position.set(0, 3.55, 2.55); g.add(beam);
-  const chim = box(0.7, 2, 0.7, 0x77736c); chim.position.set(1.8, 5, -1); g.add(chim);
-  scene.add(g);
-  addCollider({ x, z, r: 3.6 });
+/**
+ * Place a KayKit prop on the ground. rot turns it about the vertical axis; collide adds a round collider
+ * sized from the model's footprint (fraction k of its half-width).
+ */
+function place(name: string, x: number, z: number, rot: number, scale: number, collide = 0.85, sink = 0.1, cam = false): THREE.Object3D {
+  const o = prop(name, scale);
+  o.position.set(x, heightAt(x, z) - sink, z); o.rotation.y = rot;
+  scene.add(o);
+  if (collide > 0) {
+    const sz = propSize(name);
+    addCollider({ x, z, r: (Math.max(sz.x, sz.z) / 2) * scale * collide, cam });
+  }
+  return o;
 }
 
-function tent(x: number, z: number, rot: number) {
-  const g = new THREE.Group(); g.position.set(x, heightAt(x, z), z); g.rotation.y = rot;
-  const t = mesh(new THREE.ConeGeometry(2.4, 3.2, 4), 0x7a5b3a); t.position.y = 1.6; g.add(t);
-  const flap = box(1, 1.6, 0.1, 0x2d2117); flap.position.set(0, 0.8, 1.68); flap.rotation.y = Math.PI / 4; g.add(flap);
-  const pole = box(0.12, 1.2, 0.12, 0x4a3220); pole.position.y = 3.6; g.add(pole);
-  const banner = box(0.05, 0.6, 0.8, 0x9b2a20); banner.position.set(0, 3.8, 0.4); g.add(banner);
-  scene.add(g);
-  addCollider({ x, z, r: 2.0 });
-}
+/** Rotation that turns a prop's front (+z) towards the point (tx, tz). */
+const facing = (x: number, z: number, tx: number, tz: number) => Math.atan2(tx - x, tz - z);
+
+const BUILDING = 8;
+/** A building: blocks the camera as well as the player. */
+const building = (name: string, x: number, z: number, rot: number, scale = BUILDING) => place(name, x, z, rot, scale, 0.8, 0.1, true);
 
 function pillar(x: number, z: number, h: number, broken: boolean) {
   const y = heightAt(x, z);
@@ -62,37 +62,61 @@ function pillar(x: number, z: number, h: number, broken: boolean) {
   addCollider({ x, z, r: 1.1, cam: true });
 }
 
-function tree(x: number, z: number, s: number) {
-  const y = heightAt(x, z) - 0.1;
-  const t = mesh(new THREE.CylinderGeometry(0.22 * s, 0.32 * s, 2.2 * s, 6), 0x6b4a2e); t.position.set(x, y + 1.1 * s, z); scene.add(t);
-  const l = mesh(new THREE.IcosahedronGeometry(1.7 * s, 0), 0x5a8f3a); l.position.set(x, y + 3.6 * s, z); scene.add(l);
-  addCollider({ x, z, r: 0.55 });
+function tree(x: number, z: number, s: number, rng: () => number) {
+  place(rng() < 0.5 ? 'tree_single_A' : 'tree_single_B', x, z, rng() * 6.28, 6.5 * s, 0.25);
 }
 
 const BUILDERS: Record<string, (p: PlaceDef, rng: () => number) => void> = {
   village(p, rng) {
     const X = p.x, Z = p.z;
-    house(X - 14, Z - 10, 0.5); house(X + 14, Z - 11, -0.6); house(X - 15, Z + 12, Math.PI - 0.4); house(X + 15, Z + 13, Math.PI + 0.5);
-    house(X, Z - 19, 0, 0xcbb894, 0x4b5f8a);
+    const ring: [string, number, number][] = [
+      ['building_home_A_red', -15, -10], ['building_home_B_red', 15, -11], ['building_home_A_blue', -16, 12],
+      ['building_blacksmith_red', 16, 13], ['building_tavern_blue', 0, -20],
+    ];
+    for (const [name, dx, dz] of ring) building(name, X + dx, Z + dz, facing(X + dx, Z + dz, X, Z));
+    building('building_market_red', X - 4, Z + 19, facing(X - 4, Z + 19, X, Z), 6.5);
+    building('building_windmill_red', X + 34, Z - 26, facing(X + 34, Z - 26, X, Z));
+    place('building_well_blue', X + 8, Z - 3, 0.6, 3.2);
     campfire(X, Z, true);
-    // well
-    const wx = X + 7, wz = Z - 2, y = heightAt(wx, wz);
-    const w = mesh(new THREE.CylinderGeometry(1.1, 1.2, 1, 10), 0x8a8780); w.position.set(wx, y + 0.5, wz); scene.add(w);
-    const wat = new THREE.Mesh(new THREE.CircleGeometry(0.9, 10), M(0x2d5f8a)); wat.rotation.x = -Math.PI / 2; wat.position.set(wx, y + 0.9, wz); scene.add(wat);
-    for (const s of [-1, 1]) { const post = box(0.15, 2, 0.15, 0x5a3b22); post.position.set(wx + s, y + 1.5, wz); scene.add(post); }
-    const rf = mesh(new THREE.ConeGeometry(1.6, 0.8, 4), 0x8c3b2a); rf.position.set(wx, y + 2.8, wz); rf.rotation.y = Math.PI / 4; scene.add(rf);
-    addCollider({ x: wx, z: wz, r: 1.3 });
+    // clutter by the houses
+    const bits = ['barrel', 'crate_A_big', 'crate_B_small', 'sack', 'bucket_water', 'wheelbarrow', 'resource_lumber'];
+    for (const [, dx, dz] of ring) {
+      for (let k = 0; k < 3; k++) {
+        const a = Math.atan2(dz, dx) + (rng() - 0.5) * 1.6, d = Math.hypot(dx, dz) - 5.5 - rng() * 1.5;
+        const x = X + Math.cos(a) * d, z = Z + Math.sin(a) * d;
+        place(bits[Math.floor(rng() * bits.length)], x, z, rng() * 6.28, 3.8, 0.6, 0);
+      }
+    }
+    // fences along the paths out of the village
+    for (const a of [Math.PI / 4, -Math.PI / 4, 2.4, -2.4]) {
+      for (const side of [-1, 1]) for (let k = 0; k < 3; k++) {
+        const d = 24 + k * 6.8, px = -Math.sin(a) * 3.6 * side, pz = Math.cos(a) * 3.6 * side;
+        const x = X + Math.cos(a) * d + px, z = Z + Math.sin(a) * d + pz;
+        place('fence_wood_straight', x, z, Math.PI / 2 - a, 6, 0, 0.05);
+      }
+    }
     // a ring of trees around the village, with gaps for paths
-    for (let i = 0; i < 24; i++) {
-      const a = (i / 24) * Math.PI * 2 + (rng() - 0.5) * 0.2, d = 30 + rng() * 10;
+    for (let i = 0; i < 26; i++) {
+      const a = (i / 26) * Math.PI * 2 + (rng() - 0.5) * 0.2, d = 32 + rng() * 10;
       const dir = Math.atan2(Math.sin(a), Math.cos(a));
-      if ([Math.PI / 4, -Math.PI / 4, 2.4, -2.4].some(g => Math.abs(dir - g) < 0.25)) continue;
-      tree(X + Math.cos(a) * d, Z + Math.sin(a) * d, 0.9 + rng() * 0.4);
+      if ([Math.PI / 4, -Math.PI / 4, 2.4, -2.4].some(g => Math.abs(dir - g) < 0.3)) continue;
+      const x = X + Math.cos(a) * d, z = Z + Math.sin(a) * d;
+      if (Math.hypot(x - X - 34, z - Z + 26) < 8) continue; // windmill
+      tree(x, z, 0.9 + rng() * 0.4, rng);
     }
   },
-  goblinCamp(p) {
+  goblinCamp(p, rng) {
     campfire(p.x, p.z, false);
-    for (let i = 0; i < 3; i++) { const a = i * 2.1 + 0.4; tent(p.x + Math.cos(a) * 7, p.z + Math.sin(a) * 7, -a + Math.PI / 2); }
+    for (let i = 0; i < 3; i++) {
+      const a = i * 2.1 + 0.4, x = p.x + Math.cos(a) * 7, z = p.z + Math.sin(a) * 7;
+      place('tent', x, z, facing(x, z, p.x, p.z), 7, 0.6, 0);
+      place('flag_red', x + Math.cos(a) * 2.6, z + Math.sin(a) * 2.6, rng() * 6.28, 7, 0, 0);
+    }
+    const loot = ['crate_A_big', 'crate_open', 'barrel', 'sack', 'weaponrack', 'target', 'resource_lumber'];
+    for (let i = 0; i < 6; i++) {
+      const a = i * 1.05 + 1.4, d = 4 + rng() * 3, x = p.x + Math.cos(a) * d, z = p.z + Math.sin(a) * d;
+      place(loot[i % loot.length], x, z, rng() * 6.28, 3.8, 0.6, 0);
+    }
     for (let i = 0; i < 10; i++) {
       if (i % 5 === 0) continue; // gaps to walk through
       const a = (i / 10) * Math.PI * 2, x = p.x + Math.cos(a) * 12, z = p.z + Math.sin(a) * 12;
@@ -102,8 +126,8 @@ const BUILDERS: Record<string, (p: PlaceDef, rng: () => number) => void> = {
   den(p, rng) {
     for (let i = 0; i < 7; i++) {
       const a = i * 0.9, d = 6 + rng() * 5, x = p.x + Math.cos(a) * d, z = p.z + Math.sin(a) * d;
-      const r = mesh(new THREE.IcosahedronGeometry(1.2 + rng(), 0), 0x7d7a73); r.position.set(x, heightAt(x, z), z); scene.add(r);
-      addCollider({ x, z, r: 1.6 });
+      const names = ['rock_single_A', 'rock_single_C', 'rock_single_E'];
+      place(names[i % names.length], x, z, rng() * 6.28, 12 + rng() * 6, 0.8, 0.2);
     }
     for (let i = 0; i < 8; i++) {
       const b = box(0.12, 0.12, 0.9, 0xece5d4);
@@ -114,6 +138,11 @@ const BUILDERS: Record<string, (p: PlaceDef, rng: () => number) => void> = {
     const y = heightAt(p.x, p.z);
     const floor = mesh(new THREE.CylinderGeometry(15, 15.5, 0.6, 16), 0x9d9686); floor.position.set(p.x, y + 0.05, p.z); scene.add(floor);
     for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2; pillar(p.x + Math.cos(a) * 13, p.z + Math.sin(a) * 13, i % 3 === 0 ? 2.5 : 7, i % 3 === 0); }
+    building('building_destroyed', p.x + 19, p.z + 15, facing(p.x + 19, p.z + 15, p.x, p.z));
+    for (let i = 0; i < 5; i++) {
+      const a = rng() * 6.28, d = 21 + rng() * 6;
+      place(i % 2 ? 'resource_stone' : 'rock_single_D', p.x + Math.cos(a) * d, p.z + Math.sin(a) * d, rng() * 6.28, 7, 0.7, 0.1);
+    }
     const throne = box(3, 4, 2, 0x6f6a62); throne.position.set(p.x, y + 2, p.z - 8); scene.add(throne);
     addCollider({ x: p.x, z: p.z - 8, r: 1.8 });
     for (let i = 0; i < 6; i++) {

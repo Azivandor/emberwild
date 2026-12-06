@@ -4,7 +4,8 @@ import spawnsJson from './spawns.json';
 import npcsJson from './npcs.json';
 import itemsJson from './items.json';
 import questsJson from './quests.json';
-import type { EnemyDef, ItemDef, NpcDef, PlaceDef, QuestFile, SpawnDef } from './types';
+import modelsJson from './models.json';
+import type { EnemyDef, ItemDef, ModelDef, NpcDef, PlaceDef, QuestFile, SpawnDef } from './types';
 
 export const PLACES = placesJson as Record<string, PlaceDef>;
 export const ENEMIES = enemiesJson as unknown as Record<string, EnemyDef>;
@@ -12,6 +13,7 @@ export const SPAWNS = spawnsJson as SpawnDef[];
 export const NPCS = npcsJson as Record<string, NpcDef>;
 export const ITEMS = itemsJson as Record<string, ItemDef>;
 export const QUESTS = questsJson as unknown as QuestFile;
+export const MODELS = modelsJson as Record<string, ModelDef>;
 
 /** Throws early, with a clear message, if the content files reference things that do not exist. */
 export function validateData(): void {
@@ -20,6 +22,8 @@ export function validateData(): void {
     if (!ENEMIES[s.enemy]) errors.push(`spawns: unknown enemy "${s.enemy}"`);
     if (s.place && !PLACES[s.place]) errors.push(`spawns: unknown place "${s.place}"`);
   }
+  for (const [id, e] of Object.entries(ENEMIES)) if (!MODELS[e.model]) errors.push(`enemies.${id}: unknown model "${e.model}"`);
+  for (const [id, n] of Object.entries(NPCS)) if (!MODELS[n.model]) errors.push(`npcs.${id}: unknown model "${n.model}"`);
   for (const [id, e] of Object.entries(ENEMIES)) if (e.drop && !ITEMS[e.drop.item]) errors.push(`enemies.${id}: unknown drop item "${e.drop.item}"`);
   for (const id of QUESTS.start) if (!QUESTS.quests[id]) errors.push(`quests.start: unknown quest "${id}"`);
   for (const id of Object.keys(QUESTS.newGameItems)) if (!ITEMS[id]) errors.push(`quests.newGameItems: unknown item "${id}"`);

@@ -7,7 +7,7 @@ import { heightAt } from '../world/terrain';
 import { cam } from './camera';
 import { spawnBurst } from './effects';
 import { nearestEnemy, enemies } from './enemies';
-import { player } from './player';
+import { ATTACK_TIME, player, playerAction } from './player';
 import { state } from './state';
 
 const FIREBALL_COST = 15;
@@ -21,6 +21,8 @@ const fireDamage = () => 20 + state.level * 5;
 export function startAttack(): void {
   if (player.dead || state.dialog || player.attackT >= 0 || player.castT >= 0) return;
   player.attackT = 0; player.attackHit = false;
+  player.combo = (player.combo + 1) % 2;
+  playerAction(player.combo ? 'attack' : 'attack2', ATTACK_TIME + 0.15);
   SFX.swing();
   const t = nearestEnemy(4.5);
   if (t) player.facing = Math.atan2(t.pos.x - player.pos.x, t.pos.z - player.pos.z);
@@ -57,6 +59,7 @@ export function castFireball(): void {
   if (state.mp < FIREBALL_COST) { SFX.nope(); toast('', 'Not enough mana.', 1); return; }
   state.mp -= FIREBALL_COST;
   player.fireCd = FIREBALL_COOLDOWN; player.castT = 0;
+  playerAction('cast', 0.55);
   SFX.fire();
   let dir = new THREE.Vector3(-Math.sin(cam.yaw), 0, -Math.cos(cam.yaw));
   const start = player.pos.clone().add(new THREE.Vector3(0, 1.6, 0));

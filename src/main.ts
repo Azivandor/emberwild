@@ -9,7 +9,7 @@ import { enemies, spawnEnemies } from './game/enemies';
 import { initInput } from './game/input';
 import { updatePickups } from './game/items';
 import { keys } from './game/keys';
-import { initNpcs, npcById } from './game/npcs';
+import { initNpcs, npcById, updateNpcs } from './game/npcs';
 import { initPlayer, player, updatePlayer } from './game/player';
 import { initQuests, startNewGameQuests, talkTo } from './game/quests';
 import { applySave, clearSave, hasSave, loadSave, writeSave, SAVE_VERSION } from './game/save';
@@ -18,20 +18,33 @@ import { $, toast } from './ui/dom';
 import { updateHUD } from './ui/hud';
 import { updateLabels } from './ui/labels';
 import { drawMinimap, initMinimap } from './ui/minimap';
-import { initWorld, loadedChunkCount, updateChunks } from './world/chunks';
+import { initWorld, loadedChunkCount, updateChunks, windTime } from './world/chunks';
 import { buildStructures, updateStructures } from './world/structures';
 import { heightAt } from './world/terrain';
+import { preloadModels } from './engine/assets';
+import { modelFiles } from './models/characters';
+import { ENEMIES, NPCS } from './data';
 
-validateData();
-initWorld();
-buildStructures();
-initPlayer();
-initNpcs();
-spawnEnemies();
-initQuests();
-initInput();
-initMinimap();
-updateChunks(player.pos.x, player.pos.z, Infinity);
+let ready = false;
+async function boot(): Promise<void> {
+  validateData();
+  const keysNeeded = ['knight', ...Object.values(ENEMIES).map(e => e.model), ...Object.values(NPCS).map(n => n.model)];
+  const bar = $('loadingBar');
+  await preloadModels([...modelFiles(keysNeeded), 'props.glb'], f => { bar.style.width = `${Math.round(f * 100)}%`; });
+  initWorld();
+  buildStructures();
+  initPlayer();
+  initNpcs();
+  spawnEnemies();
+  initQuests();
+  initInput();
+  initMinimap();
+  updateChunks(player.pos.x, player.pos.z, Infinity);
+  if (hasSave()) $('btnContinue').classList.remove('hidden');
+  $('loading').classList.add('hidden');
+  ready = true;
+  loop();
+}
 
 function startGame(fromSave: boolean): void {
   initAudio();
@@ -51,8 +64,6 @@ function startGame(fromSave: boolean): void {
 
 $('btnNew').addEventListener('click', () => startGame(false));
 $('btnContinue').addEventListener('click', () => startGame(true));
-if (hasSave()) $('btnContinue').classList.remove('hidden');
-$('loading').classList.add('hidden');
 
 let last = performance.now(), saveTimer = 0, chunkTimer = 0;
 function loop(): void {
@@ -62,6 +73,7 @@ function loop(): void {
   state.time += dt;
   if (state.started) {
     updatePlayer(dt);
+    updateNpcs(dt, player.pos);
     for (const e of enemies) e.update(dt);
     updateProjectiles(dt);
     updatePickups(dt);
@@ -72,12 +84,16 @@ function loop(): void {
   }
   updateEffects(dt);
   updateStructures(state.time);
+  windTime.value = state.time;
   updateCamera(dt);
   renderer.render(scene, camera);
   if (state.started) { updateHUD(dt); updateLabels(); drawMinimap(); }
 }
-loop();
+boot().catch(err => {
+  console.error(err);
+  $('loading').textContent = `Could not load the game: ${err instanceof Error ? err.message : String(err)}`;
+});
 
 // Hooks for automated tests (scripts/smoke.cjs). Not used by the game itself.
 declare global { interface Window { __game: unknown } }
-window.__game = { state, player, enemies, heightAt, startGame, keys, talkTo, writeSave, loadSave, SAVE_VERSION, loadedChunkCount };
+window.__game = { get ready() { return ready; }, cam, state, player, enemies, heightAt, startGame, keys, talkTo, writeSave, loadSave, SAVE_VERSION, loadedChunkCount };

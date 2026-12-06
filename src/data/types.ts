@@ -61,3 +61,20 @@ export interface QuestDef {
 }
 
 export interface QuestFile { start: string[]; newGameItems: Record<string, number>; quests: Record<string, QuestDef> }
+
+export interface ModelDef {
+  file: string;
+  /** File whose animations this model plays (shared rigs). Defaults to its own file. */
+  clips?: string;
+  /** Which clip-name mapping to use: kaykit, quaternius, animal. */
+  profile: string;
+  scale: number;
+  hide?: string[];
+  tint?: string;
+  crown?: boolean;
+  animSpeed?: number;
+  /** Bone name -> prop name from props.glb to hold there. */
+  attach?: Record<string, string>;
+  /** Per-model overrides of the profile's clip names. */
+  anims?: Record<string, string>;
+}

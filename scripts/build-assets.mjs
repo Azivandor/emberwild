@@ -1,0 +1,113 @@
+// Builds game-ready models in public/models/ from the original CC0 asset packs.
+// Run only when adding or changing models: `node scripts/build-assets.mjs`. The outputs are committed;
+// the original packs are not (see docs/CREDITS.md for where each comes from).
+//
+// Source folders (override with environment variables):
+//   KAYKIT_ADV   KayKit Character Pack: Adventurers 1.0   (addons/kaykit_character_pack_adventures)
+//   KAYKIT_SKEL  KayKit Character Pack: Skeletons 1.0     (addons/kaykit_character_pack_skeletons)
+//   KAYKIT_MED   KayKit Medieval Hexagon Pack 1.0         (addons/kaykit_medieval_hexagon_pack/Assets/gltf)
+//   QUAT_MON     Quaternius Ultimate Monsters, Big/glTF
+//   QUAT_ANIMALS Quaternius Ultimate Animated Animals, glTF
+import fs from 'node:fs';
+import path from 'node:path';
+import { NodeIO } from '@gltf-transform/core';
+import { ALL_EXTENSIONS, EXTMeshoptCompression } from '@gltf-transform/extensions';
+import { dedup, prune, resample, meshopt, mergeDocuments, unpartition } from '@gltf-transform/functions';
+import { MeshoptEncoder, MeshoptDecoder } from 'meshoptimizer';
+
+const H = '/home/user/kaykit-game-assets';
+const SRC = {
+  adv: process.env.KAYKIT_ADV || `${H}/kaykit-character-pack-adventures-1.0/addons/kaykit_character_pack_adventures`,
+  skel: process.env.KAYKIT_SKEL || `${H}/KayKit-Character-Pack-Skeletons-1.0/addons/kaykit_character_pack_skeletons`,
+  med: process.env.KAYKIT_MED || `${H}/KayKit-Medieval-Hexagon-Pack-1.0/addons/kaykit_medieval_hexagon_pack/Assets/gltf`,
+  mon: process.env.QUAT_MON || '/tmp/claude-0/s/420711219520/scratchpad/qz/c845e80f/glTF',
+  animals: process.env.QUAT_ANIMALS || '/tmp/claude-0/s/420711219520/scratchpad/qz/07cc0da5/glTF',
+};
+const OUT = path.join(path.dirname(new URL(import.meta.url).pathname), '..', 'public', 'models');
+
+// Animations kept in the shared KayKit library (the full set is ~95; unused ones only cost download size).
+const KAYKIT_CLIPS = [
+  'Idle', 'Idle_Combat', 'Unarmed_Idle', 'Walking_A', 'Walking_D_Skeletons', 'Running_A', 'Running_B',
+  '1H_Melee_Attack_Chop', '1H_Melee_Attack_Slice_Diagonal', '1H_Melee_Attack_Slice_Horizontal', '1H_Melee_Attack_Stab',
+  '2H_Melee_Attack_Chop', '2H_Melee_Attack_Slice', 'Dualwield_Melee_Attack_Chop', 'Unarmed_Melee_Attack_Punch_A',
+  'Spellcast_Shoot', 'Spellcast_Raise', 'Spellcast_Long', '1H_Ranged_Shoot', '2H_Ranged_Shoot',
+  'Block', 'Block_Hit', 'Dodge_Forward', 'Dodge_Backward', 'Hit_A', 'Hit_B', 'Death_A', 'Death_B', 'Death_C_Skeletons',
+  'Jump_Start', 'Jump_Idle', 'Jump_Land', 'Use_Item', 'Interact', 'PickUp', 'Cheer', 'Taunt',
+  'Sit_Floor_Idle', 'Sit_Chair_Idle', 'Skeletons_Awaken_Standing', 'Spawn_Ground_Skeletons',
+];
+
+const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.encoder': MeshoptEncoder, 'meshopt.decoder': MeshoptDecoder });
+await MeshoptEncoder.ready;
+await MeshoptDecoder.ready;
+
+const kb = f => (fs.statSync(f).size / 1024).toFixed(0) + ' KB';
+
+async function finish(doc, out) {
+  await doc.transform(dedup(), prune({ keepLeaves: true }), resample(), unpartition(), meshopt({ encoder: MeshoptEncoder, level: 'medium' }));
+  fs.mkdirSync(path.dirname(out), { recursive: true });
+  await io.write(out, doc);
+  console.log(path.relative(OUT, out).padEnd(28), kb(out));
+}
+
+/** Character: keep only the listed clips (or none), optionally strip clip prefixes like "CharacterArmature|". */
+async function character(src, out, { clips = null, hide = [] } = {}) {
+  const doc = await io.read(src);
+  const root = doc.getRoot();
+  for (const a of root.listAnimations()) {
+    const name = a.getName().split('|').pop();
+    a.setName(name);
+    if (clips === 'none' || (Array.isArray(clips) && !clips.includes(name))) {
+      // dispose the clip's data too; disposing only the animation leaves its keyframe buffers behind
+      for (const s of a.listSamplers()) s.dispose(); // keyframe buffers can be shared; prune() drops the unused ones
+      for (const c of a.listChannels()) c.dispose();
+      a.dispose();
+    }
+  }
+  for (const n of root.listNodes()) if (hide.includes(n.getName())) n.dispose();
+  await finish(doc, out);
+}
+
+/** Many static props in one file. Each prop becomes a top-level node named by its key. */
+async function propPack(items, out) {
+  const doc = await io.read(items[0][1]);
+  for (const [, src] of items.slice(1)) mergeDocuments(doc, await io.read(src));
+  const root = doc.getRoot(), scene = root.getDefaultScene() ?? root.listScenes()[0];
+  root.listScenes().forEach((s, i) => {
+    const holder = doc.createNode(items[i][0]);
+    for (const n of s.listChildren()) { s.removeChild(n); holder.addChild(n); }
+    scene.addChild(holder);
+    if (s !== scene) s.dispose();
+  });
+  root.setDefaultScene(scene);
+  await finish(doc, out);
+}
+
+const A = n => `${SRC.adv}/Characters/gltf/${n}.glb`;
+const S = n => `${SRC.skel}/Characters/gltf/${n}.glb`;
+
+// Shared humanoid animation library (KayKit rig), taken from the skeleton pack because it is a superset.
+await character(S('Skeleton_Minion'), `${OUT}/kaykit/anims.glb`, { clips: KAYKIT_CLIPS });
+// Heroes and skeletons: meshes only, they play clips from anims.glb
+for (const n of ['Knight', 'Mage', 'Barbarian', 'Rogue', 'Rogue_Hooded']) await character(A(n), `${OUT}/kaykit/${n}.glb`, { clips: 'none' });
+for (const n of ['Skeleton_Minion', 'Skeleton_Warrior', 'Skeleton_Rogue', 'Skeleton_Mage']) await character(S(n), `${OUT}/kaykit/${n}.glb`, { clips: 'none' });
+
+// Quaternius creatures carry their own animations
+for (const n of ['Orc', 'Yeti', 'Demon']) await character(`${SRC.mon}/${n}.gltf`, `${OUT}/quaternius/${n}.glb`);
+for (const n of ['Wolf', 'Stag', 'Deer']) await character(`${SRC.animals}/${n}.gltf`, `${OUT}/quaternius/${n}.glb`);
+
+// Static props: buildings, nature, camp and village dressing, weapons for skeletons
+const M = (dir, n) => [n, `${SRC.med}/${dir}/${n}.gltf`];
+await propPack([
+  ...['building_home_A_red', 'building_home_B_red', 'building_home_A_blue', 'building_tavern_blue', 'building_blacksmith_red',
+    'building_well_blue', 'building_windmill_red', 'building_market_red', 'building_destroyed', 'building_tower_A_red', 'fence_wood_straight', 'fence_stone_straight']
+    .map(n => [n, `${SRC.med}/buildings/${n.match(/_(red|blue)$/) ? n.split('_').pop() : 'neutral'}/${n}.gltf`]),
+  ...['tree_single_A', 'tree_single_B', 'trees_A_small', 'trees_B_small', 'rock_single_A', 'rock_single_B', 'rock_single_C',
+    'rock_single_D', 'rock_single_E', 'waterlily_A', 'waterplant_A'].map(n => M('decoration/nature', n)),
+  ...['barrel', 'crate_A_big', 'crate_B_small', 'sack', 'tent', 'flag_red',
+    'bucket_water', 'resource_lumber', 'resource_stone', 'pallet', 'target', 'wheelbarrow', 'weaponrack', 'crate_open'].map(n => M('decoration/props', n)),
+  ['skeleton_blade', `${SRC.skel}/Assets/gltf/Skeleton_Blade.gltf`],
+  ['skeleton_shield', `${SRC.skel}/Assets/gltf/Skeleton_Shield_Small_A.gltf`],
+].filter(([n, f]) => fs.existsSync(f) || (console.warn('  missing, skipped:', n), false)), `${OUT}/props.glb`);
+
+for (const [dir, lic] of [['kaykit', `${SRC.adv}/LICENSE.txt`], ['quaternius', `${SRC.mon}/../License.txt`]])
+  if (fs.existsSync(lic)) fs.copyFileSync(lic, `${OUT}/${dir}/LICENSE.txt`);

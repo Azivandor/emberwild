@@ -1,9 +1,10 @@
 import * as THREE from 'three';
 import { fbm, hash2, mulberry32 } from '../core/math';
 import { M } from '../engine/materials';
+import { propParts } from '../engine/assets';
 import { scene } from '../engine/renderer';
 import { addCollider, removeCollider, type Collider } from './collision';
-import { BOUND, HALF, WATER, WORLD, heightAt, nearPlace, normalAt, terrainColor } from './terrain';
+import { BOUND, HALF, WATER, WORLD, heightAt, inPlaceCore, nearPlace, normalAt, terrainColor } from './terrain';
 
 /**
  * The world is split into square chunks. Each chunk owns its terrain mesh, trees, rocks and their colliders,
@@ -16,15 +17,45 @@ const LOAD_R = 270;
 const UNLOAD_R = 330;
 const COUNT = Math.ceil(WORLD / CHUNK);
 
-interface Chunk { group: THREE.Group; colliders: Collider[]; terrain: THREE.BufferGeometry }
+interface Chunk { group: THREE.Group; colliders: Collider[]; terrain: THREE.BufferGeometry; grass: THREE.InstancedMesh | null }
 const chunks = new Map<number, Chunk>();
 
-// Shared scatter geometry
+// Broadleaf trees stay simple shapes; pines and rocks come from the KayKit pack (props.glb).
 const trunkGeo = new THREE.CylinderGeometry(0.22, 0.32, 2.2, 6).translate(0, 1.1, 0);
-const leafA = new THREE.ConeGeometry(1.7, 3.4, 7).translate(0, 3.4, 0);
-const leafB = new THREE.ConeGeometry(1.2, 2.6, 7).translate(0, 5.0, 0);
-const roundG = new THREE.IcosahedronGeometry(1.7, 0).translate(0, 3.6, 0);
-const rockG = new THREE.IcosahedronGeometry(1, 0);
+const roundG = new THREE.IcosahedronGeometry(1.7, 1).translate(0, 3.6, 0);
+
+// Grass: a tuft of three crossed blades, darker at the root. Drawn only in chunks close to the player.
+const GRASS_PER_CHUNK = 2600, GRASS_SHOW = 95;
+const grassGeo = (() => {
+  const pos: number[] = [], colr: number[] = [];
+  for (let k = 0; k < 3; k++) {
+    const a = (k / 3) * Math.PI, ca = Math.cos(a) * 0.17, sa = Math.sin(a) * 0.17, lean = (k - 1) * 0.1;
+    pos.push(-ca, 0, -sa, ca, 0, sa, lean, 0.6, 0);
+    colr.push(0.55, 0.55, 0.55, 0.55, 0.55, 0.55, 1.15, 1.15, 1.15);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(colr, 3));
+  g.computeVertexNormals();
+  for (let i = 0; i < g.attributes.normal.count; i++) g.attributes.normal.setXYZ(i, 0, 1, 0); // light it like the ground
+  return g;
+})();
+export const windTime = { value: 0 };
+const grassMat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
+grassMat.onBeforeCompile = sh => {
+  sh.uniforms.uWind = windTime;
+  sh.vertexShader = 'uniform float uWind;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+    vec4 wp = instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0);
+    float sway = sin(uWind * 1.7 + wp.x * 0.21 + wp.z * 0.17) * 0.5 + sin(uWind * 3.1 + wp.x * 0.7) * 0.2;
+    transformed.x += sway * 0.22 * position.y;
+    transformed.z += sway * 0.12 * position.y;`);
+  // both sides of a blade are lit like the ground, so back faces do not turn black
+  sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>',
+    THREE.ShaderChunk.normal_fragment_begin.replace('gl_FrontFacing ? 1.0 : - 1.0', '1.0'));
+};
+const PINES = ['tree_single_A', 'tree_single_B'];
+const ROCKS = ['rock_single_A', 'rock_single_B', 'rock_single_C', 'rock_single_D', 'rock_single_E'];
+const PINE_SCALE = 5.5, ROCK_SCALE = 7;
 const terrainMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 });
 
 interface Placement { x: number; y: number; z: number; s: number; r: number }
@@ -46,6 +77,23 @@ function instanced(geo: THREE.BufferGeometry, color: number, list: Placement[], 
   im.castShadow = true; im.receiveShadow = true;
   im.computeBoundingSphere();
   return im;
+}
+
+/** One InstancedMesh per material of a KayKit prop, all sharing the same placements. */
+function instancedProp(name: string, list: Placement[], scale: number, rng: () => number): THREE.InstancedMesh[] {
+  if (!list.length) return [];
+  const tints = list.map(() => col.setHSL(0.25 + (rng() - 0.5) * 0.08, 0.25, 0.82 + rng() * 0.2).clone());
+  return propParts(name).map(part => {
+    const im = new THREE.InstancedMesh(part.geometry, part.material, list.length);
+    list.forEach((t, i) => {
+      q.setFromAxisAngle(UP, t.r); sc.setScalar(t.s * scale); pv.set(t.x, t.y, t.z);
+      im.setMatrixAt(i, mtx.compose(pv, q, sc));
+      im.setColorAt(i, tints[i]);
+    });
+    im.castShadow = true; im.receiveShadow = true;
+    im.computeBoundingSphere();
+    return im;
+  });
 }
 
 function buildChunk(i: number, j: number): Chunk {
@@ -72,7 +120,7 @@ function buildChunk(i: number, j: number): Chunk {
   // Scatter: trees and rocks
   const rng = mulberry32(Math.floor(hash2(i * 7 + 3, j * 13 + 5) * 2 ** 31) + 1337);
   const rr = (a: number, b: number) => a + rng() * (b - a);
-  const pines: Placement[] = [], oaks: Placement[] = [], rocks: Placement[] = [];
+  const pines: Placement[][] = PINES.map(() => []), rocks: Placement[][] = ROCKS.map(() => []), oaks: Placement[] = [];
   const lim = BOUND + 15;
   for (let k = 0; k < 260; k++) {
     const x = x0 + rng() * CHUNK, z = z0 + rng() * CHUNK;
@@ -81,7 +129,8 @@ function buildChunk(i: number, j: number): Chunk {
     if (h < WATER + 0.9 || h > 30 || nearPlace(x, z, 1.15)) continue;
     if (fbm(x * 0.018 + 40, z * 0.018 - 20) < 0 && rng() > 0.08) continue;
     const s = rr(0.8, 1.5);
-    (h > 12 || rng() < 0.6 ? pines : oaks).push({ x, z, y: h - 0.1, s, r: rr(0, Math.PI * 2) });
+    const t = { x, z, y: h - 0.1, s, r: rr(0, Math.PI * 2) };
+    if (h > 12 || rng() < 0.6) pines[Math.floor(rng() * PINES.length)].push(t); else oaks.push(t);
     colliders.push({ x, z, r: 0.5 * s });
   }
   for (let k = 0; k < 60; k++) {
@@ -90,20 +139,43 @@ function buildChunk(i: number, j: number): Chunk {
     const h = heightAt(x, z);
     if (h < WATER - 0.5 || nearPlace(x, z, 0.9)) continue;
     const s = rr(0.4, 1.8);
-    rocks.push({ x, z, y: h - s * 0.3, s, r: rr(0, 6) });
-    if (s > 1) colliders.push({ x, z, r: s * 0.8 });
+    rocks[Math.floor(rng() * ROCKS.length)].push({ x, z, y: h - s * 0.15, s, r: rr(0, 6) });
+    if (s > 1) colliders.push({ x, z, r: s * 1.0 });
   }
+  // Grass on gentle green slopes, thinning out near villages and shores
+  const grassAt: Placement[] = [];
+  for (let k = 0; k < GRASS_PER_CHUNK * 2 && grassAt.length < GRASS_PER_CHUNK; k++) {
+    const x = x0 + rng() * CHUNK, z = z0 + rng() * CHUNK;
+    if (Math.abs(x) > lim || Math.abs(z) > lim) continue;
+    const h = heightAt(x, z);
+    if (h < WATER + 0.8 || h > 24 || inPlaceCore(x, z, 0.75)) continue;
+    if (normalAt(x, z, n).y < 0.88 || fbm(x * 0.04 - 7, z * 0.04 + 3) < -0.25) continue;
+    grassAt.push({ x, z, y: h - 0.05, s: rr(0.7, 1.4), r: rr(0, 6.28) });
+  }
+  let grass: THREE.InstancedMesh | null = null;
+  if (grassAt.length) {
+    grass = new THREE.InstancedMesh(grassGeo, grassMat, grassAt.length);
+    grassAt.forEach((t, k) => {
+      q.setFromAxisAngle(UP, t.r); sc.set(t.s, t.s * rr(0.8, 1.3), t.s); pv.set(t.x, t.y, t.z);
+      grass!.setMatrixAt(k, mtx.compose(pv, q, sc));
+      terrainColor(t.x, t.y, t.z, 1, col); col.offsetHSL(rr(-0.02, 0.02), 0.05, rr(-0.05, 0.03));
+      grass!.setColorAt(k, col);
+    });
+    grass.receiveShadow = true;
+    grass.computeBoundingSphere();
+    group.add(grass);
+  }
+
   for (const im of [
-    instanced(trunkGeo, 0x6b4a2e, pines.concat(oaks), rng, false),
-    instanced(leafA, 0x2f6b3a, pines, rng, true),
-    instanced(leafB, 0x3a7a42, pines, rng, true),
-    instanced(roundG, 0x5a8f3a, oaks, rng, true),
-    instanced(rockG, 0x8a8780, rocks, rng, true),
+    instanced(trunkGeo, 0x6b4a2e, oaks, rng, false),
+    instanced(roundG, 0x3f9a4c, oaks, rng, true),
+    ...PINES.flatMap((n, k) => instancedProp(n, pines[k], PINE_SCALE, rng)),
+    ...ROCKS.flatMap((n, k) => instancedProp(n, rocks[k], ROCK_SCALE, rng)),
   ]) if (im) group.add(im);
 
   for (const cl of colliders) addCollider(cl);
   scene.add(group);
-  return { group, colliders, terrain: g };
+  return { group, colliders, terrain: g, grass };
 }
 
 function disposeChunk(ch: Chunk) {
@@ -125,6 +197,7 @@ export function updateChunks(x: number, z: number, maxBuilds = 1): void {
   for (let i = 0; i < COUNT; i++) for (let j = 0; j < COUNT; j++) {
     const d = chunkDist(i, j, x, z), k = i * COUNT + j, ch = chunks.get(k);
     if (ch && d > UNLOAD_R) { disposeChunk(ch); chunks.delete(k); }
+    else if (ch?.grass) ch.grass.visible = d < GRASS_SHOW;
     else if (!ch && d < LOAD_R) wanted.push({ i, j, d });
   }
   wanted.sort((a, b) => a.d - b.d);
