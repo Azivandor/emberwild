@@ -31,6 +31,13 @@ instanced grass covers the hills. Models are compressed by `scripts/build-assets
 Phase 1 (foundation) is done: TypeScript modules, content in JSON data files, chunk streaming, versioned saves,
 and an automated smoke test.
 
+## Art direction
+
+Cartoony and colourful: chunky, toy-like characters with big heads (KayKit style), matching cartoon monsters
+(Quaternius) and chunky low-poly buildings and nature. The owner chose this over normal-proportioned humans (Dec 2026).
+New art must fit this style. For new races and classes, look first at KayKit character packs, which share one rig and
+animation set with the current player.
+
 ## Technology decisions
 
 | Decision | Choice | Why |
