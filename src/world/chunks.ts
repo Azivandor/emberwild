@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { fbm, hash2, mulberry32 } from '../core/math';
-import { M } from '../engine/materials';
+import { M, nearFade } from '../engine/materials';
 import { propParts } from '../engine/assets';
+import { makeWater } from './water';
 import { scene } from '../engine/renderer';
 import { addCollider, removeCollider, type Collider } from './collision';
 import { BOUND, HALF, WATER, WORLD, heightAt, inPlaceCore, nearPlace, normalAt, terrainColor } from './terrain';
@@ -58,6 +59,10 @@ const ROCKS = ['rock_single_A', 'rock_single_B', 'rock_single_C', 'rock_single_D
 const PINE_SCALE = 5.5, ROCK_SCALE = 7;
 const terrainMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 });
 
+const faded = new Map<number, THREE.Material>();
+/** Scatter material that dissolves near the camera (its own copy, so other users of M() are unaffected). */
+const fadedM = (color: number) => faded.get(color) ?? faded.set(color, nearFade(M(color).clone())).get(color)!;
+
 interface Placement { x: number; y: number; z: number; s: number; r: number }
 
 const mtx = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(), pv = new THREE.Vector3();
@@ -65,7 +70,7 @@ const UP = new THREE.Vector3(0, 1, 0), col = new THREE.Color();
 
 function instanced(geo: THREE.BufferGeometry, color: number, list: Placement[], rng: () => number, jitter: boolean): THREE.InstancedMesh | null {
   if (!list.length) return null;
-  const im = new THREE.InstancedMesh(geo, M(color), list.length);
+  const im = new THREE.InstancedMesh(geo, fadedM(color), list.length);
   list.forEach((t, i) => {
     q.setFromAxisAngle(UP, t.r); sc.setScalar(t.s); pv.set(t.x, t.y, t.z);
     im.setMatrixAt(i, mtx.compose(pv, q, sc));
@@ -207,10 +212,5 @@ export function updateChunks(x: number, z: number, maxBuilds = 1): void {
 export const loadedChunkCount = () => chunks.size;
 
 export function initWorld(): void {
-  const water = new THREE.Mesh(
-    new THREE.PlaneGeometry(WORLD * 3, WORLD * 3),
-    new THREE.MeshStandardMaterial({ color: 0x3b7fb4, roughness: 0.15, metalness: 0.1, transparent: true, opacity: 0.82 }),
-  );
-  water.rotation.x = -Math.PI / 2; water.position.y = WATER; water.receiveShadow = true;
-  scene.add(water);
+  scene.add(makeWater());
 }

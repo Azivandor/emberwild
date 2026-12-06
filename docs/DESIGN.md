@@ -26,7 +26,7 @@ Phase 2 (the look) is partly done. Characters and creatures are animated CC0 mod
 Elder Maren a KayKit mage, goblins are Quaternius orcs, wolves Quaternius wolves, Grukk a tinted Quaternius yeti with
 a crown, and skeleton warriors guard the ruins. Ashvale is built from KayKit buildings (houses, tavern, blacksmith,
 market, well, windmill); camps, the den and the ruins use KayKit props; forests use KayKit pines and rocks, and wind-swayed
-instanced grass covers the hills. Models are compressed by `scripts/build-assets.mjs` into `public/models/` (about 6 MB).
+instanced grass covers the hills. A 12-minute day/night cycle colours the sky, light and water; time of day is not saved. Models are compressed by `scripts/build-assets.mjs` into `public/models/` (about 6 MB).
 
 Phase 1 (foundation) is done: TypeScript modules, content in JSON data files, chunk streaming, versioned saves,
 and an automated smoke test.
@@ -68,10 +68,10 @@ Each phase should leave the game playable.
 - [x] glTF asset loader with caching and animation mixer (`src/engine/assets.ts`, `src/models/characters.ts`)
 - [x] Animated CC0 models for the player, NPCs and every enemy (KayKit, Quaternius)
 - [x] KayKit buildings, props, pines and rocks; instanced grass with wind
-- [ ] Better water, sky and day/night cycle
+- [x] Stylised water (depth colour, shore foam, glints), cartoon sky with clouds and stars, 12-minute day/night cycle (`src/engine/sky.ts`, `src/world/water.ts`)
+- [x] Scenery dissolves near the camera (`nearFade` in `src/engine/materials.ts`)
 - [ ] Textured terrain
 - [ ] Post-processing (bloom, ambient occlusion where affordable)
-- [ ] Camera fades trees that come between it and the player
 
 ### Phase 3: Core RPG systems
 

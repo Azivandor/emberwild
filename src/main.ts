@@ -1,7 +1,9 @@
 import './style.css';
 import { initAudio } from './audio/sfx';
 import { validateData } from './data';
-import { camera, renderer, scene } from './engine/renderer';
+import { camera, hemi, lightDir, renderer, scene, sun, updateLighting } from './engine/renderer';
+import { updateWater } from './world/water';
+import { day } from './engine/sky';
 import { cam, updateCamera } from './game/camera';
 import { updateProjectiles } from './game/combat';
 import { updateEffects } from './game/effects';
@@ -85,6 +87,8 @@ function loop(): void {
   updateEffects(dt);
   updateStructures(state.time);
   windTime.value = state.time;
+  updateLighting(dt, state.time);
+  updateWater(state.time, lightDir, sun, hemi);
   updateCamera(dt);
   renderer.render(scene, camera);
   if (state.started) { updateHUD(dt); updateLabels(); drawMinimap(); }
@@ -96,4 +100,4 @@ boot().catch(err => {
 
 // Hooks for automated tests (scripts/smoke.cjs). Not used by the game itself.
 declare global { interface Window { __game: unknown } }
-window.__game = { get ready() { return ready; }, cam, state, player, enemies, heightAt, startGame, keys, talkTo, writeSave, loadSave, SAVE_VERSION, loadedChunkCount };
+window.__game = { get ready() { return ready; }, cam, day, state, player, enemies, heightAt, startGame, keys, talkTo, writeSave, loadSave, SAVE_VERSION, loadedChunkCount };

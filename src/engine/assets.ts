@@ -3,11 +3,13 @@ import { GLTFLoader, type GLTF } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
+import { nearFade } from './materials';
 
 /** Loads glTF models from public/models/ once, then hands out copies. */
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 const cache = new Map<string, GLTF>();
 const BASE = 'models/';
+const PROPS = 'props.glb';
 
 export async function preloadModels(files: string[], onProgress: (fraction: number) => void): Promise<void> {
   const loaded = new Map<string, number>(), totals = new Map<string, number>();
@@ -23,6 +25,11 @@ export async function preloadModels(files: string[], onProgress: (fraction: numb
       err => reject(new Error(`Could not load model ${f}: ${err instanceof Error ? err.message : String(err)}`)));
   })));
   onProgress(1);
+  // scenery props dissolve when the camera gets very close to them
+  cache.get(PROPS)?.scene.traverse(o => {
+    const m = o as THREE.Mesh;
+    if (m.isMesh) for (const mat of [m.material].flat()) nearFade(mat);
+  });
 }
 
 export function gltf(file: string): GLTF {
@@ -38,7 +45,6 @@ export function cloneModel(file: string): THREE.Object3D {
   return o;
 }
 
-const PROPS = 'props.glb';
 
 /** Copy of one prop from props.glb, by name (e.g. 'building_home_A_red'), at scale s. */
 export function prop(name: string, s = 1): THREE.Object3D {
