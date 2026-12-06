@@ -7,6 +7,9 @@ import os
 import shutil
 import sys
 
+# Upload binary files (models) the classic way: the newer Xet storage host is not reachable from cloud sessions.
+os.environ.setdefault('HF_HUB_DISABLE_XET', '1')
+
 from huggingface_hub import HfApi
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
