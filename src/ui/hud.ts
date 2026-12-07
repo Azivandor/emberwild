@@ -1,4 +1,5 @@
-import { FIREBALL_COOLDOWN } from '../game/combat';
+import { SPELLS } from '../data';
+import { cooldowns } from '../game/spells';
 import { activeBoss } from '../game/enemies';
 import { nearestNpc } from '../game/npcs';
 import { player } from '../game/player';
@@ -34,11 +35,28 @@ export function updateHUD(dt: number): void {
     $('atkIcon').textContent = w.item.icon;
     $('atkLabel').textContent = w.kind.label;
     $('slotPot').classList.toggle('empty', pots === 0);
-    $('slotFire').classList.toggle('empty', state.mp < 15);
     $('qTitle').textContent = q.title;
     $('qText').textContent = q.text;
   }
-  $('fireCd').style.height = (player.fireCd / FIREBALL_COOLDOWN) * 100 + '%';
+  for (let i = 0; i < 4; i++) {
+    const id = state.spellBar[i], slot = $('spell' + i), sp = id ? SPELLS[id] : null;
+    const sig = id ?? '';
+    if (slot.dataset.spell !== sig) {
+      slot.dataset.spell = sig;
+      (slot.querySelector('.ico') as HTMLElement).textContent = sp ? sp.icon : '';
+      (slot.querySelector('.lbl') as HTMLElement).textContent = sp ? sp.name : 'empty';
+      slot.querySelector('.mana')?.remove();
+      if (sp) { const m = document.createElement('span'); m.className = 'mana'; m.textContent = String(sp.mana); slot.append(m); }
+    }
+    slot.classList.toggle('empty', !sp || state.mp < sp.mana);
+    (slot.querySelector('.cd') as HTMLElement).style.height = sp ? ((cooldowns[id!] ?? 0) / sp.cooldown) * 100 + '%' : '0';
+  }
+  const buffs = Object.entries(state.buffs).map(([id, t]) => `${SPELLS[id].icon} ${Math.ceil(t)}s`).join('|');
+  const bEl = $('buffs');
+  if (bEl.dataset.k !== buffs) {
+    bEl.dataset.k = buffs;
+    bEl.replaceChildren(...(buffs ? buffs.split('|') : []).map(t => Object.assign(document.createElement('div'), { className: 'buff', textContent: t })));
+  }
 
   const npc = !player.dead && !state.dialog ? nearestNpc(player.pos) : null;
   const prompt = $('prompt');

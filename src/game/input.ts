@@ -2,7 +2,8 @@ import { initAudio } from '../audio/sfx';
 import { canvas } from '../engine/renderer';
 import { $ } from '../ui/dom';
 import { addPitch, cam } from './camera';
-import { castFireball, startAttack } from './combat';
+import { startAttack } from './combat';
+import { castSlot } from './spells';
 import { advanceDialog } from './dialog';
 import { useItem } from './items';
 import { keys } from './keys';
@@ -28,7 +29,9 @@ export function initInput(): void {
     keys[e.code] = true;
     if (state.dialog) { if (['KeyE', 'Space', 'Enter'].includes(e.code)) advanceDialog(); return; }
     if (e.code === 'KeyJ') startAttack();
-    if (e.code === 'KeyQ') castFireball();
+    if (e.code === 'KeyQ') castSlot(0);
+    const digit = ['Digit1', 'Digit2', 'Digit3', 'Digit4'].indexOf(e.code);
+    if (digit >= 0) castSlot(digit);
     if (e.code === 'KeyR') useItem('potion');
     if (e.code === 'KeyF') useItem('mana_potion');
     if (e.code === 'KeyE') tryTalk();
@@ -49,7 +52,7 @@ export function initInput(): void {
       }
       startAttack();
     } else if (e.button === 2) {
-      if (locked) castFireball(); else cam.drag = true;
+      if (locked) castSlot(0); else cam.drag = true;
     }
   });
   addEventListener('mouseup', e => { if (e.button === 2) cam.drag = false; });

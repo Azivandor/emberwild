@@ -18,6 +18,7 @@ import { openBag, closeBag, renderBag } from './ui/bag';
 import { equip } from './game/equipment';
 import { rollLoot } from './game/items';
 import { currentWeapon } from './game/weapons';
+import { cast, cooldowns, updateSpells } from './game/spells';
 import { initQuests, startNewGameQuests, talkTo } from './game/quests';
 import { applySave, clearSave, hasSave, loadSave, writeSave, SAVE_VERSION } from './game/save';
 import { maxHp, maxMp, state } from './game/state';
@@ -96,6 +97,7 @@ function loop(): void {
     updateNpcs(dt, player.pos);
     for (const e of enemies) e.update(dt);
     updateProjectiles(dt);
+    updateSpells(dt);
     updatePickups(dt);
     chunkTimer += dt;
     if (chunkTimer > 0.25) { chunkTimer = 0; updateChunks(player.pos.x, player.pos.z, 1); }
@@ -118,4 +120,4 @@ boot().catch(err => {
 
 // Hooks for automated tests (scripts/smoke.cjs). Not used by the game itself.
 declare global { interface Window { __game: unknown } }
-window.__game = { get ready() { return ready; }, cam, day, state, openBag, closeBag, renderBag, equip, rebuildPlayer, rollLoot, currentWeapon, player, enemies, heightAt, startGame, keys, talkTo, writeSave, loadSave, SAVE_VERSION, loadedChunkCount };
+window.__game = { get ready() { return ready; }, cam, day, state, openBag, closeBag, renderBag, equip, rebuildPlayer, rollLoot, currentWeapon, cast, cooldowns, player, enemies, heightAt, startGame, keys, talkTo, writeSave, loadSave, SAVE_VERSION, loadedChunkCount };

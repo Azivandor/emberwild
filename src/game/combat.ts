@@ -2,22 +2,15 @@ import * as THREE from 'three';
 import { SFX } from '../audio/sfx';
 import { rnd } from '../core/math';
 import { scene } from '../engine/renderer';
-import { toast } from '../ui/dom';
 import { heightAt } from '../world/terrain';
 import { cam } from './camera';
 import { spawnBurst } from './effects';
 import { nearestEnemy, enemies, type Enemy } from './enemies';
 import { player, playerAction } from './player';
-import { critChance, spellPower, state } from './state';
+import { critChance, state } from './state';
 import { currentWeapon, weaponDamage } from './weapons';
 
-const FIREBALL_COST = 15;
-export const FIREBALL_COOLDOWN = 0.8;
-const FIREBALL_RADIUS = 3.5;
-
-const fireDamage = () => (16 + state.level * 4) * (1 + spellPower());
-
-function rollHit(base: number, spread = 0.15): { dmg: number; crit: boolean } {
+export function rollHit(base: number, spread = 0.15): { dmg: number; crit: boolean } {
   const crit = Math.random() < critChance();
   let dmg = Math.max(1, Math.round(base * rnd(1 - spread, 1 + spread)));
   if (crit) dmg = Math.round(dmg * 1.8);
@@ -25,7 +18,7 @@ function rollHit(base: number, spread = 0.15): { dmg: number; crit: boolean } {
 }
 
 /** Direction to shoot or cast in: where the camera looks, bent toward an enemy roughly ahead. */
-function aimFrom(start: THREE.Vector3, range: number): THREE.Vector3 {
+export function aimFrom(start: THREE.Vector3, range: number): THREE.Vector3 {
   const dir = new THREE.Vector3(-Math.sin(cam.yaw), 0, -Math.cos(cam.yaw));
   const target = nearestEnemy(range, dir, 0.8);
   if (target) dir.copy(target.chest(new THREE.Vector3()).sub(start).normalize());
@@ -68,8 +61,10 @@ export function resolveAttack(): void {
   if (hitAny) state.shake = Math.max(state.shake, 0.08);
 }
 
-type ShotKind = 'fireball' | 'bolt' | 'spark';
-interface Shot { kind: ShotKind; m: THREE.Object3D; vel: THREE.Vector3; life: number; dmg: number }
+type ShotKind = 'fireball' | 'frost' | 'bolt' | 'spark';
+/** Extra effects a shot carries: area damage, slowing. */
+export interface ShotFx { radius?: number; slow?: number }
+interface Shot { kind: ShotKind; m: THREE.Object3D; vel: THREE.Vector3; life: number; dmg: number; fx: ShotFx }
 const shots: Shot[] = [];
 const fbGeo = new THREE.IcosahedronGeometry(0.3, 1);
 const fbGlowGeo = new THREE.IcosahedronGeometry(0.55, 1);
@@ -82,20 +77,24 @@ const tipMat = new THREE.MeshStandardMaterial({ color: 0xc8d0d8, metalness: 0.6,
 const sparkGeo = new THREE.OctahedronGeometry(0.2);
 const sparkMat = new THREE.MeshBasicMaterial({ color: 0xffb3ff });
 const sparkGlowMat = new THREE.MeshBasicMaterial({ color: 0xd04dff, transparent: true, opacity: 0.5, depthWrite: false });
-const SHOT_SPEED: Record<ShotKind, number> = { fireball: 30, bolt: 48, spark: 34 };
+const frostMat = new THREE.MeshBasicMaterial({ color: 0xe6f8ff });
+const frostGlowMat = new THREE.MeshBasicMaterial({ color: 0x55c8ff, transparent: true, opacity: 0.5, depthWrite: false });
+const frostGeo = new THREE.OctahedronGeometry(0.28).scale(0.7, 0.7, 1.8);
+const SHOT_SPEED: Record<ShotKind, number> = { fireball: 30, frost: 38, bolt: 48, spark: 34 };
 
-function launch(kind: ShotKind, range: number, dmg: number): void {
+export function launch(kind: ShotKind, range: number, dmg: number, fx: ShotFx = {}): void {
   const start = player.pos.clone().add(new THREE.Vector3(0, 1.5, 0));
   const dir = aimFrom(start, range);
   start.addScaledVector(dir, 0.9);
   let m: THREE.Object3D;
   if (kind === 'fireball') { m = new THREE.Mesh(fbGeo, fbMat); m.add(new THREE.Mesh(fbGlowGeo, fbGlowMat)); }
-  else if (kind === 'bolt') { m = new THREE.Mesh(boltGeo, boltMat); m.add(new THREE.Mesh(tipGeo, tipMat)); m.lookAt(dir); }
+  else if (kind === 'bolt') { m = new THREE.Mesh(boltGeo, boltMat); m.add(new THREE.Mesh(tipGeo, tipMat)); }
+  else if (kind === 'frost') { m = new THREE.Mesh(frostGeo, frostMat); m.add(new THREE.Mesh(fbGlowGeo, frostGlowMat)); }
   else { m = new THREE.Mesh(sparkGeo, sparkMat); m.add(new THREE.Mesh(fbGlowGeo, sparkGlowMat)); m.scale.setScalar(0.7); }
   m.position.copy(start);
-  if (kind === 'bolt') m.lookAt(start.clone().add(dir));
+  if (kind === 'bolt' || kind === 'frost') m.lookAt(start.clone().add(dir));
   scene.add(m);
-  shots.push({ kind, m, vel: dir.multiplyScalar(SHOT_SPEED[kind]), life: kind === 'bolt' ? 1.2 : 1.6, dmg });
+  shots.push({ kind, m, vel: dir.multiplyScalar(SHOT_SPEED[kind]), life: kind === 'bolt' ? 1.2 : 1.6, dmg, fx });
 }
 
 function shoot(kind: 'bolt' | 'spark'): void {
@@ -103,34 +102,26 @@ function shoot(kind: 'bolt' | 'spark'): void {
   launch(kind, 35, weaponDamage());
 }
 
-export function castFireball(): void {
-  if (player.dead || state.dialog || state.paused || player.attackT >= 0 || player.fireCd > 0) return;
-  if (state.mp < FIREBALL_COST) { SFX.nope(); toast('', 'Not enough mana.', 1); return; }
-  state.mp -= FIREBALL_COST;
-  player.fireCd = FIREBALL_COOLDOWN; player.castT = 0;
-  playerAction('cast', 0.55);
-  SFX.fire();
-  launch('fireball', 30, fireDamage());
-}
-
 function impact(s: Shot, hit: Enemy | null): void {
   scene.remove(s.m);
   const p = s.m.position;
-  if (s.kind === 'fireball') {
+  if (s.fx.radius) {
     SFX.boom();
-    spawnBurst(p, 0xff8a2a, FIREBALL_RADIUS, 0.35);
+    spawnBurst(p, 0xff8a2a, s.fx.radius, 0.35);
     const c = new THREE.Vector3();
     for (const e of enemies) {
       if (e.dead) continue;
-      if (e.chest(c).distanceTo(p) < FIREBALL_RADIUS + e.def.radius) { const r = rollHit(s.dmg, 0.1); e.takeDamage(r.dmg, r.crit); }
+      if (e.chest(c).distanceTo(p) < s.fx.radius + e.def.radius) { const r = rollHit(s.dmg, 0.1); e.takeDamage(r.dmg, r.crit); }
     }
     return;
   }
   if (s.kind === 'spark') spawnBurst(p, 0xd04dff, 0.9, 0.2);
+  if (s.kind === 'frost') { spawnBurst(p, 0x9fe0ff, 1.2, 0.25); SFX.hit(); }
   if (hit) {
     const r = rollHit(s.dmg);
     hit.takeDamage(r.dmg, r.crit);
-    if (r.crit) SFX.crit(); else SFX.hit();
+    if (s.fx.slow) hit.applyStatus('slow', s.fx.slow);
+    if (s.kind !== 'frost') { if (r.crit) SFX.crit(); else SFX.hit(); }
   }
 }
 
@@ -140,7 +131,7 @@ export function updateProjectiles(dt: number): void {
     const s = shots[i], p = s.m.position;
     s.life -= dt;
     p.addScaledVector(s.vel, dt);
-    if (s.kind !== 'bolt') { s.m.rotation.x += dt * 8; s.m.rotation.y += dt * 6; }
+    if (s.kind !== 'bolt' && s.kind !== 'frost') { s.m.rotation.x += dt * 8; s.m.rotation.y += dt * 6; }
     let done = s.life <= 0 || p.y < heightAt(p.x, p.z) + 0.1;
     let hit: Enemy | null = null;
     if (!done) for (const e of enemies) {

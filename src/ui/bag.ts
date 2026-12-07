@@ -1,5 +1,7 @@
 import { SFX } from '../audio/sfx';
-import { CLASSES, ITEMS, RACES } from '../data';
+import { CLASSES, ITEMS, RACES, SPELLS } from '../data';
+import { assignSpell, learnSpell, SCHOOL_COLOR, SCHOOL_NAME, spellDamage, spellHeal } from '../game/spells';
+import { removeItem } from '../game/state';
 import type { Attr, EquipSlot, ItemDef } from '../data/types';
 import { equip, unequip, dressCharacter } from '../game/equipment';
 import { RARITY_COLOR, rarityOf, useItem } from '../game/items';
@@ -7,7 +9,7 @@ import { player } from '../game/player';
 import { writeSave } from '../game/save';
 import { armor, ATTRS, attrs, critChance, maxHp, maxMp, spellPower, state } from '../game/state';
 import { currentWeapon, twoHanded, WEAPON_KINDS, weaponDamage } from '../game/weapons';
-import { $ } from './dom';
+import { $, toast } from './dom';
 
 /** The bag and character panel (I, C or Tab). The world pauses while it is open. */
 
@@ -46,7 +48,8 @@ const el = (tag: string, cls = '', text = '') => { const e = document.createElem
 
 function typeLine(it: ItemDef): string {
   if (it.type === 'weapon') return `${KIND_NAME[it.kind!]} weapon · ${WEAPON_KINDS[it.kind!].attr.toUpperCase()}`;
-  return { consumable: 'Potion', offhand: 'Off hand', armor: 'Armour', trinket: 'Trinket' }[it.type] ?? it.type;
+  if (it.type === 'tome') { const sp = SPELLS[it.spell!]; return `Tome · teaches ${SCHOOL_NAME[sp.school]} magic`; }
+  return ({ consumable: 'Potion', offhand: 'Off hand', armor: 'Armour', trinket: 'Trinket' } as Record<string, string>)[it.type] ?? it.type;
 }
 
 function statLines(it: ItemDef, compare?: ItemDef): HTMLElement[] {
@@ -56,6 +59,7 @@ function statLines(it: ItemDef, compare?: ItemDef): HTMLElement[] {
   if (it.armor) line(`Armour +${it.armor}`, compare ? it.armor - (compare.armor ?? 0) : 0);
   if (it.spellPower) line(`Spell power +${Math.round(it.spellPower * 100)}%`);
   for (const [a, v] of Object.entries(it.bonus ?? {})) line(`${ATTR_INFO[a as Attr][0]} ${v > 0 ? '+' : ''}${v}`, v);
+  if (it.type === 'tome') { const sp = SPELLS[it.spell!]; line(`Teaches ${sp.name}: ${sp.desc}`); if (state.spells.includes(it.spell!)) line('You already know this spell.', -1); }
   if (it.heal) line(`Restores ${it.heal} health`);
   if (it.mana) line(`Restores ${it.mana} mana`);
   if (it.type === 'weapon' && twoHanded(it)) line('Needs both hands');
@@ -122,16 +126,18 @@ export function renderBag(): void {
   }
   if (!ids.length) grid.append(el('div', 'itype', 'Your bag is empty.'));
 
+  renderSpells();
+
   // selected item
   const info = $('itemInfo'); info.replaceChildren();
   if (!selected) { info.append(el('div', 'itype', 'Click an item to see it. Double-click to equip or use.')); return; }
   const it = ITEMS[selected];
   const name = el('div', 'iname', it.name); name.style.color = RARITY_COLOR[rarityOf(selected)];
   info.append(name, el('div', 'itype', `${rarityOf(selected)} · ${typeLine(it)}`));
-  const worn = it.type !== 'consumable' ? state.equipped[it.type] : undefined;
+  const worn = it.type !== 'consumable' && it.type !== 'tome' ? state.equipped[it.type] : undefined;
   info.append(...statLines(it, worn ? ITEMS[worn] : undefined));
   if (worn) info.append(el('div', 'itype', `Instead of: ${ITEMS[worn].name}`));
-  const b = el('button', '', it.type === 'consumable' ? 'Use' : 'Equip') as HTMLButtonElement;
+  const b = el('button', '', it.type === 'consumable' ? 'Use' : it.type === 'tome' ? 'Read' : 'Equip') as HTMLButtonElement;
   b.id = 'itemAct';
   b.onclick = () => act(selected!);
   info.append(b);
@@ -139,7 +145,37 @@ export function renderBag(): void {
 
 function act(id: string): void {
   const it = ITEMS[id];
+  if (it.type === 'tome') {
+    if (learnSpell(it.spell!)) { removeItem(id); SFX.level(); toast('New spell', `${SPELLS[it.spell!].name}: ${SPELLS[it.spell!].desc}`, 3); }
+    else SFX.nope();
+    renderBag(); return;
+  }
   if (it.type === 'consumable') { if (useItem(id)) renderBag(); return; }
   if (equip(id)) { dressCharacter(player.char); SFX.pickup(); }
   renderBag();
+}
+
+function renderSpells(): void {
+  const list = $('spellList'); list.replaceChildren();
+  if (!state.spells.length) list.append(el('div', 'itype', 'You know no spells yet. Tomes teach them.'));
+  for (const id of state.spells) {
+    const sp = SPELLS[id];
+    const row = el('div', 'spellrow');
+    row.append(el('span', 'si', sp.icon));
+    const n = el('div', 'sn', sp.name);
+    const amount = sp.damage ? `${Math.round(spellDamage(sp))} damage` : sp.heal ? `heals ${Math.round(spellHeal(sp))}` : `${sp.duration}s`;
+    const small = el('small', '', `${SCHOOL_NAME[sp.school]} · ${sp.mana} mana · ${amount} · ${sp.desc}`);
+    small.style.color = SCHOOL_COLOR[sp.school];
+    n.append(small);
+    row.append(n);
+    const keys = el('div', 'keys');
+    for (let i = 0; i < 4; i++) {
+      const b = el('button', state.spellBar[i] === id ? 'on' : '', String(i + 1)) as HTMLButtonElement;
+      b.id = `bind_${id}_${i}`;
+      b.onclick = () => { assignSpell(id, i); SFX.pickup(); renderBag(); };
+      keys.append(b);
+    }
+    row.append(keys);
+    list.append(row);
+  }
 }

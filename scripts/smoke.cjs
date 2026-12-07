@@ -149,6 +149,36 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
     await shot('6-ranger');
     const gob1 = await g(() => window.__game.enemies.filter(e => e.type === 'goblin').reduce((s, e) => s + e.hp, 0));
     check(gob1 < gob0, `crossbow bolts hurt goblins (${gob0} -> ${gob1})`);
+
+    // --- A mage casts frost and lightning, then learns a spell from a tome ---
+    await page.reload(); await waitReady();
+    await page.click('#btnNew'); await page.click('#choice_mage'); await page.waitForTimeout(300);
+    await page.click('#cBegin'); await page.waitForTimeout(500);
+    check(await g(() => window.__game.state.spellBar.slice(0, 3).join()) === 'fireball,frost_bolt,chain_lightning', 'mage starts with fire, frost and lightning on keys 1-3');
+    await g(() => { const G = window.__game; G.state.hp = 9999; G.player.pos.set(-86, 3, 74); G.cam.yaw = Math.PI; });
+    await page.waitForTimeout(500);
+    await page.keyboard.press('Digit2'); await page.waitForTimeout(1200);
+    check(await g(() => window.__game.enemies.some(e => e.type === 'goblin' && e.slowT > 0)), 'frost bolt slows a goblin');
+    await g(() => { const G = window.__game; G.state.mp = 999; });
+    await page.keyboard.press('Digit3'); await page.waitForTimeout(800);
+    const hurt = await g(() => window.__game.enemies.filter(e => e.type === 'goblin' && Math.hypot(e.home.x + 86, e.home.z - 82) < 8 && e.hp < e.def.hp).length);
+    check(hurt >= 2, `chain lightning hits several goblins (${hurt})`);
+    await g(() => { window.__game.state.inventory.tome_frost_nova = 1; });
+    await page.keyboard.press('KeyI'); await page.waitForTimeout(300);
+    await page.click('#item_tome_frost_nova'); await page.click('#itemAct'); await page.waitForTimeout(200);
+    check(await g(() => window.__game.state.spells.includes('frost_nova') && window.__game.state.spellBar[3] === 'frost_nova' && !window.__game.state.inventory.tome_frost_nova), 'reading a tome teaches its spell and puts it on key 4');
+    await page.keyboard.press('Escape');
+    await g(() => { const G = window.__game; G.state.mp = 999; G.state.hp = 9999; G.cooldowns.frost_nova = 0; const near = G.enemies.filter(e => e.type === 'goblin' && Math.hypot(e.home.x + 86, e.home.z - 82) < 8); near.forEach(e => e.reset()); const gob = near[0]; if (gob) G.player.pos.set(gob.pos.x + 2, gob.pos.y, gob.pos.z + 2); });
+    await page.waitForTimeout(300);
+    await page.keyboard.press('Digit4'); await page.waitForTimeout(400);
+    check(await g(() => window.__game.enemies.some(e => e.type === 'goblin' && !e.dead && e.freezeT > 0)), 'frost nova freezes nearby goblins');
+    await shot('7-frozen');
+
+    // --- A v3 save learns its class's spells ---
+    await g(() => localStorage.setItem('emberwild-save', JSON.stringify({ version: 3, level: 2, xp: 0, gold: 0, inventory: {}, quests: { call_for_aid: { status: 'active', progress: 0 } }, killedUniques: [], name: 'Tester', race: 'dwarf', cls: 'ranger', attrs: { str: 0, dex: 0, int: 0, vit: 0 }, attrPoints: 3, equipped: { weapon: 'light_crossbow' } })));
+    await page.reload(); await waitReady();
+    await page.click('#btnContinue'); await page.waitForTimeout(400);
+    check(await g(() => window.__game.state.spells.join()) === 'fireball,mend' && await g(() => window.__game.state.name) === 'Tester', 'v3 save upgraded with the ranger spells');
   } catch (e) {
     check(false, 'unexpected exception: ' + e.message);
   }

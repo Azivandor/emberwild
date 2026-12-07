@@ -1,0 +1,42 @@
+{
+  "fireball": {
+    "name": "Fireball", "school": "fire", "icon": "🔥", "mana": 15, "cooldown": 0.8,
+    "effect": "projectile", "shot": "fireball", "damage": [16, 4], "radius": 3.5,
+    "desc": "A ball of fire that bursts on impact, burning everything nearby."
+  },
+  "flame_wave": {
+    "name": "Flame Wave", "school": "fire", "icon": "🌋", "mana": 30, "cooldown": 7,
+    "effect": "cone", "damage": [22, 5], "radius": 8, "arc": 0.35,
+    "desc": "A sheet of flame rolls out in front of you."
+  },
+  "frost_bolt": {
+    "name": "Frost Bolt", "school": "frost", "icon": "❄️", "mana": 12, "cooldown": 0.6,
+    "effect": "projectile", "shot": "frost", "damage": [14, 4], "slow": 3,
+    "desc": "A shard of ice that slows its target for 3 seconds."
+  },
+  "frost_nova": {
+    "name": "Frost Nova", "school": "frost", "icon": "🧊", "mana": 25, "cooldown": 9,
+    "effect": "nova", "damage": [8, 2], "radius": 6, "freeze": 3,
+    "desc": "Freezes enemies around you solid for 3 seconds."
+  },
+  "chain_lightning": {
+    "name": "Chain Lightning", "school": "storm", "icon": "⚡", "mana": 20, "cooldown": 3,
+    "effect": "chain", "damage": [15, 4], "radius": 9, "jumps": 3, "range": 22,
+    "desc": "Lightning strikes an enemy ahead, then leaps to up to 3 more."
+  },
+  "thunderclap": {
+    "name": "Thunderclap", "school": "storm", "icon": "🌩️", "mana": 20, "cooldown": 6,
+    "effect": "nova", "damage": [12, 3], "radius": 5, "stun": 1.5, "push": 4,
+    "desc": "A thunderous blast knocks back and stuns enemies around you."
+  },
+  "mend": {
+    "name": "Mend", "school": "nature", "icon": "🌿", "mana": 25, "cooldown": 6,
+    "effect": "heal", "heal": [30, 6],
+    "desc": "Living magic closes your wounds."
+  },
+  "thornskin": {
+    "name": "Thornskin", "school": "nature", "icon": "🌵", "mana": 20, "cooldown": 20,
+    "effect": "buff", "armor": 12, "duration": 15,
+    "desc": "Bark-hard skin: +12 armour for 15 seconds."
+  }
+}

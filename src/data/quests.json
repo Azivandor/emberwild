@@ -20,7 +20,7 @@
       "offer": ["Drive them back. Slay six of the wretches and Ashvale will owe you a great debt. Their camps are marked on your map."],
       "progress": ["Six goblins, friend. Their camps are marked on your map. Mind their clubs, and drink a potion if you must."],
       "complete": ["You did it! The raids will slow now. Take this, you have earned it."],
-      "reward": { "xp": 120, "gold": 40, "items": { "potion": 2 } },
+      "reward": { "xp": 120, "gold": 40, "items": { "potion": 2, "tome_mend": 1 } },
       "next": "hungry_wood"
     },
     "hungry_wood": {

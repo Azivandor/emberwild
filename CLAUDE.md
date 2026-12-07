@@ -26,6 +26,7 @@ The owner is not a programmer: explain changes in plain language, and keep the g
 - New quest: add to `quests.json` with a `giver` NPC; chain it with `next`, or add it to `start`.
 - New place: add to `places.json` with a `kind` that has a builder in `src/world/structures.ts`.
 - New item: add to `items.json` (type consumable, weapon, offhand, armor or trinket). Potions are handled in `useItem()` in `src/game/items.ts`. A weapon needs a `kind` from `WEAPON_KINDS` in `src/game/weapons.ts`; a held mesh comes from a node in a KayKit hero model (`model: { file, node }`). Add it to a loot table in `loot.json` so it can drop.
+- New spell: add to `spells.json` with an `effect` (projectile, nova, cone, chain, heal or buff) handled in `cast()` in `src/game/spells.ts`. To make it learnable, add a `tome_<id>` item (type `tome`, `spell`) to `items.json` and a loot table, or list it in a class's `spells` in `classes.json`.
 - New race or class: `races.json` / `classes.json`. A class names a hero model from `models.json` and its starting kit. Derived stats (health, mana, armour, crit, spell power) are in `src/game/state.ts`.
 
 ## Saves

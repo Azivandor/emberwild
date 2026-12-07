@@ -34,6 +34,9 @@ scene.add(slamRing);
 
 const tmp = new THREE.Vector3();
 
+const iceGeo = new THREE.IcosahedronGeometry(0.5, 0).translate(0, 0.5, 0);
+const iceMat = new THREE.MeshStandardMaterial({ color: 0xbfe8ff, transparent: true, opacity: 0.5, roughness: 0.1, metalness: 0.1, flatShading: true, depthWrite: false });
+
 export class Enemy {
   readonly def: EnemyDef;
   readonly home: THREE.Vector3;
@@ -56,6 +59,11 @@ export class Enemy {
   slamCd = 5;
   slamT = -1;
   slamHit = false;
+  /** Status effects, seconds left. */
+  slowT = 0;
+  freezeT = 0;
+  stunT = 0;
+  private ice: THREE.Mesh | null = null;
 
   constructor(readonly type: string, x: number, z: number, readonly unique?: string) {
     const def = ENEMIES[type];
@@ -75,7 +83,8 @@ export class Enemy {
     this.pos.copy(this.home); this.facing = rnd(0, 6.28); this.phase = rnd(0, 6);
     this.wanderT = rnd(0, 4); this.wander = null; this.atkT = -1; this.cd = 0; this.pop = 0;
     this.slamCd = 5; this.slamT = -1; this.slamHit = false;
-    this.hitT = 0;
+    this.hitT = 0; this.slowT = 0; this.freezeT = 0; this.stunT = 0;
+    if (this.ice) this.ice.visible = false;
     const c = this.char;
     c.root.visible = true;
     c.root.position.copy(this.pos);
@@ -84,9 +93,41 @@ export class Enemy {
   }
 
   /** Remove from the world for good (used for bosses already killed in a save). */
-  despawn(): void { this.dead = true; this.deadT = Infinity; this.hp = 0; this.char.root.visible = false; }
+  despawn(): void { this.dead = true; this.deadT = Infinity; this.hp = 0; this.char.root.visible = false; this.showIce(false); }
 
   chest(out = tmp): THREE.Vector3 { return out.set(this.pos.x, this.pos.y + this.def.height * 0.6, this.pos.z); }
+
+  /** Apply a spell's status effect. Bosses shrug most of it off. */
+  applyStatus(kind: 'slow' | 'freeze' | 'stun', t: number): void {
+    if (this.dead) return;
+    const k = this.def.boss ? 0.35 : 1;
+    if (kind === 'slow') this.slowT = Math.max(this.slowT, t);
+    else if (kind === 'freeze') { this.freezeT = Math.max(this.freezeT, t * k); this.slowT = Math.max(this.slowT, this.freezeT + 2); }
+    else this.stunT = Math.max(this.stunT, t * k);
+    if (kind !== 'slow') { this.atkT = -1; if (this.slamT >= 0) { this.slamT = -1; slamRing.visible = false; } }
+    this.aggro();
+  }
+
+  /** Shove away from a point (thunderclap). */
+  push(from: THREE.Vector3, dist: number): void {
+    const dx = this.pos.x - from.x, dz = this.pos.z - from.z, d = Math.hypot(dx, dz) || 1;
+    const k = this.def.boss ? 0.2 : 1;
+    const nx = this.pos.x + (dx / d) * dist * k, nz = this.pos.z + (dz / d) * dist * k;
+    if (heightAt(nx, nz) > WATER - 0.4) { this.pos.x = nx; this.pos.z = nz; }
+  }
+
+  private showIce(on: boolean): void {
+    if (on && !this.ice) {
+      this.ice = new THREE.Mesh(iceGeo, iceMat);
+      scene.add(this.ice);
+    }
+    if (!this.ice) return;
+    this.ice.visible = on;
+    if (on) {
+      this.ice.position.copy(this.pos);
+      this.ice.scale.set(this.def.radius * 2.4, this.def.height * 1.05, this.def.radius * 2.4);
+    }
+  }
 
   aggro(): void { if (!this.dead && this.state !== 'return') this.state = 'chase'; }
 
@@ -120,6 +161,7 @@ export class Enemy {
     const d = this.def, c = this.char;
     if (this.dead) {
       if (this.deadT === Infinity) return;
+      if (this.deadT === 0) this.showIce(false);
       this.deadT += dt;
       if (this.deadT < 3.5) c.update(dt);
       if (this.deadT > 3) c.root.position.y -= dt * 0.8;
@@ -129,6 +171,20 @@ export class Enemy {
     }
     const dx = player.pos.x - this.pos.x, dz = player.pos.z - this.pos.z, dist = Math.hypot(dx, dz);
     if (this.state === 'idle' && dist > ACTIVE_RANGE) return;
+
+    // frozen or stunned: stand still; the animation stops while frozen
+    this.slowT = Math.max(0, this.slowT - dt);
+    this.showIce(this.freezeT > 0);
+    if (this.freezeT > 0 || this.stunT > 0) {
+      this.freezeT = Math.max(0, this.freezeT - dt); this.stunT = Math.max(0, this.stunT - dt);
+      resolveCollisions(this.pos, d.radius);
+      this.pos.y = heightAt(this.pos.x, this.pos.z);
+      c.root.position.copy(this.pos);
+      if (this.freezeT <= 0) { c.play('hit'); c.update(dt * 0.5); }
+      this.pop = Math.max(0, this.pop - dt); c.squash(this.pop * 1.2);
+      return;
+    }
+    const slow = this.slowT > 0 ? 0.5 : 1;
     const pHome = Math.hypot(player.pos.x - this.home.x, player.pos.z - this.home.z);
     if (this.state === 'idle' && !player.dead && dist < d.aggro && pHome < d.leash) this.state = 'chase';
     if (this.state === 'chase' && (player.dead || pHome > d.leash + 8)) {
@@ -169,7 +225,7 @@ export class Enemy {
 
     // melee attack
     if (this.atkT >= 0) {
-      this.atkT += dt;
+      this.atkT += dt * slow;
       if (!this.atkHit && this.atkT >= d.windup) {
         this.atkHit = true;
         if (dist < d.range + 0.9 && !player.dead) hurtPlayer(rint(d.damage[0], d.damage[1]));
@@ -178,6 +234,7 @@ export class Enemy {
     }
 
     // movement and collisions
+    speed *= slow;
     if (speed > 0) {
       const nx = this.pos.x + mx * speed * dt, nz = this.pos.z + mz * speed * dt;
       if (heightAt(nx, nz) > WATER - 0.4) { this.pos.x = nx; this.pos.z = nz; }
@@ -192,7 +249,7 @@ export class Enemy {
     resolveCollisions(this.pos, d.radius);
     this.pos.y = heightAt(this.pos.x, this.pos.z);
 
-    this.animate(dt, speed);
+    this.animate(dt * slow, speed);
   }
 
   private animate(dt: number, speed: number): void {

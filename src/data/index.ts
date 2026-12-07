@@ -8,7 +8,8 @@ import modelsJson from './models.json';
 import racesJson from './races.json';
 import classesJson from './classes.json';
 import lootJson from './loot.json';
-import type { ClassDef, EnemyDef, ItemDef, LootTable, ModelDef, NpcDef, PlaceDef, QuestFile, RaceDef, SpawnDef } from './types';
+import spellsJson from './spells.json';
+import type { SpellDef, ClassDef, EnemyDef, ItemDef, LootTable, ModelDef, NpcDef, PlaceDef, QuestFile, RaceDef, SpawnDef } from './types';
 
 export const PLACES = placesJson as Record<string, PlaceDef>;
 export const ENEMIES = enemiesJson as unknown as Record<string, EnemyDef>;
@@ -20,6 +21,7 @@ export const MODELS = modelsJson as Record<string, ModelDef>;
 export const RACES = racesJson as unknown as Record<string, RaceDef>;
 export const CLASSES = classesJson as unknown as Record<string, ClassDef>;
 export const LOOT = lootJson as Record<string, LootTable>;
+export const SPELLS = spellsJson as unknown as Record<string, SpellDef>;
 
 /** Model files that hold equipment meshes (all are preloaded). */
 export const MODELS_FILES = new Set(Object.values(CLASSES).map(c => MODELS[c.model]?.file).filter(Boolean));
@@ -38,6 +40,7 @@ export function validateData(): void {
     for (const it of [...t.entries.map(e => e.item), ...(t.guaranteed ?? [])]) if (!ITEMS[it]) errors.push(`loot.${id}: unknown item "${it}"`);
   }
   for (const [id, it] of Object.entries(ITEMS)) {
+    if (it.type === 'tome' && !SPELLS[it.spell ?? '']) errors.push(`items.${id}: tome teaches unknown spell "${it.spell}"`);
     if (it.type === 'weapon' && (!it.kind || !it.damage)) errors.push(`items.${id}: weapons need kind and damage`);
     if (it.model && !MODELS_FILES.has(it.model.file)) errors.push(`items.${id}: model file "${it.model.file}" is not a hero model`);
   }
@@ -45,6 +48,7 @@ export function validateData(): void {
     if (!MODELS[c.model]) errors.push(`classes.${id}: unknown model "${c.model}"`);
     for (const [slot, it] of Object.entries(c.equip)) if (ITEMS[it]?.type !== slot) errors.push(`classes.${id}: "${it}" is not a ${slot}`);
     for (const it of Object.keys(c.items)) if (!ITEMS[it]) errors.push(`classes.${id}: unknown item "${it}"`);
+    for (const sp of c.spells) if (!SPELLS[sp]) errors.push(`classes.${id}: unknown spell "${sp}"`);
   }
   for (const id of QUESTS.start) if (!QUESTS.quests[id]) errors.push(`quests.start: unknown quest "${id}"`);
   for (const id of Object.keys(QUESTS.newGameItems)) if (!ITEMS[id]) errors.push(`quests.newGameItems: unknown item "${id}"`);

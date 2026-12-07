@@ -4,12 +4,13 @@ import type { EquipSlot } from '../data/types';
 import { gltf } from '../engine/assets';
 import type { Character } from '../models/characters';
 import { addItem, itemCount, maxHp, maxMp, removeItem, state } from './state';
+import { giveClassSpells } from './spells';
 import { twoHanded } from './weapons';
 
 /** Equip an item from the bag. Whatever was in that slot goes back to the bag. */
 export function equip(id: string): boolean {
   const it = ITEMS[id];
-  if (!it || it.type === 'consumable' || itemCount(id) <= 0) return false;
+  if (!it || it.type === 'consumable' || it.type === 'tome' || itemCount(id) <= 0) return false;
   const slot = it.type as EquipSlot;
   removeItem(id);
   unequip(slot);
@@ -39,6 +40,7 @@ export function giveClassKit(cls: string): void {
   const c = CLASSES[cls];
   for (const [item, n] of Object.entries(c.items)) addItem(item, n);
   for (const id of Object.values(c.equip)) { addItem(id); equip(id); }
+  giveClassSpells(c.spells);
 }
 
 // ---- What the player looks like ----

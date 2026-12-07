@@ -16,7 +16,7 @@ A large open-world fantasy RPG that runs in the browser. The long-term goal incl
 - Building
 - Good-looking stylized graphics (polished indie quality, not photorealism)
 
-## Current state (v0.4)
+## Current state (v0.5)
 
 One region with a village (Ashvale), two goblin camps, a wolf den and ruins with a boss (Grukk, the Troll King).
 A four-step main quest from Elder Maren. Sword attack, fireball, potions, XP and levels, gold, death and respawn,
@@ -31,6 +31,10 @@ instanced grass covers the hills. A 12-minute day/night cycle colours the sky, l
 Phase 3 part A is done: character creation (race and class), attributes, a bag with equipment, loot tables and seven
 weapon kinds. Races differ by stats, perk, body proportions and small added features (elf ears, dwarf beards), since the
 free art has one human body shape. Weapons are the meshes from the KayKit hero models, moved into the player's hand. Models are compressed by `scripts/build-assets.mjs` into `public/models/` (about 6 MB).
+
+Phase 3 part B is done: eight spells in four schools (fire, frost, storm, nature) with slows, freezes, stuns, chain
+lightning, healing and a defensive buff. Every class starts with fireball plus class spells; the rest are learned from
+spell tomes that drop as loot or come as quest rewards. A four-slot spell bar (keys 1-4) can be rearranged in the bag.
 
 Phase 1 (foundation) is done: TypeScript modules, content in JSON data files, chunk streaming, versioned saves,
 and an automated smoke test.
@@ -84,7 +88,7 @@ Each phase should leave the game playable.
 - [x] Bag and character panel (I / C), equipment slots (weapon, off hand, armour, trinket), rarities
 - [x] Loot tables per enemy; drops show as sacks with a rarity-coloured beam
 - [x] Weapon kinds: one-handed, two-handed, knife, staff, wand (magic bolts), crossbow, hand crossbow
-- [ ] Part B: spell list and magic schools, spell bar
+- [x] Part B: eight spells in four magic schools, spell tomes, four-slot spell bar
 - [ ] Armour and helmet visuals (stats only for now)
 
 ### Phase 4: World and story

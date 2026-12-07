@@ -40,5 +40,13 @@
   "wolf_fang_charm": { "name": "Wolf-fang charm", "type": "trinket", "icon": "🦷", "bonus": { "dex": 2 }, "rarity": "uncommon", "value": 40 },
   "ember_amulet": { "name": "Ember amulet", "type": "trinket", "icon": "📿", "bonus": { "int": 3 }, "spellPower": 0.1, "rarity": "rare", "value": 110 },
   "grukks_crown": { "name": "Grukk's crown", "type": "trinket", "icon": "👑", "bonus": { "str": 3, "vit": 3 }, "armor": 3, "rarity": "epic", "value": 400,
-    "desc": "Still smells of troll." }
+    "desc": "Still smells of troll." },
+
+  "tome_flame_wave": { "name": "Tome of Flame Wave", "type": "tome", "spell": "flame_wave", "icon": "📖", "rarity": "rare", "value": 60 },
+  "tome_frost_bolt": { "name": "Tome of Frost Bolt", "type": "tome", "spell": "frost_bolt", "icon": "📖", "rarity": "uncommon", "value": 60 },
+  "tome_frost_nova": { "name": "Tome of Frost Nova", "type": "tome", "spell": "frost_nova", "icon": "📖", "rarity": "rare", "value": 60 },
+  "tome_chain_lightning": { "name": "Tome of Chain Lightning", "type": "tome", "spell": "chain_lightning", "icon": "📖", "rarity": "rare", "value": 60 },
+  "tome_thunderclap": { "name": "Tome of Thunderclap", "type": "tome", "spell": "thunderclap", "icon": "📖", "rarity": "uncommon", "value": 60 },
+  "tome_mend": { "name": "Tome of Mend", "type": "tome", "spell": "mend", "icon": "📖", "rarity": "uncommon", "value": 60 },
+  "tome_thornskin": { "name": "Tome of Thornskin", "type": "tome", "spell": "thornskin", "icon": "📖", "rarity": "uncommon", "value": 60 }
 }

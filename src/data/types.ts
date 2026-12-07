@@ -50,7 +50,9 @@ export type Rarity = 'common' | 'uncommon' | 'rare' | 'epic';
 
 export interface ItemDef {
   name: string;
-  type: 'consumable' | EquipSlot;
+  type: 'consumable' | 'tome' | EquipSlot;
+  /** Tomes: the spell they teach. */
+  spell?: string;
   icon: string;
   value: number;
   desc?: string;
@@ -89,6 +91,8 @@ export interface ClassDef {
   bonus: Partial<Attrs>;
   equip: Partial<Record<EquipSlot, string>>;
   items: Record<string, number>;
+  /** Spells known from the start, in spell-bar order. */
+  spells: string[];
 }
 
 export interface LootTable {
@@ -135,4 +139,33 @@ export interface ModelDef {
   attach?: Record<string, string>;
   /** Per-model overrides of the profile's clip names. */
   anims?: Record<string, string>;
+}
+
+export type School = 'fire' | 'frost' | 'storm' | 'nature';
+
+export interface SpellDef {
+  name: string;
+  school: School;
+  icon: string;
+  desc: string;
+  mana: number;
+  cooldown: number;
+  /** projectile: flies and hits; cone: in front of you; nova: around you; chain: jumps between enemies; heal; buff. */
+  effect: 'projectile' | 'cone' | 'nova' | 'chain' | 'heal' | 'buff';
+  shot?: 'fireball' | 'frost';
+  /** [base, per level], before spell power. */
+  damage?: [number, number];
+  heal?: [number, number];
+  radius?: number;
+  arc?: number;
+  range?: number;
+  jumps?: number;
+  /** Seconds of each status effect on enemies hit. */
+  slow?: number;
+  freeze?: number;
+  stun?: number;
+  push?: number;
+  /** Buffs */
+  armor?: number;
+  duration?: number;
 }

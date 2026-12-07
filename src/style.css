@@ -150,3 +150,15 @@ button.ghost { background: rgba(0,0,0,.3); color: #e8dcc2; border-color: rgba(21
 .cdesc { margin-top: 12px; font: 13px/1.45 system-ui, sans-serif; color: #e9dfca; }
 .cstats { margin-top: 8px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px 10px; font: 12px system-ui, sans-serif; color: #c8b183; }
 .cstats b { color: #fff; float: right; }
+
+.slot.spell { width: 72px; }
+.slot.spell .lbl { font-size: 10px; padding: 0 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.slot .mana { position: absolute; top: 3px; right: 4px; font: 9px system-ui, sans-serif; color: #8fb6ff; }
+.spellrow { display: flex; align-items: center; gap: 8px; padding: 5px 6px; border-bottom: 1px solid rgba(214,176,98,.15); font: 13px system-ui, sans-serif; }
+.spellrow .si { font-size: 22px; width: 28px; text-align: center; }
+.spellrow .sn { flex: 1; }
+.spellrow .sn small { display: block; color: #9b8a6a; font-size: 11px; }
+.spellrow .keys button { font: bold 12px system-ui, sans-serif; padding: 2px 7px; margin-left: 3px; box-shadow: none; background: rgba(0,0,0,.4); color: #c8b183; border-color: rgba(214,176,98,.4); }
+.spellrow .keys button.on { background: linear-gradient(180deg, #ffe09a, #d29b3a); color: #2a1a08; }
+.buffs { position: absolute; top: 150px; left: 14px; display: flex; gap: 6px; }
+.buff { font: 12px system-ui, sans-serif; background: rgba(0,0,0,.55); border: 1px solid rgba(125,220,106,.6); border-radius: 6px; padding: 2px 6px; }

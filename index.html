@@ -20,6 +20,8 @@
     <div class="gold"><span class="coin"></span><span id="gold">0</span> gold</div>
   </div>
 
+  <div id="buffs" class="buffs"></div>
+
   <div id="mapwrap" class="panel"><canvas id="minimap" width="180" height="180"></canvas></div>
 
   <div id="quest" class="panel">
@@ -35,7 +37,10 @@
 
   <div id="actions">
     <div class="slot" id="slotAtk"><div class="key">LMB / J</div><div class="ico emo" id="atkIcon"></div><div class="lbl" id="atkLabel">Strike</div></div>
-    <div class="slot" id="slotFire"><div class="key">Q / RMB</div><div class="ico fire"></div><div class="lbl">Fireball</div><div class="cd" id="fireCd"></div></div>
+    <div class="slot spell" id="spell0"><div class="key">1 / Q</div><div class="ico emo"></div><div class="lbl"></div><div class="cd"></div></div>
+    <div class="slot spell" id="spell1"><div class="key">2</div><div class="ico emo"></div><div class="lbl"></div><div class="cd"></div></div>
+    <div class="slot spell" id="spell2"><div class="key">3</div><div class="ico emo"></div><div class="lbl"></div><div class="cd"></div></div>
+    <div class="slot spell" id="spell3"><div class="key">4</div><div class="ico emo"></div><div class="lbl"></div><div class="cd"></div></div>
     <div class="slot" id="slotPot"><div class="key">R</div><div class="ico potion"></div><div class="lbl">Potion &times;<span id="potCount">0</span></div></div>
     <div class="slot" id="slotMana"><div class="key">F</div><div class="ico mana"></div><div class="lbl">Mana &times;<span id="manaCount">0</span></div></div>
     <div class="slot small" id="slotBag"><div class="key">I / C</div><div class="ico emo">🎒</div><div class="lbl">Bag</div></div>
@@ -66,6 +71,8 @@
       <h3>Bag <span class="gold"><span class="coin"></span><span id="bagGold">0</span></span></h3>
       <div class="grid" id="bagGrid"></div>
       <div id="itemInfo" class="iteminfo"></div>
+      <h4>Spells <span class="itype">click a number to put a spell on that key</span></h4>
+      <div id="spellList"></div>
     </div>
     <button class="close" id="bagClose" title="Close (Esc)">&times;</button>
   </div>
@@ -99,7 +106,7 @@
     <table class="controls">
       <tr><td>WASD</td><td>Move</td><td>Shift</td><td>Sprint</td></tr>
       <tr><td>Mouse</td><td>Look (click to lock)</td><td>Space</td><td>Jump</td></tr>
-      <tr><td>LMB / J</td><td>Attack</td><td>Q / RMB</td><td>Fireball</td></tr>
+      <tr><td>LMB / J</td><td>Attack</td><td>1-4 / Q</td><td>Spells</td></tr>
       <tr><td>R / F</td><td>Health / mana potion</td><td>E</td><td>Talk</td></tr>
       <tr><td>I</td><td>Bag</td><td>C</td><td>Character</td></tr>
     </table>

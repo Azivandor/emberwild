@@ -1,4 +1,4 @@
-import { CLASSES, ITEMS, RACES } from '../data';
+import { CLASSES, ITEMS, RACES, SPELLS } from '../data';
 import type { Attr, Attrs, EquipSlot } from '../data/types';
 
 export interface QuestProgress { status: 'active' | 'ready' | 'done'; progress: number }
@@ -16,6 +16,11 @@ export const state = {
   attrs: { str: 0, dex: 0, int: 0, vit: 0 } as Attrs,
   attrPoints: 0,
   equipped: {} as Partial<Record<EquipSlot, string>>,
+  /** Spells the player knows, and which sit on the spell bar (keys 1-4). */
+  spells: [] as string[],
+  spellBar: [null, null, null, null] as (string | null)[],
+  /** Active buffs: spell id -> seconds left. Not saved. */
+  buffs: {} as Record<string, number>,
   time: 0,
   level: 1,
   xp: 0,
@@ -47,6 +52,7 @@ export const maxMp = () => 20 + attrs().int * 6 + (state.level - 1) * 4;
 export function armor(): number {
   let a = RACES[state.race].armor ?? 0;
   for (const id of Object.values(state.equipped)) if (id) a += ITEMS[id].armor ?? 0;
+  for (const [id, t] of Object.entries(state.buffs)) if (t > 0) a += SPELLS[id].armor ?? 0;
   return a;
 }
 /** Share of incoming damage that gets through armour. */
