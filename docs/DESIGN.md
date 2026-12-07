@@ -16,7 +16,7 @@ A large open-world fantasy RPG that runs in the browser. The long-term goal incl
 - Building
 - Good-looking stylized graphics (polished indie quality, not photorealism)
 
-## Current state (v0.3)
+## Current state (v0.4)
 
 One region with a village (Ashvale), two goblin camps, a wolf den and ruins with a boss (Grukk, the Troll King).
 A four-step main quest from Elder Maren. Sword attack, fireball, potions, XP and levels, gold, death and respawn,
@@ -26,7 +26,11 @@ Phase 2 (the look) is partly done. Characters and creatures are animated CC0 mod
 Elder Maren a KayKit mage, goblins are Quaternius orcs, wolves Quaternius wolves, Grukk a tinted Quaternius yeti with
 a crown, and skeleton warriors guard the ruins. Ashvale is built from KayKit buildings (houses, tavern, blacksmith,
 market, well, windmill); camps, the den and the ruins use KayKit props; forests use KayKit pines and rocks, and wind-swayed
-instanced grass covers the hills. A 12-minute day/night cycle colours the sky, light and water; time of day is not saved. Models are compressed by `scripts/build-assets.mjs` into `public/models/` (about 6 MB).
+instanced grass covers the hills. A 12-minute day/night cycle colours the sky, light and water; time of day is not saved.
+
+Phase 3 part A is done: character creation (race and class), attributes, a bag with equipment, loot tables and seven
+weapon kinds. Races differ by stats, perk, body proportions and small added features (elf ears, dwarf beards), since the
+free art has one human body shape. Weapons are the meshes from the KayKit hero models, moved into the player's hand. Models are compressed by `scripts/build-assets.mjs` into `public/models/` (about 6 MB).
 
 Phase 1 (foundation) is done: TypeScript modules, content in JSON data files, chunk streaming, versioned saves,
 and an automated smoke test.
@@ -75,11 +79,13 @@ Each phase should leave the game playable.
 
 ### Phase 3: Core RPG systems
 
-- Character creation: race and class
-- Stats and attributes
-- Inventory, equipment and loot tables
-- Weapon types: sword, axe, bow, staff, and more
-- Spell list and magic schools
+- [x] Character creation: name, race (human, elf, dwarf), class (warrior, barbarian, mage, ranger) with a live preview
+- [x] Attributes (strength, dexterity, intellect, vitality); 3 points to spend per level
+- [x] Bag and character panel (I / C), equipment slots (weapon, off hand, armour, trinket), rarities
+- [x] Loot tables per enemy; drops show as sacks with a rarity-coloured beam
+- [x] Weapon kinds: one-handed, two-handed, knife, staff, wand (magic bolts), crossbow, hand crossbow
+- [ ] Part B: spell list and magic schools, spell bar
+- [ ] Armour and helmet visuals (stats only for now)
 
 ### Phase 4: World and story
 

@@ -1,9 +1,21 @@
+import { CLASSES, ITEMS, RACES } from '../data';
+import type { Attr, Attrs, EquipSlot } from '../data/types';
+
 export interface QuestProgress { status: 'active' | 'ready' | 'done'; progress: number }
 export interface DialogState { speaker: string; lines: string[]; i: number; onEnd?: () => void }
 
 /** Everything about the current playthrough. What gets saved is chosen in save.ts. */
 export const state = {
   started: false,
+  /** True while a menu (inventory, character creation) is open: the world stands still. */
+  paused: false,
+  name: 'Wanderer',
+  race: 'human',
+  cls: 'warrior',
+  /** Attribute points the player has spent, on top of race and class. */
+  attrs: { str: 0, dex: 0, int: 0, vit: 0 } as Attrs,
+  attrPoints: 0,
+  equipped: {} as Partial<Record<EquipSlot, string>>,
   time: 0,
   level: 1,
   xp: 0,
@@ -18,8 +30,33 @@ export const state = {
   shake: 0,
 };
 
-export const maxHp = () => 100 + (state.level - 1) * 18;
-export const maxMp = () => 50 + (state.level - 1) * 8;
+export const ATTRS: Attr[] = ['str', 'dex', 'int', 'vit'];
+export const POINTS_PER_LEVEL = 3;
+
+/** Final attributes: race + class + spent points + equipment. */
+export function attrs(): Attrs {
+  const r = RACES[state.race].stats, c = CLASSES[state.cls].bonus;
+  const out = {} as Attrs;
+  for (const a of ATTRS) out[a] = r[a] + (c[a] ?? 0) + state.attrs[a];
+  for (const id of Object.values(state.equipped)) if (id) for (const [a, v] of Object.entries(ITEMS[id].bonus ?? {})) out[a as Attr] += v;
+  return out;
+}
+
+export const maxHp = () => 60 + attrs().vit * 8 + (state.level - 1) * 10;
+export const maxMp = () => 20 + attrs().int * 6 + (state.level - 1) * 4;
+export function armor(): number {
+  let a = RACES[state.race].armor ?? 0;
+  for (const id of Object.values(state.equipped)) if (id) a += ITEMS[id].armor ?? 0;
+  return a;
+}
+/** Share of incoming damage that gets through armour. */
+export const damageTaken = () => 40 / (40 + armor());
+export const critChance = () => 0.04 + attrs().dex * 0.01;
+export function spellPower(): number {
+  let p = attrs().int * 0.05;
+  for (const id of Object.values(state.equipped)) if (id) p += ITEMS[id].spellPower ?? 0;
+  return p;
+}
 export const xpNeed = () => Math.round(60 * Math.pow(state.level, 1.45));
 
 export const itemCount = (id: string) => state.inventory[id] ?? 0;

@@ -6,17 +6,20 @@ import { cloneModel, gltf, prop } from '../engine/assets';
  * Animated characters built from glTF models (see data/models.json).
  * Game code asks for what a character is doing ('run', 'attack', ...) and the profile maps that to a clip name.
  */
-export type Anim = 'idle' | 'walk' | 'run' | 'attack' | 'attack2' | 'cast' | 'jump' | 'hit' | 'death' | 'use' | 'slam' | 'talk' | 'cheer';
+export type Anim = 'idle' | 'walk' | 'run' | 'attack' | 'attack2' | 'cast' | 'jump' | 'hit' | 'death' | 'use' | 'slam' | 'talk' | 'cheer'
+  | 'heavy' | 'heavy2' | 'stab' | 'slash' | 'shoot' | 'shoot1h' | 'punch';
 
 const PROFILES: Record<string, Partial<Record<Anim, string>>> = {
   kaykit: {
     idle: 'Idle', walk: 'Walking_A', run: 'Running_A', attack: '1H_Melee_Attack_Chop', attack2: '1H_Melee_Attack_Slice_Diagonal',
     cast: 'Spellcast_Shoot', jump: 'Jump_Idle', hit: 'Hit_A', death: 'Death_A', use: 'Use_Item', talk: 'Interact', cheer: 'Cheer', slam: '2H_Melee_Attack_Chop',
+    heavy: '2H_Melee_Attack_Chop', heavy2: '2H_Melee_Attack_Slice', stab: '1H_Melee_Attack_Stab', slash: '1H_Melee_Attack_Slice_Horizontal',
+    shoot: '2H_Ranged_Shoot', shoot1h: '1H_Ranged_Shoot', punch: 'Unarmed_Melee_Attack_Punch_A',
   },
   quaternius: { idle: 'Idle', walk: 'Walk', run: 'Run', attack: 'Weapon', attack2: 'Punch', jump: 'Jump', hit: 'HitReact', death: 'Death', slam: 'Jump', cheer: 'Yes' },
   animal: { idle: 'Idle', walk: 'Walk', run: 'Gallop', attack: 'Attack', attack2: 'Attack', jump: 'Gallop_Jump', hit: 'Idle_HitReact1', death: 'Death' },
 };
-const ONCE: Anim[] = ['attack', 'attack2', 'cast', 'hit', 'death', 'use', 'slam', 'cheer'];
+const ONCE: Anim[] = ['attack', 'attack2', 'cast', 'hit', 'death', 'use', 'slam', 'cheer', 'heavy', 'heavy2', 'stab', 'slash', 'shoot', 'shoot1h', 'punch'];
 
 export interface PlayOptions { duration?: number; fade?: number; restart?: boolean }
 
@@ -88,7 +91,7 @@ export class Character {
 
   /** Switch animation. Looping clips keep playing; one-shot clips hold their last frame. Returns the clip's play time. */
   play(a: Anim, opts: PlayOptions = {}): number {
-    const clip = this.clips.get(a) ?? (a === 'run' ? this.clips.get('walk') : a === 'attack2' ? this.clips.get('attack') : undefined);
+    const clip = this.clips.get(a) ?? (a === 'run' ? this.clips.get('walk') : ONCE.includes(a) ? this.clips.get('attack') : undefined);
     if (!clip) return 0;
     let action = this.actions.get(a);
     if (!action) { action = this.mixer.clipAction(clip); this.actions.set(a, action); }

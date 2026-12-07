@@ -12,7 +12,12 @@ import { initInput } from './game/input';
 import { updatePickups } from './game/items';
 import { keys } from './game/keys';
 import { initNpcs, npcById, updateNpcs } from './game/npcs';
-import { initPlayer, player, updatePlayer } from './game/player';
+import { initPlayer, player, rebuildPlayer, SPAWN_POINT, updatePlayer } from './game/player';
+import { chosenName, closeCreate, creating, openCreate } from './ui/create';
+import { openBag, closeBag, renderBag } from './ui/bag';
+import { equip } from './game/equipment';
+import { rollLoot } from './game/items';
+import { currentWeapon } from './game/weapons';
 import { initQuests, startNewGameQuests, talkTo } from './game/quests';
 import { applySave, clearSave, hasSave, loadSave, writeSave, SAVE_VERSION } from './game/save';
 import { maxHp, maxMp, state } from './game/state';
@@ -25,12 +30,12 @@ import { buildStructures, updateStructures } from './world/structures';
 import { heightAt } from './world/terrain';
 import { preloadModels } from './engine/assets';
 import { modelFiles } from './models/characters';
-import { ENEMIES, NPCS } from './data';
+import { CLASSES, ENEMIES, NPCS, RACES } from './data';
 
 let ready = false;
 async function boot(): Promise<void> {
   validateData();
-  const keysNeeded = ['knight', ...Object.values(ENEMIES).map(e => e.model), ...Object.values(NPCS).map(n => n.model)];
+  const keysNeeded = [...Object.values(CLASSES).map(c => c.model), ...Object.values(ENEMIES).map(e => e.model), ...Object.values(NPCS).map(n => n.model)];
   const bar = $('loadingBar');
   await preloadModels([...modelFiles(keysNeeded), 'props.glb'], f => { bar.style.width = `${Math.round(f * 100)}%`; });
   initWorld();
@@ -51,8 +56,17 @@ async function boot(): Promise<void> {
 function startGame(fromSave: boolean): void {
   initAudio();
   const s = fromSave ? loadSave() : null;
-  if (s) applySave(s);
-  else { clearSave(); startNewGameQuests(); }
+  if (s) {
+    applySave(s);
+    if (!RACES[state.race]) state.race = 'human';
+    if (!CLASSES[state.cls]) state.cls = 'warrior';
+  } else {
+    clearSave(); startNewGameQuests();
+    state.name = chosenName();
+  }
+  closeCreate();
+  player.pos.set(SPAWN_POINT.x, heightAt(SPAWN_POINT.x, SPAWN_POINT.z), SPAWN_POINT.z);
+  rebuildPlayer();
   for (const e of enemies) if (e.unique && state.killedUniques.includes(e.unique)) e.despawn();
   state.hp = maxHp(); state.mp = maxMp(); state.started = true;
   cam.yaw = 0; cam.pitch = 0.35;
@@ -64,7 +78,9 @@ function startGame(fromSave: boolean): void {
   if (!s) setTimeout(() => toast('Welcome to Ashvale', 'Speak with Elder Maren by the fire.', 3.5), 400);
 }
 
-$('btnNew').addEventListener('click', () => startGame(false));
+$('btnNew').addEventListener('click', () => { initAudio(); openCreate(); });
+$('cBegin').addEventListener('click', () => startGame(false));
+$('cBack').addEventListener('click', () => { closeCreate(); $('title').classList.remove('hidden'); });
 $('btnContinue').addEventListener('click', () => startGame(true));
 
 let last = performance.now(), saveTimer = 0, chunkTimer = 0;
@@ -73,7 +89,9 @@ function loop(): void {
   const t = performance.now(), dt = Math.min(0.05, (t - last) / 1000);
   last = t;
   state.time += dt;
-  if (state.started) {
+  const live = state.started && !state.paused;
+  if (creating.on) player.char.update(dt);
+  if (live) {
     updatePlayer(dt);
     updateNpcs(dt, player.pos);
     for (const e of enemies) e.update(dt);
@@ -87,7 +105,7 @@ function loop(): void {
   updateEffects(dt);
   updateStructures(state.time);
   windTime.value = state.time;
-  updateLighting(dt, state.time);
+  updateLighting(state.paused ? 0 : dt, state.time);
   updateWater(state.time, lightDir, sun, hemi);
   updateCamera(dt);
   renderer.render(scene, camera);
@@ -100,4 +118,4 @@ boot().catch(err => {
 
 // Hooks for automated tests (scripts/smoke.cjs). Not used by the game itself.
 declare global { interface Window { __game: unknown } }
-window.__game = { get ready() { return ready; }, cam, day, state, player, enemies, heightAt, startGame, keys, talkTo, writeSave, loadSave, SAVE_VERSION, loadedChunkCount };
+window.__game = { get ready() { return ready; }, cam, day, state, openBag, closeBag, renderBag, equip, rebuildPlayer, rollLoot, currentWeapon, player, enemies, heightAt, startGame, keys, talkTo, writeSave, loadSave, SAVE_VERSION, loadedChunkCount };

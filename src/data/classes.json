@@ -1,0 +1,26 @@
+{
+  "warrior": {
+    "name": "Warrior", "desc": "Sword and shield. Hard to knock down.", "model": "hero_knight",
+    "bonus": { "str": 2, "vit": 2 },
+    "equip": { "weapon": "iron_sword", "offhand": "round_shield", "armor": "padded_tunic" },
+    "items": { "potion": 3 }
+  },
+  "barbarian": {
+    "name": "Barbarian", "desc": "A huge two-handed axe. Slow, wide, brutal swings.", "model": "hero_barbarian",
+    "bonus": { "str": 4 },
+    "equip": { "weapon": "great_axe", "armor": "padded_tunic" },
+    "items": { "potion": 3 }
+  },
+  "mage": {
+    "name": "Mage", "desc": "A staff that strengthens spells. Big mana pool, fragile body.", "model": "hero_mage",
+    "bonus": { "int": 4 },
+    "equip": { "weapon": "oak_staff", "armor": "apprentice_robe" },
+    "items": { "potion": 2, "mana_potion": 2 }
+  },
+  "ranger": {
+    "name": "Ranger", "desc": "Shoots crossbow bolts from a distance. Carries a knife for close work.", "model": "hero_ranger",
+    "bonus": { "dex": 4 },
+    "equip": { "weapon": "light_crossbow", "armor": "leather_jerkin" },
+    "items": { "potion": 2, "rogue_knife": 1 }
+  }
+}

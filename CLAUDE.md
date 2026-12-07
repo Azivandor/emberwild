@@ -15,7 +15,7 @@ The owner is not a programmer: explain changes in plain language, and keep the g
 - `src/engine/assets.ts`: loads `public/models/*.glb` once at start-up (behind the loading bar) and hands out copies: `cloneModel`, `prop`, `propParts` (for instancing), `propSize`.
 - `src/models/characters.ts`: `Character`, an animated model with `play('walk' | 'attack' | ...)`. Animation names per model family are in `PROFILES`. `src/data/models.json` lists each model: file, scale, tint, hidden parts, things attached to bones.
 - `src/game/`: player, enemies, combat, items and pickups, quests, NPCs, dialogue, progression, camera, input, state, saves.
-- `src/ui/`: DOM helpers, HUD, floating labels, minimap.
+- `src/ui/`: DOM helpers, HUD, floating labels, minimap, character creation (`create.ts`), bag and character panel (`bag.ts`).
 - `scripts/smoke.cjs`: automated playthrough. `scripts/deploy.py`: uploads `dist/` to Hugging Face.
 
 ## Adding content
@@ -25,7 +25,8 @@ The owner is not a programmer: explain changes in plain language, and keep the g
 - New building or prop: add its name to the props list in `scripts/build-assets.mjs`, rebuild, and place it with `place()` / `building()` in `src/world/structures.ts`. KayKit props are tiny: buildings use scale 8, small props about 4.
 - New quest: add to `quests.json` with a `giver` NPC; chain it with `next`, or add it to `start`.
 - New place: add to `places.json` with a `kind` that has a builder in `src/world/structures.ts`.
-- New item: add to `items.json`; effects are handled in `useItem()` in `src/game/items.ts`.
+- New item: add to `items.json` (type consumable, weapon, offhand, armor or trinket). Potions are handled in `useItem()` in `src/game/items.ts`. A weapon needs a `kind` from `WEAPON_KINDS` in `src/game/weapons.ts`; a held mesh comes from a node in a KayKit hero model (`model: { file, node }`). Add it to a loot table in `loot.json` so it can drop.
+- New race or class: `races.json` / `classes.json`. A class names a hero model from `models.json` and its starting kit. Derived stats (health, mana, armour, crit, spell power) are in `src/game/state.ts`.
 
 ## Saves
 

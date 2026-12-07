@@ -10,6 +10,7 @@ import { nearestNpc } from './npcs';
 import { player } from './player';
 import { talkTo } from './quests';
 import { state } from './state';
+import { bagOpen, closeBag, toggleBag } from '../ui/bag';
 
 function tryTalk() {
   if (player.dead) return;
@@ -22,11 +23,14 @@ export function initInput(): void {
     if (!state.started) return;
     if (e.code === 'Tab' || e.code === 'Space') e.preventDefault();
     if (e.repeat) return;
+    if (['KeyI', 'KeyC', 'Tab'].includes(e.code) && !state.dialog) { toggleBag(); return; }
+    if (bagOpen()) { if (e.code === 'Escape') closeBag(); return; }
     keys[e.code] = true;
     if (state.dialog) { if (['KeyE', 'Space', 'Enter'].includes(e.code)) advanceDialog(); return; }
     if (e.code === 'KeyJ') startAttack();
     if (e.code === 'KeyQ') castFireball();
     if (e.code === 'KeyR') useItem('potion');
+    if (e.code === 'KeyF') useItem('mana_potion');
     if (e.code === 'KeyE') tryTalk();
   });
   addEventListener('keyup', e => { keys[e.code] = false; });
@@ -34,7 +38,7 @@ export function initInput(): void {
 
   canvas.addEventListener('contextmenu', e => e.preventDefault());
   canvas.addEventListener('mousedown', e => {
-    if (!state.started) return;
+    if (!state.started || state.paused) return;
     initAudio();
     if (state.dialog) { advanceDialog(); return; }
     const locked = document.pointerLockElement === canvas;
@@ -57,4 +61,6 @@ export function initInput(): void {
   });
   canvas.addEventListener('wheel', e => { cam.dist = Math.max(4, Math.min(18, cam.dist + Math.sign(e.deltaY) * 0.8)); e.preventDefault(); }, { passive: false });
   $('dialog').addEventListener('mousedown', () => advanceDialog());
+  $('slotBag').addEventListener('click', () => toggleBag());
+  $('bagClose').addEventListener('click', () => closeBag());
 }

@@ -1,6 +1,6 @@
 {
   "start": ["call_for_aid"],
-  "newGameItems": { "potion": 2 },
+  "newGameItems": {},
   "quests": {
     "call_for_aid": {
       "title": "A Call for Aid", "giver": "maren", "main": true,

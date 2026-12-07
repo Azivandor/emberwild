@@ -1,21 +1,11 @@
 {
-  "knight": {
-    "file": "kaykit/Knight.glb", "clips": "kaykit/anims.glb", "profile": "kaykit", "scale": 0.9,
-    "hide": ["2H_Sword", "1H_Sword_Offhand", "Badge_Shield", "Rectangle_Shield", "Spike_Shield"]
-  },
-  "elder": {
-    "file": "kaykit/Mage.glb", "clips": "kaykit/anims.glb", "profile": "kaykit", "scale": 0.9,
-    "hide": ["1H_Wand", "Spellbook", "Spellbook_open"]
-  },
-  "goblin": { "file": "quaternius/Orc.glb", "profile": "quaternius", "scale": 0.58 },
-  "troll": {
-    "file": "quaternius/Yeti.glb", "profile": "quaternius", "scale": 1.8, "tint": "#a7b896",
-    "crown": true, "animSpeed": 0.8
-  },
-  "wolf": { "file": "quaternius/Wolf.glb", "profile": "animal", "scale": 0.45 },
-  "skeleton": {
-    "file": "kaykit/Skeleton_Minion.glb", "clips": "kaykit/anims.glb", "profile": "kaykit", "scale": 0.85,
-    "attach": { "handslotr": "skeleton_blade", "handslotl": "skeleton_shield" },
-    "anims": { "walk": "Walking_D_Skeletons", "idle": "Idle_Combat", "death": "Death_C_Skeletons" }
-  }
+  "elder": {"file": "kaykit/Mage.glb", "clips": "kaykit/anims.glb", "profile": "kaykit", "scale": 0.9, "hide": ["1H_Wand", "Spellbook", "Spellbook_open"]},
+  "goblin": {"file": "quaternius/Orc.glb", "profile": "quaternius", "scale": 0.58},
+  "troll": {"file": "quaternius/Yeti.glb", "profile": "quaternius", "scale": 1.8, "tint": "#a7b896", "crown": true, "animSpeed": 0.8},
+  "wolf": {"file": "quaternius/Wolf.glb", "profile": "animal", "scale": 0.45},
+  "skeleton": {"file": "kaykit/Skeleton_Minion.glb", "clips": "kaykit/anims.glb", "profile": "kaykit", "scale": 0.85, "attach": {"handslotr": "skeleton_blade", "handslotl": "skeleton_shield"}, "anims": {"walk": "Walking_D_Skeletons", "idle": "Idle_Combat", "death": "Death_C_Skeletons"}},
+  "hero_knight": {"file": "kaykit/Knight.glb", "clips": "kaykit/anims.glb", "profile": "kaykit", "scale": 0.9, "hide": ["1H_Sword", "2H_Sword", "1H_Sword_Offhand", "Badge_Shield", "Rectangle_Shield", "Spike_Shield", "Round_Shield"]},
+  "hero_barbarian": {"file": "kaykit/Barbarian.glb", "clips": "kaykit/anims.glb", "profile": "kaykit", "scale": 0.9, "hide": ["1H_Axe_Offhand", "Barbarian_Round_Shield", "1H_Axe", "2H_Axe", "Mug"]},
+  "hero_mage": {"file": "kaykit/Mage.glb", "clips": "kaykit/anims.glb", "profile": "kaykit", "scale": 0.9, "hide": ["Spellbook", "Spellbook_open", "1H_Wand", "2H_Staff"]},
+  "hero_ranger": {"file": "kaykit/Rogue_Hooded.glb", "clips": "kaykit/anims.glb", "profile": "kaykit", "scale": 0.9, "hide": ["Knife_Offhand", "1H_Crossbow", "2H_Crossbow", "Knife", "Throwable"]}
 }

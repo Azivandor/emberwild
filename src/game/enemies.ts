@@ -11,7 +11,7 @@ import { floatText, toast } from '../ui/dom';
 import { resolveCollisions } from '../world/collision';
 import { heightAt, WATER } from '../world/terrain';
 import { spawnBurst } from './effects';
-import { spawnPickup } from './items';
+import { rollLoot, spawnPickup } from './items';
 import { hurtPlayer, player } from './player';
 import { gainXp } from './progression';
 import { writeSave } from './save';
@@ -110,7 +110,7 @@ export class Enemy {
     gainXp(d.xp, top);
     const g = rint(d.gold[0], d.gold[1]);
     if (g > 0) { state.gold += g; setTimeout(() => floatText(top, '+' + g + ' gold', 'gold'), 250); }
-    if (d.drop && Math.random() < d.drop.chance) spawnPickup(d.drop.item, this.pos.x + rnd(-0.6, 0.6), this.pos.z + rnd(-0.6, 0.6));
+    if (d.loot) rollLoot(d.loot).forEach((it, i) => spawnPickup(it, this.pos.x + rnd(-0.8, 0.8) + i * 0.6, this.pos.z + rnd(-0.8, 0.8)));
     if (this.unique) state.killedUniques.push(this.unique);
     events.emit('enemyKilled', { enemy: this.type, unique: this.unique });
     writeSave();

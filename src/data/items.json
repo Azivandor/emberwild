@@ -1,3 +1,44 @@
 {
-  "potion": { "name": "Health potion", "type": "consumable", "heal": 60 }
+  "potion": { "name": "Health potion", "type": "consumable", "icon": "🧪", "heal": 60, "value": 10, "desc": "Restores 60 health." },
+  "mana_potion": { "name": "Mana potion", "type": "consumable", "icon": "🫙", "mana": 50, "value": 12, "desc": "Restores 50 mana." },
+
+  "iron_sword": { "name": "Iron sword", "type": "weapon", "kind": "blade", "icon": "🗡️", "damage": [10, 14], "value": 20,
+    "model": { "file": "kaykit/Knight.glb", "node": "1H_Sword" } },
+  "knight_greatsword": { "name": "Knight's greatsword", "type": "weapon", "kind": "heavy", "icon": "⚔️", "damage": [20, 27], "rarity": "rare", "value": 120,
+    "bonus": { "str": 2 }, "model": { "file": "kaykit/Knight.glb", "node": "2H_Sword" } },
+  "hand_axe": { "name": "Hand axe", "type": "weapon", "kind": "blade", "icon": "🪓", "damage": [11, 16], "rarity": "uncommon", "value": 35,
+    "model": { "file": "kaykit/Barbarian.glb", "node": "1H_Axe" } },
+  "great_axe": { "name": "Great axe", "type": "weapon", "kind": "heavy", "icon": "🪓", "damage": [17, 23], "value": 30,
+    "model": { "file": "kaykit/Barbarian.glb", "node": "2H_Axe" } },
+  "oak_staff": { "name": "Oak staff", "type": "weapon", "kind": "staff", "icon": "🦯", "damage": [6, 9], "spellPower": 0.25, "value": 25,
+    "model": { "file": "kaykit/Mage.glb", "node": "2H_Staff" } },
+  "ember_wand": { "name": "Ember wand", "type": "weapon", "kind": "wand", "icon": "🪄", "damage": [4, 7], "spellPower": 0.4, "rarity": "rare", "value": 110,
+    "bonus": { "int": 2 }, "model": { "file": "kaykit/Mage.glb", "node": "1H_Wand" } },
+  "rogue_knife": { "name": "Rogue's knife", "type": "weapon", "kind": "dagger", "icon": "🔪", "damage": [7, 10], "value": 15,
+    "model": { "file": "kaykit/Rogue_Hooded.glb", "node": "Knife" } },
+  "light_crossbow": { "name": "Light crossbow", "type": "weapon", "kind": "crossbow", "icon": "🏹", "damage": [11, 15], "value": 30,
+    "model": { "file": "kaykit/Rogue_Hooded.glb", "node": "2H_Crossbow" } },
+  "hand_crossbow": { "name": "Hand crossbow", "type": "weapon", "kind": "handbow", "icon": "🏹", "damage": [8, 11], "rarity": "uncommon", "value": 45,
+    "bonus": { "dex": 1 }, "model": { "file": "kaykit/Rogue_Hooded.glb", "node": "1H_Crossbow" } },
+
+  "round_shield": { "name": "Round shield", "type": "offhand", "icon": "🛡️", "armor": 4, "value": 15,
+    "model": { "file": "kaykit/Knight.glb", "node": "Round_Shield" } },
+  "spiked_shield": { "name": "Spiked shield", "type": "offhand", "icon": "🛡️", "armor": 6, "rarity": "uncommon", "value": 50,
+    "bonus": { "str": 1 }, "model": { "file": "kaykit/Knight.glb", "node": "Spike_Shield" } },
+  "warden_shield": { "name": "Warden's shield", "type": "offhand", "icon": "🛡️", "armor": 9, "rarity": "rare", "value": 120,
+    "bonus": { "vit": 2 }, "model": { "file": "kaykit/Knight.glb", "node": "Badge_Shield" } },
+  "spellbook": { "name": "Battered spellbook", "type": "offhand", "icon": "📕", "spellPower": 0.15, "rarity": "uncommon", "value": 60,
+    "bonus": { "int": 1 }, "model": { "file": "kaykit/Mage.glb", "node": "Spellbook" } },
+
+  "padded_tunic": { "name": "Padded tunic", "type": "armor", "icon": "👕", "armor": 3, "value": 10 },
+  "leather_jerkin": { "name": "Leather jerkin", "type": "armor", "icon": "🦺", "armor": 5, "bonus": { "dex": 1 }, "value": 25 },
+  "apprentice_robe": { "name": "Apprentice robe", "type": "armor", "icon": "🥻", "armor": 2, "bonus": { "int": 1 }, "value": 15 },
+  "chainmail": { "name": "Chainmail", "type": "armor", "icon": "🧥", "armor": 10, "bonus": { "dex": -1 }, "rarity": "uncommon", "value": 80 },
+  "wolfhide_coat": { "name": "Wolfhide coat", "type": "armor", "icon": "🧥", "armor": 7, "bonus": { "vit": 1, "dex": 1 }, "rarity": "uncommon", "value": 70 },
+
+  "copper_ring": { "name": "Copper ring", "type": "trinket", "icon": "💍", "bonus": { "vit": 2 }, "rarity": "uncommon", "value": 40 },
+  "wolf_fang_charm": { "name": "Wolf-fang charm", "type": "trinket", "icon": "🦷", "bonus": { "dex": 2 }, "rarity": "uncommon", "value": 40 },
+  "ember_amulet": { "name": "Ember amulet", "type": "trinket", "icon": "📿", "bonus": { "int": 3 }, "spellPower": 0.1, "rarity": "rare", "value": 110 },
+  "grukks_crown": { "name": "Grukk's crown", "type": "trinket", "icon": "👑", "bonus": { "str": 3, "vit": 3 }, "armor": 3, "rarity": "epic", "value": 400,
+    "desc": "Still smells of troll." }
 }

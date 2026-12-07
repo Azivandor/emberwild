@@ -19,7 +19,8 @@ export interface EnemyDef {
   radius: number;
   height: number;
   callRadius: number;
-  drop?: { item: string; chance: number };
+  /** Key in loot.json. */
+  loot?: string;
   respawn?: number;
   boss?: boolean;
   abilities?: string[];
@@ -39,7 +40,64 @@ export interface SpawnDef {
 
 export interface NpcDef { name: string; model: string; x: number; z: number; facing: number; idle: string[] }
 
-export interface ItemDef { name: string; type: 'consumable'; heal?: number }
+export type Attr = 'str' | 'dex' | 'int' | 'vit';
+export type Attrs = Record<Attr, number>;
+
+/** How a weapon fights. See WEAPON_KINDS in src/game/weapons.ts. */
+export type WeaponKind = 'blade' | 'heavy' | 'dagger' | 'staff' | 'wand' | 'crossbow' | 'handbow';
+export type EquipSlot = 'weapon' | 'offhand' | 'armor' | 'trinket';
+export type Rarity = 'common' | 'uncommon' | 'rare' | 'epic';
+
+export interface ItemDef {
+  name: string;
+  type: 'consumable' | EquipSlot;
+  icon: string;
+  value: number;
+  desc?: string;
+  rarity?: Rarity;
+  /** Consumables */
+  heal?: number;
+  mana?: number;
+  /** Weapons */
+  kind?: WeaponKind;
+  damage?: [number, number];
+  /** Equipment */
+  armor?: number;
+  bonus?: Partial<Attrs>;
+  /** Extra spell damage, 0.25 = +25%. */
+  spellPower?: number;
+  /** Mesh shown in the hand: a node inside one of the KayKit hero models. */
+  model?: { file: string; node: string };
+}
+
+export interface RaceDef {
+  name: string;
+  desc: string;
+  stats: Attrs;
+  xpBonus?: number;
+  manaRegen?: number;
+  armor?: number;
+  /** Model scale [width, height, depth]. */
+  scale: [number, number, number];
+  features?: ('ears' | 'beard')[];
+}
+
+export interface ClassDef {
+  name: string;
+  desc: string;
+  model: string;
+  bonus: Partial<Attrs>;
+  equip: Partial<Record<EquipSlot, string>>;
+  items: Record<string, number>;
+}
+
+export interface LootTable {
+  rolls: number;
+  /** Chance that each roll drops anything. */
+  chance: number;
+  guaranteed?: string[];
+  entries: { item: string; weight: number }[];
+}
 
 export type Objective =
   | { type: 'talk'; npc: string }

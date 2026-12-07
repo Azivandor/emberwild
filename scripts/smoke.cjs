@@ -59,7 +59,11 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
     // --- New game, full main quest line ---
     await page.reload(); await waitReady();
     await shot('1-title');
-    await page.click('#btnNew'); await page.waitForTimeout(800);
+    await page.click('#btnNew'); await page.waitForTimeout(500);
+    check(await page.isVisible('#create'), 'New Journey opens character creation');
+    await shot('1b-create');
+    await page.click('#cBegin'); await page.waitForTimeout(800);
+    check(await g(() => window.__game.state.cls === 'warrior' && window.__game.state.equipped.weapon === 'iron_sword'), 'default character is a warrior with a sword');
     check(await quest('call_for_aid') === 'active', 'new game starts the first quest');
     check(await g(() => window.__game.loadedChunkCount()) > 0, 'world chunks loaded');
     await g(() => window.__game.player.pos.set(4.5, 2, 6.5));
@@ -112,6 +116,39 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
     await g(() => window.__game.player.pos.set(-170, 5, -170));
     await page.waitForTimeout(4000);
     check(await g(() => window.__game.loadedChunkCount()) > 0, 'chunks stream in at the far corner');
+
+    // --- Old v2 save becomes a warrior with points to spend ---
+    await g(() => localStorage.setItem('emberwild-save', JSON.stringify({ version: 2, level: 4, xp: 0, gold: 10, inventory: { potion: 1 }, quests: { call_for_aid: { status: 'done', progress: 0 }, goblin_trouble: { status: 'active', progress: 2 } }, killedUniques: [] })));
+    await page.reload(); await waitReady();
+    await page.click('#btnContinue'); await page.waitForTimeout(500);
+    check(await g(() => { const s = window.__game.state; return s.cls === 'warrior' && s.attrPoints === 9 && s.equipped.weapon === 'iron_sword' && s.level === 4; }), 'v2 save upgraded: warrior, level kept, 9 points to spend');
+    check(await g(() => window.__game.player.char.model.getObjectByName('handslotr').children.some(c => c.userData.held)), 'equipped weapon is in the hand');
+
+    // --- Bag: spend a point and equip a new weapon ---
+    await page.keyboard.press('KeyI'); await page.waitForTimeout(300);
+    check(await page.isVisible('#bag') && await g(() => window.__game.state.paused), 'I opens the bag and pauses');
+    const str0 = await g(() => window.__game.state.attrs.str);
+    await page.click('#plus_str');
+    check(await g(() => window.__game.state.attrs.str) === str0 + 1 && await g(() => window.__game.state.attrPoints) === 8, 'spending a point raises strength');
+    await g(() => { window.__game.state.inventory.hand_axe = 1; window.__game.renderBag(); });
+    await page.click('#item_hand_axe'); await page.click('#itemAct');
+    check(await g(() => window.__game.state.equipped.weapon === 'hand_axe' && window.__game.state.inventory.iron_sword === 1), 'equipping swaps the weapon into the hand and the old one into the bag');
+    await shot('5-bag');
+    await page.keyboard.press('Escape'); await page.waitForTimeout(200);
+    check(!(await page.isVisible('#bag')) && !(await g(() => window.__game.state.paused)), 'Esc closes the bag');
+    check(await g(() => window.__game.rollLoot('troll').includes('grukks_crown')), "Grukk always drops his crown");
+
+    // --- A new elf ranger shoots goblins ---
+    await page.reload(); await waitReady();
+    await page.click('#btnNew'); await page.click('#choice_elf'); await page.click('#choice_ranger'); await page.waitForTimeout(300);
+    await page.click('#cBegin'); await page.waitForTimeout(500);
+    check(await g(() => window.__game.state.race === 'elf' && window.__game.currentWeapon().kind.label === 'Shoot'), 'elf ranger starts with a crossbow');
+    await g(() => { const G = window.__game; G.state.hp = 9999; G.player.pos.set(64, 3, 58); G.cam.yaw = Math.PI; });
+    const gob0 = await g(() => window.__game.enemies.filter(e => e.type === 'goblin').reduce((s, e) => s + e.hp, 0));
+    for (let i = 0; i < 6; i++) { await page.keyboard.press('KeyJ'); await page.waitForTimeout(700); }
+    await shot('6-ranger');
+    const gob1 = await g(() => window.__game.enemies.filter(e => e.type === 'goblin').reduce((s, e) => s + e.hp, 0));
+    check(gob1 < gob0, `crossbow bolts hurt goblins (${gob0} -> ${gob1})`);
   } catch (e) {
     check(false, 'unexpected exception: ' + e.message);
   }

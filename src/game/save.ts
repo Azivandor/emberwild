@@ -1,4 +1,5 @@
-import { state, type QuestProgress } from './state';
+import type { Attrs, EquipSlot } from '../data/types';
+import { POINTS_PER_LEVEL, state, type QuestProgress } from './state';
 
 /**
  * Versioned saves. When the save format changes:
@@ -6,7 +7,7 @@ import { state, type QuestProgress } from './state';
  *   2. add a migration from the previous version to MIGRATIONS
  * Old saves are then upgraded step by step when loaded, so players never lose progress.
  */
-export const SAVE_VERSION = 2;
+export const SAVE_VERSION = 3;
 const KEY = 'emberwild-save';
 const LEGACY_KEY = 'emberwild-save-v1'; // the v0.1 prototype stored saves here, without a version field
 
@@ -18,6 +19,12 @@ export interface SaveData {
   inventory: Record<string, number>;
   quests: Record<string, QuestProgress>;
   killedUniques: string[];
+  name: string;
+  race: string;
+  cls: string;
+  attrs: Attrs;
+  attrPoints: number;
+  equipped: Partial<Record<EquipSlot, string>>;
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -42,6 +49,12 @@ const MIGRATIONS: Record<number, (s: AnySave) => AnySave> = {
       quests, killedUniques: trollDead ? ['grukk'] : [],
     };
   },
+  // v2 (v0.2-v0.3): no character creation yet. Everyone was a human knight with a sword; their level-ups become points to spend.
+  2: s => ({
+    ...s, version: 3, name: 'Wanderer', race: 'human', cls: 'warrior',
+    attrs: { str: 0, dex: 0, int: 0, vit: 0 }, attrPoints: ((s.level ?? 1) - 1) * POINTS_PER_LEVEL,
+    equipped: { weapon: 'iron_sword', offhand: 'round_shield', armor: 'padded_tunic' },
+  }),
 };
 
 function migrate(s: AnySave): SaveData {
@@ -71,6 +84,7 @@ export function writeSave(): void {
   const data: SaveData = {
     version: SAVE_VERSION, level: state.level, xp: state.xp, gold: state.gold,
     inventory: state.inventory, quests: state.quests, killedUniques: state.killedUniques,
+    name: state.name, race: state.race, cls: state.cls, attrs: state.attrs, attrPoints: state.attrPoints, equipped: state.equipped,
   };
   try {
     localStorage.setItem(KEY, JSON.stringify(data));
@@ -86,5 +100,6 @@ export function applySave(s: SaveData): void {
   Object.assign(state, {
     level: s.level, xp: s.xp, gold: s.gold,
     inventory: { ...s.inventory }, quests: structuredClone(s.quests), killedUniques: [...s.killedUniques],
+    name: s.name, race: s.race, cls: s.cls, attrs: { ...s.attrs }, attrPoints: s.attrPoints, equipped: { ...s.equipped },
   });
 }

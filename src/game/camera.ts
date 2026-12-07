@@ -13,7 +13,19 @@ export const addPitch = (d: number) => { cam.pitch = clamp(cam.pitch + d, PITCH_
 
 const target = new THREE.Vector3();
 
+/** Set while the character-creation screen is open: frame the player from the front, off to the right. */
+export const previewCam = { on: false };
+
 export function updateCamera(dt: number): void {
+  if (previewCam.on) {
+    const f = player.facing - 0.6, d = 6.2; // three-quarter view, so held weapons do not point straight at us
+    const rx = Math.cos(f), rz = -Math.sin(f); // camera's right-hand side, seen from in front of the player
+    target.set(player.pos.x + rx * -1.7, player.pos.y + 1.3, player.pos.z + rz * -1.7);
+    camera.position.set(player.pos.x + Math.sin(f) * d + rx * -1.7, player.pos.y + 2.1, player.pos.z + Math.cos(f) * d + rz * -1.7);
+    camera.lookAt(target);
+    sky.position.copy(camera.position);
+    return;
+  }
   const v = PLACES.village;
   const tx = state.started ? player.pos.x : v.x, tz = state.started ? player.pos.z : v.z;
   const ty = state.started ? player.pos.y : heightAt(v.x, v.z);

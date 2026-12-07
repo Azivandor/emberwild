@@ -1,0 +1,19 @@
+{
+  "goblin": { "rolls": 1, "chance": 0.4, "entries": [
+    { "item": "potion", "weight": 40 }, { "item": "mana_potion", "weight": 20 },
+    { "item": "rogue_knife", "weight": 8 }, { "item": "hand_axe", "weight": 6 }, { "item": "padded_tunic", "weight": 6 },
+    { "item": "spiked_shield", "weight": 4 }, { "item": "chainmail", "weight": 3 }, { "item": "copper_ring", "weight": 3 },
+    { "item": "hand_crossbow", "weight": 3 }, { "item": "spellbook", "weight": 3 }
+  ] },
+  "wolf": { "rolls": 1, "chance": 0.35, "entries": [
+    { "item": "potion", "weight": 40 }, { "item": "wolf_fang_charm", "weight": 8 }, { "item": "wolfhide_coat", "weight": 6 }
+  ] },
+  "skeleton": { "rolls": 1, "chance": 0.5, "entries": [
+    { "item": "potion", "weight": 25 }, { "item": "mana_potion", "weight": 25 }, { "item": "chainmail", "weight": 8 },
+    { "item": "warden_shield", "weight": 4 }, { "item": "ember_wand", "weight": 4 }, { "item": "knight_greatsword", "weight": 4 },
+    { "item": "ember_amulet", "weight": 3 }
+  ] },
+  "troll": { "rolls": 2, "chance": 1, "guaranteed": ["grukks_crown"], "entries": [
+    { "item": "knight_greatsword", "weight": 1 }, { "item": "warden_shield", "weight": 1 }, { "item": "ember_wand", "weight": 1 }, { "item": "ember_amulet", "weight": 1 }
+  ] }
+}

@@ -12,7 +12,8 @@
 
 <div id="hud" class="hidden">
   <div id="stats" class="panel">
-    <div class="name">Wanderer <span class="lvl">Lv <span id="lvl">1</span></span></div>
+    <div class="name"><span id="pname">Wanderer</span> <span id="pointsBadge" class="hidden" title="Attribute points to spend (C)"></span><span class="lvl">Lv <span id="lvl">1</span></span></div>
+    <div class="who" id="pwho"></div>
     <div class="bar hp"><div class="fill" id="hpFill"></div><span id="hpText"></span></div>
     <div class="bar mp"><div class="fill" id="mpFill"></div><span id="mpText"></span></div>
     <div class="bar xp"><div class="fill" id="xpFill"></div></div>
@@ -33,20 +34,55 @@
   </div>
 
   <div id="actions">
-    <div class="slot" id="slotAtk"><div class="key">LMB / J</div><div class="ico sword"></div><div class="lbl">Strike</div></div>
+    <div class="slot" id="slotAtk"><div class="key">LMB / J</div><div class="ico emo" id="atkIcon"></div><div class="lbl" id="atkLabel">Strike</div></div>
     <div class="slot" id="slotFire"><div class="key">Q / RMB</div><div class="ico fire"></div><div class="lbl">Fireball</div><div class="cd" id="fireCd"></div></div>
     <div class="slot" id="slotPot"><div class="key">R</div><div class="ico potion"></div><div class="lbl">Potion &times;<span id="potCount">0</span></div></div>
+    <div class="slot" id="slotMana"><div class="key">F</div><div class="ico mana"></div><div class="lbl">Mana &times;<span id="manaCount">0</span></div></div>
+    <div class="slot small" id="slotBag"><div class="key">I / C</div><div class="ico emo">🎒</div><div class="lbl">Bag</div></div>
   </div>
 
   <div id="prompt" class="hidden"></div>
   <div id="toast"></div>
-  <div id="help">WASD move &middot; Shift sprint &middot; Space jump &middot; Click to look with mouse (Esc to release) or hold right mouse &middot; Wheel zoom &middot; E talk</div>
+  <div id="help">WASD move &middot; Shift sprint &middot; Space jump &middot; Click to look with mouse (Esc to release) or hold right mouse &middot; Wheel zoom &middot; E talk &middot; I bag &middot; C character</div>
 </div>
 
 <div id="dialog" class="hidden">
   <div class="speaker" id="dSpeaker"></div>
   <div id="dText"></div>
   <div class="hint">E, Space or click to continue</div>
+</div>
+
+<div id="bag" class="hidden">
+  <div class="bagcard panel">
+    <div class="bagcol">
+      <h3 id="bagName"></h3>
+      <div class="who" id="bagWho"></div>
+      <div class="eqslots" id="eqSlots"></div>
+      <h4>Attributes <span id="bagPoints"></span></h4>
+      <div id="attrList"></div>
+      <div id="derived"></div>
+    </div>
+    <div class="bagcol wide">
+      <h3>Bag <span class="gold"><span class="coin"></span><span id="bagGold">0</span></span></h3>
+      <div class="grid" id="bagGrid"></div>
+      <div id="itemInfo" class="iteminfo"></div>
+    </div>
+    <button class="close" id="bagClose" title="Close (Esc)">&times;</button>
+  </div>
+</div>
+
+<div id="create" class="hidden">
+  <div class="createcard panel">
+    <h2>Who are you?</h2>
+    <label class="field">Name <input id="cName" maxlength="16" value="Wanderer" spellcheck="false"></label>
+    <h4>Race</h4>
+    <div class="choices" id="cRaces"></div>
+    <h4>Class</h4>
+    <div class="choices" id="cClasses"></div>
+    <div class="cdesc" id="cDesc"></div>
+    <div class="cstats" id="cStats"></div>
+    <div class="buttons"><button id="cBack" class="ghost">Back</button><button id="cBegin">Begin</button></div>
+  </div>
 </div>
 
 <div id="death" class="hidden"><h2>You have fallen</h2><p>The embers of Ashvale call you back&hellip;</p></div>
@@ -63,8 +99,9 @@
     <table class="controls">
       <tr><td>WASD</td><td>Move</td><td>Shift</td><td>Sprint</td></tr>
       <tr><td>Mouse</td><td>Look (click to lock)</td><td>Space</td><td>Jump</td></tr>
-      <tr><td>LMB / J</td><td>Sword strike</td><td>Q / RMB</td><td>Fireball</td></tr>
-      <tr><td>R</td><td>Drink potion</td><td>E</td><td>Talk</td></tr>
+      <tr><td>LMB / J</td><td>Attack</td><td>Q / RMB</td><td>Fireball</td></tr>
+      <tr><td>R / F</td><td>Health / mana potion</td><td>E</td><td>Talk</td></tr>
+      <tr><td>I</td><td>Bag</td><td>C</td><td>Character</td></tr>
     </table>
     <p class="tip">Tip: jump to dodge the Troll King's ground slam.</p>
   </div>

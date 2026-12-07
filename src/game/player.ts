@@ -10,11 +10,11 @@ import { cam, PITCH_MAX, PITCH_MIN } from './camera';
 import { resolveAttack } from './combat';
 import { keys } from './keys';
 import { writeSave } from './save';
-import { maxHp, maxMp, state } from './state';
+import { CLASSES, RACES } from '../data';
+import { dressCharacter } from './equipment';
+import { damageTaken, maxHp, maxMp, state } from './state';
 
 export const SPAWN_POINT = { x: 2, z: 9 };
-export const ATTACK_TIME = 0.45;
-const ATTACK_HIT_AT = 0.2;
 
 export const player = {
   pos: new THREE.Vector3(SPAWN_POINT.x, 0, SPAWN_POINT.z),
@@ -24,6 +24,9 @@ export const player = {
   phase: 0,
   attackT: -1,
   attackHit: false,
+  /** Length of the current attack and when its blow lands, from the weapon. */
+  attackDur: 0.45,
+  attackHitAt: 0.2,
   castT: -1,
   fireCd: 0,
   lastHurt: -99,
@@ -42,14 +45,25 @@ export function playerAction(anim: Anim, duration: number): void {
 }
 
 export function initPlayer(): void {
-  player.char = new Character('knight');
   player.pos.y = heightAt(player.pos.x, player.pos.z);
-  player.char.root.position.copy(player.pos);
-  scene.add(player.char.root);
+  rebuildPlayer();
 }
 
-export function hurtPlayer(n: number): void {
+/** (Re)build the player's model for the current class, race and equipment. */
+export function rebuildPlayer(): void {
+  const old = player.char;
+  if (old) scene.remove(old.root);
+  const c = new Character(CLASSES[state.cls].model);
+  dressCharacter(c);
+  c.root.position.copy(player.pos);
+  c.root.rotation.y = player.facing;
+  scene.add(c.root);
+  player.char = c;
+}
+
+export function hurtPlayer(raw: number): void {
   if (player.dead) return;
+  const n = Math.max(1, Math.round(raw * damageTaken()));
   state.hp -= n;
   player.lastHurt = state.time;
   SFX.hurt(); flashHit();
@@ -128,14 +142,14 @@ export function updatePlayer(dt: number): void {
   // attack timing
   if (player.attackT >= 0) {
     player.attackT += dt;
-    if (!player.attackHit && player.attackT >= ATTACK_HIT_AT) { player.attackHit = true; resolveAttack(); }
-    if (player.attackT >= ATTACK_TIME) player.attackT = -1;
+    if (!player.attackHit && player.attackT >= player.attackHitAt) { player.attackHit = true; resolveAttack(); }
+    if (player.attackT >= player.attackDur) player.attackT = -1;
   }
   if (player.castT >= 0) { player.castT += dt; if (player.castT > 0.35) player.castT = -1; }
   player.fireCd = Math.max(0, player.fireCd - dt);
 
   // regeneration: mana always, health after a few seconds out of combat
-  state.mp = Math.min(maxMp(), state.mp + dt * (3 + state.level * 0.4));
+  state.mp = Math.min(maxMp(), state.mp + dt * (3 + state.level * 0.4) * (1 + (RACES[state.race].manaRegen ?? 0)));
   if (state.time - player.lastHurt > 6) state.hp = Math.min(maxHp(), state.hp + dt * maxHp() * 0.02);
 
   // animation
