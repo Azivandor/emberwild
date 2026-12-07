@@ -45,7 +45,7 @@ export type Attrs = Record<Attr, number>;
 
 /** How a weapon fights. See WEAPON_KINDS in src/game/weapons.ts. */
 export type WeaponKind = 'blade' | 'heavy' | 'dagger' | 'staff' | 'wand' | 'crossbow' | 'handbow';
-export type EquipSlot = 'weapon' | 'offhand' | 'armor' | 'trinket';
+export type EquipSlot = 'weapon' | 'offhand' | 'head' | 'armor' | 'trinket';
 export type Rarity = 'common' | 'uncommon' | 'rare' | 'epic';
 
 export interface ItemDef {
@@ -68,8 +68,10 @@ export interface ItemDef {
   bonus?: Partial<Attrs>;
   /** Extra spell damage, 0.25 = +25%. */
   spellPower?: number;
-  /** Mesh shown in the hand: a node inside one of the KayKit hero models. */
+  /** Mesh shown in the hand (weapons, off hands) or on the head (helmets): a node inside a KayKit model. */
   model?: { file: string; node: string };
+  /** Body armour: wear the torso and arms of another KayKit model (same skeleton), optionally tinted. */
+  look?: { file: string; tint?: string };
 }
 
 export interface RaceDef {

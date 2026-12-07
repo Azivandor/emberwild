@@ -157,6 +157,8 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
     check(await g(() => window.__game.state.spellBar.slice(0, 3).join()) === 'fireball,frost_bolt,chain_lightning', 'mage starts with fire, frost and lightning on keys 1-3');
     await g(() => { const G = window.__game; G.state.hp = 9999; G.player.pos.set(-86, 3, 74); G.cam.yaw = Math.PI; });
     await page.waitForTimeout(500);
+    // aim straight at the nearest camp goblin (they wander)
+    await g(() => { const G = window.__game, p = G.player.pos; const gob = G.enemies.filter(e => e.type === 'goblin' && !e.dead).sort((a, b) => a.pos.distanceTo(p) - b.pos.distanceTo(p))[0]; G.cam.yaw = Math.atan2(-(gob.pos.x - p.x), -(gob.pos.z - p.z)); });
     await page.keyboard.press('Digit2'); await page.waitForTimeout(1200);
     check(await g(() => window.__game.enemies.some(e => e.type === 'goblin' && e.slowT > 0)), 'frost bolt slows a goblin');
     await g(() => { const G = window.__game; G.state.mp = 999; });
@@ -179,6 +181,20 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
     await page.reload(); await waitReady();
     await page.click('#btnContinue'); await page.waitForTimeout(400);
     check(await g(() => window.__game.state.spells.join()) === 'fireball,mend' && await g(() => window.__game.state.name) === 'Tester', 'v3 save upgraded with the ranger spells');
+
+    // --- A v4 warrior save gets its helmet back; armour and helmets show on the body ---
+    await g(() => localStorage.setItem('emberwild-save', JSON.stringify({ version: 4, level: 2, xp: 0, gold: 0, inventory: { chainmail: 1, bone_helm: 1 }, quests: { call_for_aid: { status: 'active', progress: 0 } }, killedUniques: [], name: 'Helm', race: 'human', cls: 'warrior', attrs: { str: 0, dex: 0, int: 0, vit: 0 }, attrPoints: 0, equipped: { weapon: 'iron_sword', offhand: 'round_shield', armor: 'padded_tunic' }, spells: ['fireball'], spellBar: ['fireball', null, null, null] })));
+    await page.reload(); await waitReady();
+    await page.click('#btnContinue'); await page.waitForTimeout(400);
+    const headMesh = () => g(() => { const h = window.__game.player.char.model.getObjectByName('head'); return h.children.filter(o => o.userData.held).map(o => o.name).join(); });
+    check(await g(() => window.__game.state.equipped.head) === 'iron_helm' && await headMesh() === 'Knight_Helmet', 'v4 warrior save wears its iron helm');
+    await page.keyboard.press('KeyI'); await page.waitForTimeout(200);
+    await page.click('#item_chainmail'); await page.click('#itemAct'); await page.waitForTimeout(100);
+    await page.click('#item_bone_helm'); await page.click('#itemAct'); await page.waitForTimeout(100);
+    check(await headMesh() === 'Skeleton_Warrior_Helmet', 'bone helm replaces the iron helm on the head');
+    check(await g(() => { const m = window.__game.player.char.model; let worn = 0, own = 0; m.traverse(o => { if (o.userData.armour) worn++; else if (o.isSkinnedMesh && o.name.endsWith('_Body') && o.visible) own++; }); return worn === 3 && own === 0; }), 'plate armour replaces the body and arms');
+    await page.keyboard.press('Escape'); await page.waitForTimeout(300);
+    await shot('8-armour');
   } catch (e) {
     check(false, 'unexpected exception: ' + e.message);
   }

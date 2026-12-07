@@ -16,7 +16,7 @@ A large open-world fantasy RPG that runs in the browser. The long-term goal incl
 - Building
 - Good-looking stylized graphics (polished indie quality, not photorealism)
 
-## Current state (v0.5)
+## Current state (v0.6)
 
 One region with a village (Ashvale), two goblin camps, a wolf den and ruins with a boss (Grukk, the Troll King).
 A four-step main quest from Elder Maren. Sword attack, fireball, potions, XP and levels, gold, death and respawn,
@@ -35,6 +35,10 @@ free art has one human body shape. Weapons are the meshes from the KayKit hero m
 Phase 3 part B is done: eight spells in four schools (fire, frost, storm, nature) with slows, freezes, stuns, chain
 lightning, healing and a defensive buff. Every class starts with fireball plus class spells; the rest are learned from
 spell tomes that drop as loot or come as quest rewards. A four-slot spell bar (keys 1-4) can be rearranged in the bag.
+
+Phase 3 is complete: helmets have their own slot and show on the head, and better body armour swaps the character's
+torso and arms for another KayKit outfit (plate, fur harness, leathers, robes), sometimes tinted. All KayKit characters
+share one skeleton, so the borrowed meshes follow the player's animations.
 
 Phase 1 (foundation) is done: TypeScript modules, content in JSON data files, chunk streaming, versioned saves,
 and an automated smoke test.
@@ -89,7 +93,7 @@ Each phase should leave the game playable.
 - [x] Loot tables per enemy; drops show as sacks with a rarity-coloured beam
 - [x] Weapon kinds: one-handed, two-handed, knife, staff, wand (magic bolts), crossbow, hand crossbow
 - [x] Part B: eight spells in four magic schools, spell tomes, four-slot spell bar
-- [ ] Armour and helmet visuals (stats only for now)
+- [x] Helmet slot and visible helmets; body armour that changes the character's outfit
 
 ### Phase 4: World and story
 

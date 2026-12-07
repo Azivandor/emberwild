@@ -45,11 +45,12 @@ export function giveClassKit(cls: string): void {
 
 // ---- What the player looks like ----
 
-const HAND: Partial<Record<EquipSlot, string>> = { weapon: 'handslotr', offhand: 'handslotl' };
+/** Bone each visible slot hangs its mesh on (three.js drops the dots: handslot.r -> handslotr). */
+const MOUNT: Partial<Record<EquipSlot, string>> = { weapon: 'handslotr', offhand: 'handslotl', head: 'head' };
 
-/** Put the equipped weapon and off-hand in the character's hands, and apply race looks. */
+/** Show what is equipped: weapon and off hand in the hands, helmet on the head, body armour, race looks. */
 export function dressCharacter(c: Character): void {
-  for (const [slot, bone] of Object.entries(HAND) as [EquipSlot, string][]) {
+  for (const [slot, bone] of Object.entries(MOUNT) as [EquipSlot, string][]) {
     const b = c.model.getObjectByName(bone);
     if (!b) continue;
     for (const old of b.children.filter(o => o.userData.held)) b.remove(old);
@@ -63,7 +64,46 @@ export function dressCharacter(c: Character): void {
     o.traverse(x => { x.castShadow = true; });
     b.add(o);
   }
+  wearArmour(c);
   raceLook(c);
+}
+
+const BODY_PARTS = ['_Body', '_ArmLeft', '_ArmRight'];
+const isBodyPart = (o: THREE.Object3D) => (o as THREE.SkinnedMesh).isSkinnedMesh && BODY_PARTS.some(p => o.name.endsWith(p));
+
+/**
+ * Body armour with a `look` swaps the character's torso and arms for those of another KayKit model.
+ * All KayKit characters share one skeleton, so the borrowed meshes are re-bound to this character's bones by name.
+ */
+function wearArmour(c: Character): void {
+  const own: THREE.Object3D[] = [];
+  c.model.traverse(o => { if (o.userData.armour) own.push(o); });
+  own.forEach(o => o.removeFromParent());
+  const id = state.equipped.armor, look = id ? ITEMS[id].look : undefined;
+  c.model.traverse(o => { if (isBodyPart(o) && !o.userData.armour) o.visible = !look; });
+  if (!look) return;
+
+  const bones = new Map<string, THREE.Bone>();
+  c.model.traverse(o => { if ((o as THREE.Bone).isBone) bones.set(o.name, o as THREE.Bone); });
+  const tint = look.tint ? new THREE.Color(look.tint) : null;
+  const parts: THREE.SkinnedMesh[] = [];
+  gltf(look.file).scene.traverse(o => { if (isBodyPart(o)) parts.push(o as THREE.SkinnedMesh); });
+  for (const src of parts) {
+    const skel = src.skeleton;
+    const mine = skel.bones.map(b => bones.get(b.name));
+    if (mine.some(b => !b)) { console.warn(`${look.file}: skeleton does not match`); return; }
+    const m = new THREE.SkinnedMesh(src.geometry, src.material);
+    m.name = src.name;
+    if (tint) { const mat = (src.material as THREE.MeshStandardMaterial).clone(); mat.color.multiply(tint); m.material = mat; }
+    m.userData.armour = true;
+    m.castShadow = true; m.receiveShadow = true;
+    m.frustumCulled = false;
+    // sit where the original body sits, and follow this character's bones
+    const body = c.model.getObjectByProperty('isSkinnedMesh', true)!;
+    body.parent!.add(m);
+    m.position.copy(src.position); m.quaternion.copy(src.quaternion); m.scale.copy(src.scale);
+    m.bind(new THREE.Skeleton(mine as THREE.Bone[], skel.boneInverses), src.bindMatrix);
+  }
 }
 
 const skin = new THREE.MeshStandardMaterial({ color: 0xe9b48e, roughness: 0.8, flatShading: true });

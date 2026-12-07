@@ -8,7 +8,7 @@ import { POINTS_PER_LEVEL, state, type QuestProgress } from './state';
  *   2. add a migration from the previous version to MIGRATIONS
  * Old saves are then upgraded step by step when loaded, so players never lose progress.
  */
-export const SAVE_VERSION = 4;
+export const SAVE_VERSION = 5;
 const KEY = 'emberwild-save';
 const LEGACY_KEY = 'emberwild-save-v1'; // the v0.1 prototype stored saves here, without a version field
 
@@ -62,6 +62,11 @@ const MIGRATIONS: Record<number, (s: AnySave) => AnySave> = {
   3: s => {
     const spells: string[] = CLASSES[s.cls]?.spells ?? ['fireball'];
     return { ...s, version: 4, spells: [...spells], spellBar: [0, 1, 2, 3].map(i => spells[i] ?? null) };
+  },
+  // v5 added a head slot; class hats used to be part of the body model, so give them back as items
+  4: s => {
+    const hat = CLASSES[s.cls]?.equip.head;
+    return { ...s, version: 5, equipped: hat && !s.equipped.head ? { ...s.equipped, head: hat } : s.equipped };
   },
 };
 

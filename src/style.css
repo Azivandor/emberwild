@@ -115,6 +115,7 @@ button:active { transform: translateY(2px); box-shadow: 0 1px 0 #7a4f10; }
 .bagcard .who { font: 12px system-ui, sans-serif; color: #b89b62; margin-bottom: 10px; }
 .eqslots { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .eq { display: flex; align-items: center; gap: 8px; padding: 6px; min-height: 52px; border: 1px solid rgba(214,176,98,.35); border-radius: 6px; background: rgba(0,0,0,.3); cursor: pointer; font: 12px system-ui, sans-serif; }
+.eqslots .eq:last-child:nth-child(odd) { grid-column: span 2; }
 .eq .em { font-size: 26px; width: 34px; text-align: center; }
 .eq .sl { display: block; font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: #8f7c58; }
 .eq.empty { opacity: .55; cursor: default; }

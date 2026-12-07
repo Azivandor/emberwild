@@ -13,7 +13,7 @@ import { $, toast } from './dom';
 
 /** The bag and character panel (I, C or Tab). The world pauses while it is open. */
 
-const SLOTS: [EquipSlot, string][] = [['weapon', 'Weapon'], ['offhand', 'Off hand'], ['armor', 'Armour'], ['trinket', 'Trinket']];
+const SLOTS: [EquipSlot, string][] = [['weapon', 'Weapon'], ['offhand', 'Off hand'], ['head', 'Head'], ['armor', 'Armour'], ['trinket', 'Trinket']];
 const ATTR_INFO: Record<Attr, [string, string]> = {
   str: ['Strength', 'Swords, axes, punches'],
   dex: ['Dexterity', 'Crossbows, knives, crits'],
@@ -49,7 +49,7 @@ const el = (tag: string, cls = '', text = '') => { const e = document.createElem
 function typeLine(it: ItemDef): string {
   if (it.type === 'weapon') return `${KIND_NAME[it.kind!]} weapon · ${WEAPON_KINDS[it.kind!].attr.toUpperCase()}`;
   if (it.type === 'tome') { const sp = SPELLS[it.spell!]; return `Tome · teaches ${SCHOOL_NAME[sp.school]} magic`; }
-  return ({ consumable: 'Potion', offhand: 'Off hand', armor: 'Armour', trinket: 'Trinket' } as Record<string, string>)[it.type] ?? it.type;
+  return ({ consumable: 'Potion', offhand: 'Off hand', head: 'Helmet', armor: 'Armour', trinket: 'Trinket' } as Record<string, string>)[it.type] ?? it.type;
 }
 
 function statLines(it: ItemDef, compare?: ItemDef): HTMLElement[] {

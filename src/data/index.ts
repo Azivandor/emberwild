@@ -24,7 +24,8 @@ export const LOOT = lootJson as Record<string, LootTable>;
 export const SPELLS = spellsJson as unknown as Record<string, SpellDef>;
 
 /** Model files that hold equipment meshes (all are preloaded). */
-export const MODELS_FILES = new Set(Object.values(CLASSES).map(c => MODELS[c.model]?.file).filter(Boolean));
+/** Model files that items borrow meshes from; loaded at start-up. */
+export const ITEM_FILES = [...new Set(Object.values(ITEMS).flatMap(it => [it.model?.file, it.look?.file]).filter((f): f is string => !!f))];
 
 /** Throws early, with a clear message, if the content files reference things that do not exist. */
 export function validateData(): void {
@@ -42,7 +43,8 @@ export function validateData(): void {
   for (const [id, it] of Object.entries(ITEMS)) {
     if (it.type === 'tome' && !SPELLS[it.spell ?? '']) errors.push(`items.${id}: tome teaches unknown spell "${it.spell}"`);
     if (it.type === 'weapon' && (!it.kind || !it.damage)) errors.push(`items.${id}: weapons need kind and damage`);
-    if (it.model && !MODELS_FILES.has(it.model.file)) errors.push(`items.${id}: model file "${it.model.file}" is not a hero model`);
+    for (const f of [it.model?.file, it.look?.file]) if (f && !f.startsWith('kaykit/')) errors.push(`items.${id}: "${f}" is not a KayKit model`);
+    if (it.look && it.type !== 'armor') errors.push(`items.${id}: only armour can have a look`);
   }
   for (const [id, c] of Object.entries(CLASSES)) {
     if (!MODELS[c.model]) errors.push(`classes.${id}: unknown model "${c.model}"`);

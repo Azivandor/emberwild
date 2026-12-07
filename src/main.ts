@@ -31,14 +31,14 @@ import { buildStructures, updateStructures } from './world/structures';
 import { heightAt } from './world/terrain';
 import { preloadModels } from './engine/assets';
 import { modelFiles } from './models/characters';
-import { CLASSES, ENEMIES, NPCS, RACES } from './data';
+import { CLASSES, ENEMIES, ITEM_FILES, NPCS, RACES } from './data';
 
 let ready = false;
 async function boot(): Promise<void> {
   validateData();
   const keysNeeded = [...Object.values(CLASSES).map(c => c.model), ...Object.values(ENEMIES).map(e => e.model), ...Object.values(NPCS).map(n => n.model)];
   const bar = $('loadingBar');
-  await preloadModels([...modelFiles(keysNeeded), 'props.glb'], f => { bar.style.width = `${Math.round(f * 100)}%`; });
+  await preloadModels([...new Set([...modelFiles(keysNeeded), ...ITEM_FILES]), 'props.glb'], f => { bar.style.width = `${Math.round(f * 100)}%`; });
   initWorld();
   buildStructures();
   initPlayer();
