@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { MODELS } from '../data';
 import { cloneModel, gltf, prop } from '../engine/assets';
+import { calmFaces } from './faces';
 
 /**
  * Animated characters built from glTF models (see data/models.json).
@@ -44,6 +45,7 @@ export class Character {
     this.model.scale.setScalar(def.scale);
     this.root.add(this.model);
 
+    if (def.profile === 'kaykit') calmFaces(this.model);
     for (const name of def.hide ?? []) { const o = this.model.getObjectByName(name); if (o) o.visible = false; }
     if (def.tint) {
       const tint = new THREE.Color(def.tint);

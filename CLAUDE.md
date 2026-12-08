@@ -13,7 +13,7 @@ The owner is not a programmer: explain changes in plain language, and keep the g
 - `src/engine/`: renderer, scene, camera, lights, shared materials.
 - `src/world/`: terrain height function, chunk streaming (terrain, trees, rocks per 70 m chunk), collision grid, hand-built structures per place `kind`.
 - `src/engine/assets.ts`: loads `public/models/*.glb` once at start-up (behind the loading bar) and hands out copies: `cloneModel`, `prop`, `propParts` (for instancing), `propSize`.
-- `src/models/characters.ts`: `Character`, an animated model with `play('walk' | 'attack' | ...)`. Animation names per model family are in `PROFILES`. `src/data/models.json` lists each model: file, scale, tint, hidden parts, things attached to bones.
+- `src/models/characters.ts`: `Character`, an animated model with `play('walk' | 'attack' | ...)`. Animation names per model family are in `PROFILES`. KayKit hero faces are softened at load time by `src/models/faces.ts`. `src/data/models.json` lists each model: file, scale, tint, hidden parts, things attached to bones.
 - `src/game/`: player, enemies, combat, items and pickups, quests, NPCs, dialogue, progression, camera, input, state, saves.
 - `src/ui/`: DOM helpers, HUD, floating labels, minimap, character creation (`create.ts`), bag and character panel (`bag.ts`).
 - `scripts/smoke.cjs`: automated playthrough. `scripts/deploy.py`: uploads `dist/` to Hugging Face.

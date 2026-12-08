@@ -47,7 +47,9 @@ and an automated smoke test.
 
 Cartoony and colourful: chunky, toy-like characters with big heads (KayKit style), matching cartoon monsters
 (Quaternius) and chunky low-poly buildings and nature. The owner chose this over normal-proportioned humans (Dec 2026).
-New art must fit this style. For new races and classes, look first at KayKit character packs, which share one rig and
+In December 2026 the owner tried the Quaternius Universal Base Characters (realistic proportions) in the village and
+chose instead to keep KayKit characters with calmer faces: `src/models/faces.ts` levels and thins the stock eyebrows
+and shrinks the eyes at load time. New art must fit this style. For new races and classes, look first at KayKit character packs, which share one rig and
 animation set with the current player.
 
 ## Technology decisions
