@@ -149,7 +149,7 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
 
 
     // --- Treasure: chests, lore pages, the Ember Chronicle ---
-    await g(() => { const G = window.__game; G.state.indoors = null; G.player.pos.set(47, G.heightAt(47, -15), -15); });
+    await g(() => { const G = window.__game; G.state.indoors = null; G.player.pos.set(48, G.heightAt(48, -16), -16); });
     await page.waitForTimeout(600);
     const gold0 = await g(() => window.__game.state.gold);
     check((await page.textContent('#prompt')).includes('open the chest'), 'the prompt offers to open a chest');
@@ -158,7 +158,7 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
     check(await g(() => window.__game.treasureAt(window.__game.player.pos)) === null, 'an opened chest cannot be opened twice');
     await g(() => window.__game.talkTo('iselde')); await pick('Are you looking'); await pick('I will do it');
     check(await quest('ember_chronicle') === 'active', 'Iselde offers the Ember Chronicle side quest');
-    await g(() => { const G = window.__game; G.player.pos.set(-5, G.heightAt(-5, -25), -25); });
+    await g(() => { const G = window.__game; G.player.pos.set(-6, G.heightAt(-6, -26), -26); });
     await page.waitForTimeout(600);
     await page.keyboard.press('KeyE'); await page.waitForTimeout(400);
     check(await g(() => { const s = window.__game.state; return s.found.includes('page_1') && !!s.dialog && s.quests.ember_chronicle.progress === 1; }), 'reading a lore page shows it and counts for the quest');
