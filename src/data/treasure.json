@@ -1,38 +1,252 @@
 {
   "pageItem": "ember_page",
   "chests": {
-    "ashvale_mill": { "x": 49, "z": -17, "rot": 2.0, "tier": "common", "gold": [10, 25], "loot": "chest_common" },
-    "camp_a": { "x": 68, "z": 65, "rot": 0.6, "tier": "common", "gold": [15, 30], "loot": "chest_common" },
-    "camp_b": { "x": -81, "z": 87, "rot": 2.5, "tier": "common", "gold": [15, 30], "loot": "chest_common" },
-    "wolf_den": { "x": -87, "z": -78, "rot": 1.2, "tier": "common", "gold": [10, 30], "loot": "chest_common" },
-    "ruins_throne": { "x": 117, "z": -121, "rot": 0, "tier": "rare", "gold": [40, 70], "loot": "chest_rare" },
-    "watchtower": { "x": 246, "z": 22, "rot": -1.2, "tier": "rare", "gold": [40, 70], "loot": "chest_rare" },
-    "camp_c": { "x": 193, "z": 195, "rot": 3.0, "tier": "common", "gold": [20, 40], "loot": "chest_common" },
-    "north_den": { "x": -145, "z": -255, "rot": 0.8, "tier": "rare", "gold": [40, 70], "loot": "chest_rare" },
-    "cinder_camp": { "x": -161, "z": 300, "rot": 1.9, "tier": "rare", "gold": [50, 90], "loot": "chest_rare" },
-    "hollow_shrine": { "x": -52, "z": 327, "rot": 0, "tier": "epic", "gold": [100, 160], "loot": "chest_epic" },
-    "peak": { "x": 352, "z": -352, "rot": 2.4, "tier": "epic", "gold": [120, 200], "loot": "chest_epic", "hidden": true },
-    "stones": { "x": 304, "z": 296, "rot": -2.4, "tier": "epic", "gold": [100, 180], "loot": "chest_epic", "hidden": true },
-    "far_north": { "x": -330, "z": -330, "rot": 0.8, "tier": "rare", "gold": [60, 110], "loot": "chest_rare", "hidden": true },
-    "barrow_vault": { "room": "barrow", "x": -6, "z": 4.5, "rot": 3.14, "tier": "rare", "gold": [50, 90], "loot": "chest_rare" },
-    "barrow_crypt": { "room": "barrow", "x": -8, "z": -12, "rot": 0, "tier": "epic", "gold": [150, 250], "loot": "chest_epic" }
+    "ashvale_mill": {
+      "x": 49,
+      "z": -17,
+      "rot": 2.0,
+      "tier": "common",
+      "gold": [
+        10,
+        25
+      ],
+      "loot": "chest_common"
+    },
+    "camp_a": {
+      "x": 68,
+      "z": 65,
+      "rot": 0.6,
+      "tier": "common",
+      "gold": [
+        15,
+        30
+      ],
+      "loot": "chest_common"
+    },
+    "camp_b": {
+      "x": -81,
+      "z": 87,
+      "rot": 2.5,
+      "tier": "common",
+      "gold": [
+        15,
+        30
+      ],
+      "loot": "chest_common"
+    },
+    "wolf_den": {
+      "x": -87,
+      "z": -78,
+      "rot": 1.2,
+      "tier": "common",
+      "gold": [
+        10,
+        30
+      ],
+      "loot": "chest_common"
+    },
+    "ruins_throne": {
+      "x": 117,
+      "z": -121,
+      "rot": 0,
+      "tier": "rare",
+      "gold": [
+        40,
+        70
+      ],
+      "loot": "chest_rare"
+    },
+    "watchtower": {
+      "x": 246,
+      "z": 22,
+      "rot": -1.2,
+      "tier": "rare",
+      "gold": [
+        40,
+        70
+      ],
+      "loot": "chest_rare"
+    },
+    "camp_c": {
+      "x": 193,
+      "z": 195,
+      "rot": 3.0,
+      "tier": "common",
+      "gold": [
+        20,
+        40
+      ],
+      "loot": "chest_common"
+    },
+    "north_den": {
+      "x": -145,
+      "z": -255,
+      "rot": 0.8,
+      "tier": "rare",
+      "gold": [
+        40,
+        70
+      ],
+      "loot": "chest_rare"
+    },
+    "cinder_camp": {
+      "x": -161,
+      "z": 300,
+      "rot": 1.9,
+      "tier": "rare",
+      "gold": [
+        50,
+        90
+      ],
+      "loot": "chest_rare"
+    },
+    "hollow_shrine": {
+      "x": -52,
+      "z": 327,
+      "rot": 0,
+      "tier": "epic",
+      "gold": [
+        100,
+        160
+      ],
+      "loot": "chest_epic"
+    },
+    "peak": {
+      "x": 305,
+      "z": -308,
+      "rot": 2.4,
+      "tier": "epic",
+      "gold": [
+        120,
+        200
+      ],
+      "loot": "chest_epic",
+      "hidden": true
+    },
+    "stones": {
+      "x": 304,
+      "z": 296,
+      "rot": -2.4,
+      "tier": "epic",
+      "gold": [
+        100,
+        180
+      ],
+      "loot": "chest_epic",
+      "hidden": true
+    },
+    "far_north": {
+      "x": -330,
+      "z": -330,
+      "rot": 0.8,
+      "tier": "rare",
+      "gold": [
+        60,
+        110
+      ],
+      "loot": "chest_rare",
+      "hidden": true
+    },
+    "barrow_vault": {
+      "room": "barrow",
+      "x": -6,
+      "z": 4.5,
+      "rot": 3.14,
+      "tier": "rare",
+      "gold": [
+        50,
+        90
+      ],
+      "loot": "chest_rare"
+    },
+    "barrow_crypt": {
+      "room": "barrow",
+      "x": -8,
+      "z": -12,
+      "rot": 0,
+      "tier": "epic",
+      "gold": [
+        150,
+        250
+      ],
+      "loot": "chest_epic"
+    }
   },
   "pages": {
-    "page_1": { "x": -7, "z": -27, "title": "I. The Three Fires",
-      "text": ["From the Ember Chronicle, kept by Brother Aldwyn.", "Three fires were lit when the land was young: one on the hill by the river, where Ashvale now stands; one in the north, on the old watch road; and one in the green wood, the brightest of all.", "While they burn, the sleepers stay asleep. So we were taught. So we teach."] },
-    "page_2": { "x": 119, "z": -101, "title": "II. The Hill Temple",
-      "text": ["Our temple on the hill has twelve pillars, one for each month of the long year. The fire sits on a throne of stone, and pilgrims bring it oak.", "Grain merchants laugh at us. They do not laugh in winter, when the wolves come down and stop at our fire's edge."] },
-    "page_3": { "x": -140, "z": -244, "title": "III. Wolves",
-      "text": ["The wolves of the north woods are not evil. They are hungry, and the dark makes them bold.", "I have watched a pack circle our pilgrims for a whole night and never cross the firelight. In the morning they were gone. I left them a ham. Brother Cedd was furious."] },
-    "page_4": { "x": 235, "z": 40, "title": "IV. The Old Watch",
-      "text": ["Captain Morrow of the Watch swore an oath to guard the fires as long as he drew breath.", "He asked us whether an oath could outlast breath. Brother Cedd said yes. I said I hoped not. We were both right, I fear."] },
-    "page_5": { "x": -236, "z": 193, "title": "V. Fernhold",
-      "text": ["A fort was raised by the green wood to keep the road. Soldiers make poor pilgrims, but good company, and they brought wine.", "Their chaplain asks many questions about the fire in the wood. He wants to see it burn blue. I told him it burns gold, as all honest fires do."] },
-    "page_6": { "x": -122, "z": 298, "title": "VI. The Blue Flame",
-      "text": ["The chaplain is gone, and the fire in the wood burns blue. It gives no warmth. The trees around it have turned grey.", "Something in the old books has a name for this. I will not write it. Names have weight."] },
-    "page_7": { "room": "barrow", "x": -9.5, "z": 9, "title": "VII. The Barrow",
-      "text": ["Captain Morrow has sealed himself and his last guards in the barrow under the watch hill, to stand against what walks out of the green wood.", "He told me to write it down so that someone, someday, would let him rest. If you read this, friend: let him rest."] },
-    "page_8": { "x": 297, "z": 303, "hidden": true, "title": "VIII. The Whispering Stones",
-      "text": ["I have come to the stones at the edge of the world to write the last page. Here the wind says what the fires said: wait.", "The three fires will go out. All fires do. But a fire can be lit again by anyone with the heart to carry it. Remember that, Emberbearer, whoever you are."] }
+    "page_1": {
+      "x": -7,
+      "z": -27,
+      "title": "I. The Three Fires",
+      "text": [
+        "From the Ember Chronicle, kept by Brother Aldwyn.",
+        "Three fires were lit when the land was young: one on the hill by the river, where Ashvale now stands; one in the north, on the old watch road; and one in the green wood, the brightest of all.",
+        "While they burn, the sleepers stay asleep. So we were taught. So we teach."
+      ]
+    },
+    "page_2": {
+      "x": 119,
+      "z": -101,
+      "title": "II. The Hill Temple",
+      "text": [
+        "Our temple on the hill has twelve pillars, one for each month of the long year. The fire sits on a throne of stone, and pilgrims bring it oak.",
+        "Grain merchants laugh at us. They do not laugh in winter, when the wolves come down and stop at our fire's edge."
+      ]
+    },
+    "page_3": {
+      "x": -140,
+      "z": -244,
+      "title": "III. Wolves",
+      "text": [
+        "The wolves of the north woods are not evil. They are hungry, and the dark makes them bold.",
+        "I have watched a pack circle our pilgrims for a whole night and never cross the firelight. In the morning they were gone. I left them a ham. Brother Cedd was furious."
+      ]
+    },
+    "page_4": {
+      "x": 235,
+      "z": 40,
+      "title": "IV. The Old Watch",
+      "text": [
+        "Captain Morrow of the Watch swore an oath to guard the fires as long as he drew breath.",
+        "He asked us whether an oath could outlast breath. Brother Cedd said yes. I said I hoped not. We were both right, I fear."
+      ]
+    },
+    "page_5": {
+      "x": -236,
+      "z": 193,
+      "title": "V. Fernhold",
+      "text": [
+        "A fort was raised by the green wood to keep the road. Soldiers make poor pilgrims, but good company, and they brought wine.",
+        "Their chaplain asks many questions about the fire in the wood. He wants to see it burn blue. I told him it burns gold, as all honest fires do."
+      ]
+    },
+    "page_6": {
+      "x": -122,
+      "z": 298,
+      "title": "VI. The Blue Flame",
+      "text": [
+        "The chaplain is gone, and the fire in the wood burns blue. It gives no warmth. The trees around it have turned grey.",
+        "Something in the old books has a name for this. I will not write it. Names have weight."
+      ]
+    },
+    "page_7": {
+      "room": "barrow",
+      "x": -9.5,
+      "z": 9,
+      "title": "VII. The Barrow",
+      "text": [
+        "Captain Morrow has sealed himself and his last guards in the barrow under the watch hill, to stand against what walks out of the green wood.",
+        "He told me to write it down so that someone, someday, would let him rest. If you read this, friend: let him rest."
+      ]
+    },
+    "page_8": {
+      "x": 297,
+      "z": 303,
+      "hidden": true,
+      "title": "VIII. The Whispering Stones",
+      "text": [
+        "I have come to the stones at the edge of the world to write the last page. Here the wind says what the fires said: wait.",
+        "The three fires will go out. All fires do. But a fire can be lit again by anyone with the heart to carry it. Remember that, Emberbearer, whoever you are."
+      ]
+    }
   }
 }

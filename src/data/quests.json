@@ -487,7 +487,7 @@
         "enemy": "barrow_king",
         "count": 1
       },
-      "text": "Put Odric, the Barrow King, to rest in the Old Barrow north of the watchtower. ({progress}/{count})",
+      "text": "Put Odric, the Barrow King, to rest in the Old Barrow, in the hills south-east of the watchtower. ({progress}/{count})",
       "marker": {
         "places": [
           "barrow"
@@ -495,11 +495,11 @@
         "enemy": "barrow_king"
       },
       "offer": [
-        "You did for Grukk, so maybe you'll believe this one. North of the old watchtower there's a barrow, a hill with a door in it. King Odric was buried there, with his guard around him.",
+        "You did for Grukk, so maybe you'll believe this one. Up in the hills past the old watchtower there's a barrow, a hill with a door in it. King Odric was buried there, with his guard around him.",
         "My grandfather swore the door was sealed. Last spring a shepherd saw it standing open, and torches lit inside. Nobody lit them. Go and see, if you've the stomach for it."
       ],
       "progress": [
-        "The barrow is north of the old watchtower, east of here. Take the road to the tower and keep going. Bring a torch. No, bring two."
+        "The barrow is in the hills south-east of the old watchtower. Take the east road to the tower and keep climbing. Bring a torch. No, bring two."
       ],
       "complete": [
         "Odric's crown! So it was him. Keep it, it's yours by right of the sword now. And here, for the walk. I'll drink to you tonight."

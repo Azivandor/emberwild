@@ -156,7 +156,7 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
     await page.keyboard.press('KeyE'); await page.waitForTimeout(400);
     check(await g(() => window.__game.state.found.includes('ashvale_mill')) && await g(() => window.__game.state.gold) > gold0, 'opening a chest gives gold and marks it found');
     check(await g(() => window.__game.treasureAt(window.__game.player.pos)) === null, 'an opened chest cannot be opened twice');
-    await g(() => window.__game.talkTo('iselde')); await pick('Are you looking'); await pick('I will do it');
+    await g(() => window.__game.talkTo('iselde')); await pick('Are you looking'); await pick('I will do it'); await closeDialogs();
     check(await quest('ember_chronicle') === 'active', 'Iselde offers the Ember Chronicle side quest');
     await g(() => { const G = window.__game; G.player.pos.set(-6, G.heightAt(-6, -26), -26); });
     await page.waitForTimeout(600);
@@ -173,7 +173,7 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
     await page.keyboard.press('Escape');
 
     // --- The Old Barrow: a dungeon with fighting indoors ---
-    await g(() => window.__game.talkTo('fenn')); await pick('Heard any old'); await pick('I will do it');
+    await g(() => window.__game.talkTo('fenn')); await pick('Heard any old'); await pick('I will do it'); await closeDialogs();
     check(await quest('the_barrow_king') === 'active', 'Old Fenn offers the Barrow King');
     await g(() => { const G = window.__game, o = G.rooms.barrow.outside; G.player.pos.set(o.x, G.heightAt(o.x, o.z), o.z); });
     await page.waitForTimeout(600);

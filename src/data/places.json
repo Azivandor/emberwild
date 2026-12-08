@@ -143,12 +143,12 @@
   "barrow": {
     "name": "The Old Barrow",
     "kind": "barrow",
-    "x": 285,
-    "z": -60,
+    "x": 305,
+    "z": 85,
     "flat": {
-      "r": 12,
-      "R": 26,
-      "h": 4
+      "r": 17,
+      "R": 30,
+      "h": 11
     },
     "mapLabel": true
   },

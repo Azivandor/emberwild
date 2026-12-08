@@ -62,7 +62,7 @@ nearest known town when you die. Trees and walls between the camera and the play
 Phase 5 is complete (v0.9). Fifteen treasure chests (common, rare and gold epic ones; three hidden far from any road)
 and eight pages of the Ember Chronicle on stone lecterns are spread across the world (`src/data/treasure.json`,
 `src/game/treasure.ts`); press E to open or read. Iselde's side quest asks for all eight pages, and the journal keeps
-the pages read and counts the chests. The Old Barrow, north of the watchtower, is the first dungeon: a dark, torch-lit
+the pages read and counts the chests. The Old Barrow, in the hills south-east of the watchtower, is the first dungeon: a dark, torch-lit
 interior with four chambers where fighting is allowed (rooms with `combat`), skeletons, barrow guards and Odric, the
 Barrow King, behind them (Old Fenn's side quest). The Whispering Stones in the far south-east are a secret place.
 Saves are version 7 (adds `found`).
