@@ -45,6 +45,7 @@ export function validateData(): void {
     if (!ENEMIES[s.enemy]) errors.push(`spawns: unknown enemy "${s.enemy}"`);
     if (s.place && !PLACES[s.place]) errors.push(`spawns: unknown place "${s.place}"`);
   }
+  for (const [id, m] of Object.entries(MODELS)) if (!m.file === !m.proc) errors.push(`models.${id}: give either "file" or "proc"`);
   for (const [id, e] of Object.entries(ENEMIES)) if (!MODELS[e.model]) errors.push(`enemies.${id}: unknown model "${e.model}"`);
   for (const [id, n] of Object.entries(NPCS)) if (!MODELS[n.model]) errors.push(`npcs.${id}: unknown model "${n.model}"`);
   for (const [id, e] of Object.entries(ENEMIES)) if (e.loot && !LOOT[e.loot]) errors.push(`enemies.${id}: unknown loot table "${e.loot}"`);

@@ -192,5 +192,40 @@
     "x": 4,
     "z": -11,
     "unique": "odric"
+  },
+  {
+    "enemy": "golem",
+    "place": "shardfall",
+    "count": 2,
+    "radius": 7
+  },
+  {
+    "enemy": "beetle",
+    "x": 340,
+    "z": 115,
+    "count": 3,
+    "radius": 5
+  },
+  {
+    "enemy": "beetle",
+    "x": 150,
+    "z": 250,
+    "count": 2,
+    "radius": 5
+  },
+  {
+    "enemy": "bog_slime",
+    "x": 200,
+    "z": 22,
+    "count": 4,
+    "radius": 5
+  },
+  {
+    "enemy": "ember_slime",
+    "place": "cinderCamp",
+    "dx": 9,
+    "dz": -9,
+    "count": 3,
+    "radius": 3
   }
 ]

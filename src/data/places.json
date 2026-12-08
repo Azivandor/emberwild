@@ -164,5 +164,17 @@
     },
     "mapLabel": true,
     "discover": 30
+  },
+  "shardfall": {
+    "name": "Shardfall",
+    "kind": "crystals",
+    "x": 250,
+    "z": -150,
+    "flat": {
+      "r": 16,
+      "R": 30,
+      "h": 10
+    },
+    "mapLabel": true
   }
 }

@@ -174,7 +174,11 @@ export interface PageDef extends TreasureSpot { title: string; text: string[] }
 export interface TreasureFile { chests: Record<string, ChestDef>; pages: Record<string, PageDef>; pageItem: string }
 
 export interface ModelDef {
-  file: string;
+  /** A .glb in public/models/. Or, instead, `proc`: */
+  file?: string;
+  /** A monster built in code: body plan in src/models/creatures.ts (golem, beetle, slime), with `params` (colours...). Use profile "creature". */
+  proc?: string;
+  params?: Record<string, string | number>;
   /** File whose animations this model plays (shared rigs). Defaults to its own file. */
   clips?: string;
   /** Which clip-name mapping to use: kaykit, quaternius, animal, flyer. */

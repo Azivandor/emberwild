@@ -306,5 +306,41 @@
       "idle": "Idle_Combat",
       "death": "Death_C_Skeletons"
     }
+  },
+  "golem": {
+    "proc": "golem",
+    "profile": "creature",
+    "scale": 1,
+    "params": {
+      "body": "#80838c",
+      "crystal": "#59d6ff",
+      "moss": "#5f7f3a"
+    }
+  },
+  "beetle": {
+    "proc": "beetle",
+    "profile": "creature",
+    "scale": 1,
+    "params": {
+      "shell": "#2f6b4a",
+      "horn": "#d9c89a",
+      "eyes": "#ffb03a"
+    }
+  },
+  "bog_slime": {
+    "proc": "slime",
+    "profile": "creature",
+    "scale": 1,
+    "params": {
+      "color": "#6fbf3a"
+    }
+  },
+  "ember_slime": {
+    "proc": "slime",
+    "profile": "creature",
+    "scale": 1,
+    "params": {
+      "color": "#ff7a2e"
+    }
   }
 }

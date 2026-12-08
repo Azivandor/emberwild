@@ -278,6 +278,27 @@ const BUILDERS: Record<string, (p: PlaceDef, rng: () => number) => void> = {
     addCollider({ x: p.x, z: p.z, r: 1.2 });
     const glow = new THREE.PointLight(0x9fd0ff, 8, 14, 1.6); glow.position.set(p.x, y + 2, p.z); scene.add(glow);
   },
+  /** Shardfall: a clearing where great glowing crystals have burst out of the ground. Golems gather here. */
+  crystals(p, rng) {
+    const glow = new THREE.MeshStandardMaterial({ color: 0x59d6ff, emissive: 0x59d6ff, emissiveIntensity: 0.8, roughness: 0.3, flatShading: true });
+    const cluster = (x: number, z: number, size: number) => {
+      const y = heightAt(x, z);
+      for (let i = 0; i < 5; i++) {
+        const h = size * (0.5 + rng() * 0.8), c = new THREE.Mesh(new THREE.ConeGeometry(h * 0.22, h, 5), glow);
+        const a = rng() * 6.28, d = i ? size * 0.25 : 0;
+        c.position.set(x + Math.cos(a) * d, y + h * 0.4, z + Math.sin(a) * d);
+        c.rotation.set((rng() - 0.5) * 0.7, rng() * 3, (rng() - 0.5) * 0.7); c.castShadow = true; scene.add(c);
+      }
+      addCollider({ x, z, r: size * 0.35, cam: size > 3 });
+    };
+    cluster(p.x, p.z, 5.5);
+    for (let i = 0; i < 7; i++) { const a = (i / 7) * 6.28 + rng(), d = 9 + rng() * 5; cluster(p.x + Math.cos(a) * d, p.z + Math.sin(a) * d, 1.5 + rng() * 2); }
+    for (let i = 0; i < 6; i++) {
+      const a = rng() * 6.28, d = 5 + rng() * 10;
+      place(['rock_single_A', 'rock_single_C', 'resource_stone'][i % 3], p.x + Math.cos(a) * d, p.z + Math.sin(a) * d, rng() * 6.28, 4 + rng() * 4, 0.6, 0.2);
+    }
+    const l = new THREE.PointLight(0x59d6ff, 30, 30, 1.6); l.position.set(p.x, heightAt(p.x, p.z) + 6, p.z); scene.add(l);
+  },
   /** Regions change the land's look (terrain.ts, chunks.ts, regions.ts); nothing to build. */
   region() { /* nothing */ },
   goblinCamp(p, rng) {

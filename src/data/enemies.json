@@ -257,5 +257,108 @@
       "slam"
     ],
     "loot": "barrow_king"
+  },
+  "golem": {
+    "name": "Shardback Golem",
+    "model": "golem",
+    "hp": 240,
+    "damage": [
+      16,
+      22
+    ],
+    "speed": 2.8,
+    "xp": 140,
+    "gold": [
+      12,
+      30
+    ],
+    "range": 2.7,
+    "aggro": 13,
+    "leash": 28,
+    "windup": 0.6,
+    "cooldown": 1.8,
+    "radius": 1.1,
+    "height": 3.0,
+    "callRadius": 0,
+    "respawn": 120,
+    "abilities": [
+      "slam"
+    ],
+    "loot": "skeleton"
+  },
+  "beetle": {
+    "name": "Hornback Beetle",
+    "model": "beetle",
+    "hp": 110,
+    "damage": [
+      10,
+      15
+    ],
+    "speed": 5.2,
+    "xp": 55,
+    "gold": [
+      4,
+      12
+    ],
+    "range": 2.2,
+    "aggro": 15,
+    "leash": 30,
+    "windup": 0.4,
+    "cooldown": 1.3,
+    "radius": 0.9,
+    "height": 1.5,
+    "callRadius": 10,
+    "respawn": 70,
+    "loot": "wolf"
+  },
+  "bog_slime": {
+    "name": "Bog Slime",
+    "model": "bog_slime",
+    "hp": 50,
+    "damage": [
+      5,
+      8
+    ],
+    "speed": 3.4,
+    "xp": 22,
+    "gold": [
+      2,
+      6
+    ],
+    "range": 1.6,
+    "aggro": 12,
+    "leash": 25,
+    "windup": 0.5,
+    "cooldown": 1.4,
+    "radius": 0.6,
+    "height": 1.1,
+    "callRadius": 10,
+    "respawn": 50,
+    "loot": "goblin"
+  },
+  "ember_slime": {
+    "name": "Ember Slime",
+    "model": "ember_slime",
+    "hp": 75,
+    "damage": [
+      8,
+      12
+    ],
+    "speed": 3.6,
+    "xp": 35,
+    "gold": [
+      3,
+      9
+    ],
+    "range": 1.6,
+    "aggro": 12,
+    "leash": 25,
+    "windup": 0.5,
+    "cooldown": 1.4,
+    "radius": 0.6,
+    "height": 1.1,
+    "callRadius": 10,
+    "respawn": 50,
+    "loot": "imp"
   }
 }

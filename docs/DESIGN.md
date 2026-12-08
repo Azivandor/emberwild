@@ -67,6 +67,10 @@ interior with four chambers where fighting is allowed (rooms with `combat`), ske
 Barrow King, behind them (Old Fenn's side quest). The Whispering Stones in the far south-east are a secret place.
 Saves are version 7 (adds `found`).
 
+Original monsters built in code (`src/models/creatures.ts`): body plans made of simple shapes with code-written
+animations, so new monsters need no outside art. The first are the Shardback Golem (at Shardfall, a crystal clearing
+north-east), the Hornback Beetle, and bog and ember slimes. Colour parameters make variants of one body plan.
+
 Phase 1 (foundation) is done: TypeScript modules, content in JSON data files, chunk streaming, versioned saves,
 and an automated smoke test.
 

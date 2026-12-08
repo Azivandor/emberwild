@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { MODELS } from '../data';
 import { cloneModel, gltf, prop } from '../engine/assets';
 import { calmFaces } from './faces';
+import { buildCreature } from './creatures';
 
 /**
  * Animated characters built from glTF models (see data/models.json).
@@ -19,6 +20,8 @@ const PROFILES: Record<string, Partial<Record<Anim, string>>> = {
   },
   quaternius: { idle: 'Idle', walk: 'Walk', run: 'Run', attack: 'Weapon', attack2: 'Punch', jump: 'Jump', hit: 'HitReact', death: 'Death', slam: 'Jump', cheer: 'Yes' },
   flyer: { idle: 'Flying_Idle', walk: 'Flying_Idle', run: 'Fast_Flying', attack: 'Headbutt', attack2: 'Punch', jump: 'Fast_Flying', hit: 'HitReact', death: 'Death', slam: 'Punch', cheer: 'Yes' },
+  /** Monsters built in code (creatures.ts): clips are named after the animations. */
+  creature: { idle: 'idle', walk: 'walk', run: 'run', attack: 'attack', attack2: 'attack2', hit: 'hit', death: 'death', slam: 'slam' },
   animal: { idle: 'Idle', walk: 'Walk', run: 'Gallop', attack: 'Attack', attack2: 'Attack', jump: 'Gallop_Jump', hit: 'Idle_HitReact1', death: 'Death' },
 };
 const ONCE: Anim[] = ['attack', 'attack2', 'cast', 'hit', 'death', 'use', 'slam', 'cheer', 'heavy', 'heavy2', 'stab', 'slash', 'shoot', 'shoot1h', 'punch'];
@@ -40,7 +43,8 @@ export class Character {
   constructor(readonly key: string) {
     const def = MODELS[key];
     if (!def) throw new Error(`Unknown model "${key}"`);
-    this.model = cloneModel(def.file);
+    const made = def.proc ? buildCreature(def.proc, def.params) : null;
+    this.model = made ? made.model : cloneModel(def.file!);
     this.baseScale = def.scale;
     this.speed = def.animSpeed ?? 1;
     this.model.scale.setScalar(def.scale);
@@ -68,7 +72,7 @@ export class Character {
     if (def.crown) this.addCrown();
 
     this.mixer = new THREE.AnimationMixer(this.model);
-    const all = gltf(def.clips ?? def.file).animations;
+    const all = made ? made.clips : gltf(def.clips ?? def.file!).animations;
     const names = { ...PROFILES[def.profile], ...(def.anims as Partial<Record<Anim, string>>) };
     for (const [anim, clipName] of Object.entries(names) as [Anim, string][]) {
       const clip = all.find(c => c.name === clipName);
@@ -130,6 +134,6 @@ export class Character {
 /** Every model file a list of model keys needs, for preloading. */
 export function modelFiles(keys: Iterable<string>): string[] {
   const files = new Set<string>();
-  for (const k of keys) { const d = MODELS[k]; files.add(d.file); if (d.clips) files.add(d.clips); }
+  for (const k of keys) { const d = MODELS[k]; if (d.file) files.add(d.file); if (d.clips) files.add(d.clips); }
   return [...files];
 }
