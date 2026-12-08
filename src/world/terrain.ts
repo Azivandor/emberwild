@@ -1,9 +1,9 @@
 import * as THREE from 'three';
 import { fbm, lerp, smooth } from '../core/math';
-import { PLACES } from '../data';
+import { PLACES, ROADS } from '../data';
 import type { Flat } from '../data/types';
 
-export const WORLD = 420;
+export const WORLD = 840;
 export const HALF = WORLD / 2;
 export const WATER = -1.2;
 /** Players and enemies stay inside +-BOUND. */
@@ -13,10 +13,34 @@ const FLATS: (Flat & { x: number; z: number })[] = Object.values(PLACES)
   .filter(p => p.flat)
   .map(p => ({ x: p.x, z: p.z, ...p.flat! }));
 
+const GLOOMS = Object.values(PLACES).filter(p => p.region).map(p => ({ x: p.x, z: p.z, r: p.region!.r }));
+/** 0 outside a gloomy region, rising to 1 well inside it. */
+export function gloomAt(x: number, z: number): number {
+  let g = 0;
+  for (const r of GLOOMS) g = Math.max(g, 1 - smooth(r.r * 0.7, r.r, Math.hypot(x - r.x, z - r.z)));
+  return g;
+}
+
+/** Dirt roads between places: straight segments. */
+const SEGMENTS = ROADS.flatMap(r => r.points.slice(1).map((b, i) => {
+  const a = r.points[i], dx = b[0] - a[0], dz = b[1] - a[1];
+  return { ax: a[0], az: a[1], dx, dz, len2: dx * dx + dz * dz };
+}));
+/** Distance from (x, z) to the nearest road. */
+export function roadDist(x: number, z: number): number {
+  let best = Infinity;
+  for (const s of SEGMENTS) {
+    const t = Math.max(0, Math.min(1, ((x - s.ax) * s.dx + (z - s.az) * s.dz) / s.len2));
+    const ex = s.ax + s.dx * t - x, ez = s.az + s.dz * t - z, d = ex * ex + ez * ez;
+    if (d < best) best = d;
+  }
+  return Math.sqrt(best);
+}
+
 function rawHeight(x: number, z: number): number {
   let h = fbm(x * 0.012, z * 0.012) * 16 + fbm(x * 0.045, z * 0.045) * 2.5 + 3;
   const e = Math.max(Math.abs(x), Math.abs(z));
-  h += Math.pow(Math.max(0, e - HALF * 0.78), 1.6) * 0.15; // mountains at the edge of the world
+  h += Math.pow(Math.max(0, e - HALF * 0.86), 1.6) * 0.15; // mountains at the edge of the world
   return h;
 }
 
@@ -48,6 +72,8 @@ const sand = new THREE.Color().setRGB(0.8, 0.73, 0.52, THREE.SRGBColorSpace);
 const rock = new THREE.Color().setRGB(0.47, 0.45, 0.42, THREE.SRGBColorSpace);
 const snow = new THREE.Color().setRGB(0.93, 0.95, 0.97, THREE.SRGBColorSpace);
 const dirt = new THREE.Color().setRGB(0.55, 0.42, 0.28, THREE.SRGBColorSpace);
+const moss = new THREE.Color().setRGB(0.25, 0.34, 0.27, THREE.SRGBColorSpace);
+const road = new THREE.Color().setRGB(0.6, 0.48, 0.32, THREE.SRGBColorSpace);
 
 export function terrainColor(x: number, y: number, z: number, ny: number, c: THREE.Color): THREE.Color {
   const n = fbm(x * 0.05 + 100, z * 0.05);
@@ -56,6 +82,10 @@ export function terrainColor(x: number, y: number, z: number, ny: number, c: THR
     const d = Math.hypot(x - f.x, z - f.z);
     if (d < f.r) c.lerp(dirt, (1 - smooth(f.r * 0.35, f.r * 0.85, d)) * 0.8);
   }
+  const g = gloomAt(x, z);
+  if (g > 0) c.lerp(moss, g * 0.75);
+  const rd = roadDist(x, z);
+  if (rd < 4) c.lerp(road, (1 - smooth(1.8, 4, rd + (n - 0.5) * 1.5)) * 0.85);
   if (y < WATER + 0.7) c.lerp(sand, smooth(WATER + 0.7, WATER + 0.1, y));
   c.lerp(rock, smooth(0.86, 0.72, ny));
   if (y > 26) c.lerp(snow, smooth(26, 34, y) * smooth(0.6, 0.8, ny));

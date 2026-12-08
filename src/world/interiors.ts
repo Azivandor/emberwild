@@ -39,6 +39,8 @@ const DEFS: Record<string, RoomDef> = {
   tavern: { name: 'The Ember Tankard', tw: 4, td: 3, build: buildTavern },
   smithy: { name: "Brann's Forge", tw: 3, td: 3, build: buildSmithy },
   store: { name: "Hollis's Goods", tw: 3, td: 2, build: buildStore },
+  inn: { name: 'The Green Lantern', tw: 4, td: 3, build: buildInn },
+  keep: { name: 'Fernhold Keep', tw: 5, td: 4, build: buildKeep },
 };
 
 export const rooms: Record<string, Room> = {};
@@ -126,6 +128,16 @@ export function useDoor(hit: DoorHit, who: Mover, face: (yaw: number, indoors: b
   });
 }
 
+/** Fade out, move to an outdoor spot (leaving any room), fade back in. */
+export function travelTo(who: Mover, x: number, z: number, then?: () => void): void {
+  fade(() => {
+    state.indoors = null;
+    who.pos.set(x, heightAt(x, z), z);
+    who.vy = 0;
+    then?.();
+  });
+}
+
 // ---- lighting ----
 
 const lamp = new THREE.PointLight(0xffc68a, 0, 30, 1);
@@ -170,7 +182,7 @@ function put(r: Room, name: string, x: number, z: number, rot = 0, scale = 1, co
 
 /** Floor, four walls (the doorway in the middle of the south wall), a ceiling with beams. */
 function shell(r: Room, tw: number, td: number): void {
-  const floor = r.id === 'smithy' ? 'floor_tile_large' : 'floor_wood_large';
+  const floor = r.id === 'smithy' || r.id === 'keep' ? 'floor_tile_large' : 'floor_wood_large';
   for (let i = 0; i < tw; i++) for (let j = 0; j < td; j++)
     put(r, floor, -r.w / 2 + TILE / 2 + i * TILE, -r.d / 2 + TILE / 2 + j * TILE, 0, 1, 0, -0.0);
   // each wall's +z side faces into the room
@@ -264,4 +276,54 @@ function buildStore(r: Room): void {
   put(r, 'sack', 2.5, 2.2, 0.4, 5, 0.5);
   put(r, 'rug_oval_A', 0, 1.2, 0, 1, 0);
   put(r, 'candle_triple', 1.2, -D + 2.4, 0, 0.8, 0, 1);
+}
+
+function buildInn(r: Room): void {
+  const W = r.w / 2, D = r.d / 2;
+  // a long bar on the east side, kegs and shelves behind it
+  put(r, 'table_long_tablecloth_decorated_A', 4.2, -1.5, 0, 1, 0.9);
+  put(r, 'keg', W - 0.9, -3.2, -Math.PI / 2, 1, 0.8);
+  put(r, 'keg_decorated', W - 0.9, -1.2, -Math.PI / 2, 1, 0.8);
+  put(r, 'shelf_large', W - 0.3, 1.4, -Math.PI / 2, 1, 0);
+  put(r, 'bottle_A_labeled_green', 4.0, -2.2, 0, 1, 0, 1);
+  put(r, 'plate_stack', 4.3, -0.6, 0, 0.8, 0, 1);
+  put(r, 'candle_triple', 4.1, -1.4, 0, 0.8, 0, 1);
+  // a reading corner for Iselde: armchair, rug, bookshelf
+  put(r, 'rug_oval_A', -4.5, -3.0, 0, 1, 0);
+  put(r, 'armchair', -5.4, -3.6, 0.5, 1, 0.8);
+  put(r, 'shelf_B_large_decorated', -3, -D + 0.3, 0, 1, 0, 0);
+  put(r, 'table_small_decorated_A', -3.6, -2.2, 0, 1, 0.8);
+  put(r, 'book_set', -3.6, -2.2, 0.4, 1, 0, 0.95);
+  put(r, 'pictureframe_large_A', 1.5, -D + 0.15, 0, 1, 0, 1.6);
+  // tables in the middle
+  for (const [x, z] of [[0, 0.5], [-4.5, 2.6], [1.5, 3.4]]) {
+    put(r, 'table_medium', x, z, 0.4, 1, 0.9);
+    put(r, 'plate_food_A', x, z, 0.2, 0.7, 0, 1);
+    put(r, 'candle_lit', x - 0.4, z + 0.3, 0, 0.6, 0, 1);
+    for (const [dx, dz] of [[1.4, 0], [-1.4, 0]]) put(r, 'chair', x + dx, z + dz, dx > 0 ? -Math.PI / 2 : Math.PI / 2, 1, 0);
+  }
+  put(r, 'barrel_large', -W + 1.1, D - 2.4, 0, 0.9, 0.8);
+  put(r, 'banner_thin_yellow', -W + 0.1, 0, Math.PI / 2, 1, 0);
+}
+
+function buildKeep(r: Room): void {
+  const W = r.w / 2, D = r.d / 2;
+  // great hall: a long table, the captain's seat at the head, banners and pillars
+  put(r, 'rug_rectangle_A', 0, 0, Math.PI / 2, 1.4, 0);
+  put(r, 'table_long', 0, -1.5, 0, 1, 0.9);
+  put(r, 'table_long', 0, 1.5, 0, 1, 0.9);
+  for (const z of [-2.5, -0.5, 0.5, 2.5]) for (const s of [-1, 1]) put(r, 'chair', s * 1.3, z, s > 0 ? -Math.PI / 2 : Math.PI / 2, 1, 0);
+  put(r, 'plate_food_A', 0, -1.2, 0, 0.7, 0, 1);
+  put(r, 'candle_triple', 0, 0.6, 0, 0.8, 0, 1);
+  put(r, 'chair_A_wood', 0, -D + 2.2, 0, 1.4, 0.6);
+  for (const x of [-6, 6]) for (const z of [-3, 3]) put(r, 'pillar', x, z, 0, 1, 0.5);
+  put(r, 'banner_patternA_red', -3, -D + 0.1, 0, 1, 0);
+  put(r, 'banner_patternA_red', 3, -D + 0.1, 0, 1, 0);
+  put(r, 'banner_shield_red', -W + 0.1, -2, Math.PI / 2, 1, 0);
+  put(r, 'banner_shield_red', W - 0.1, -2, -Math.PI / 2, 1, 0);
+  put(r, 'sword_shield', -W + 0.3, 2.5, Math.PI / 2, 1, 0, 1.8);
+  put(r, 'sword_shield', W - 0.3, 2.5, -Math.PI / 2, 1, 0, 1.8);
+  put(r, 'weaponrack', W - 1, -D + 1.2, -Math.PI / 4, 7, 0.6);
+  put(r, 'chest_gold', -W + 1.3, -D + 1.3, Math.PI / 4, 1, 0.8);
+  put(r, 'barrel_small_stack', -W + 1.2, D - 2.4, 0, 1, 0.8);
 }

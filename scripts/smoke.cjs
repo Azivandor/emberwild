@@ -38,8 +38,8 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
   const shot = async name => { if (SHOTS) await page.screenshot({ path: path.join(SHOTS, name + '.png') }); };
   const waitReady = () => page.waitForFunction(() => window.__game && window.__game.ready, null, { timeout: 60000 });
   const quest = id => g(`window.__game.state.quests[${JSON.stringify(id)}]?.status`);
-  const talkAll = async () => { // talk to Maren and click through the whole conversation
-    await g(() => window.__game.talkTo('maren'));
+  const talkAll = async (npc = 'maren') => { // talk to an NPC and click through the whole conversation
+    await g(n => window.__game.talkTo(n), npc);
     for (let i = 0; i < 10 && await g(() => !!window.__game.state.dialog); i++) {
       const asking = await g(() => { const d = window.__game.state.dialog; return !!d.choices && d.i === d.lines.length - 1; });
       await page.keyboard.press(asking ? 'Escape' : 'KeyE'); // Escape picks "Goodbye"
@@ -99,6 +99,48 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
     check(await quest('troll_king') === 'done', 'troll quest completes');
     check(await g(() => window.__game.state.killedUniques.includes('grukk')), 'boss recorded as killed');
 
+    // --- The story goes on: Fernhold, the world map, the Gloomwood ---
+    check(await quest('road_to_fernhold') === 'active', 'after Grukk the road to Fernhold opens');
+    check(!(await g(() => window.__game.state.discovered.includes('fernhold'))), 'Fernhold starts undiscovered');
+    await g(() => { const G = window.__game; G.player.pos.set(-205, G.heightAt(-205, 210), 210); });
+    await page.waitForTimeout(1500);
+    check(await g(() => window.__game.state.discovered.includes('fernhold')), 'walking into Fernhold discovers it');
+    await page.keyboard.press('KeyM'); await page.waitForTimeout(300);
+    check(await page.isVisible('#worldmap') && await g(() => window.__game.state.paused), 'M opens the world map and pauses');
+    await shot('12-map');
+    check(await g(() => window.__game.fastTravel('village')), 'clicking a known town travels there');
+    await page.waitForTimeout(1200);
+    check(!(await page.isVisible('#worldmap')) && await g(() => Math.hypot(window.__game.player.pos.x, window.__game.player.pos.z) < 20), 'fast travel lands in Ashvale');
+    check(await g(() => { const G = window.__game; G.state.discovered = G.state.discovered.filter(d => d !== 'fernhold'); return !G.fastTravel('fernhold'); }), 'undiscovered towns cannot be travelled to');
+    await g(() => window.__game.state.discovered.push('fernhold'));
+    await g(() => window.__game.fastTravel('fernhold')); await page.waitForTimeout(1200);
+    await g(() => { const G = window.__game, o = G.rooms.inn.outside; G.player.pos.set(o.x, G.heightAt(o.x, o.z), o.z); });
+    await page.waitForTimeout(300);
+    await page.keyboard.press('KeyE'); await page.waitForTimeout(1000);
+    check(await g(() => window.__game.state.indoors) === 'inn', 'the Green Lantern inn can be entered');
+    await shot('13-inn');
+    await talkAll('iselde');
+    check(await quest('road_to_fernhold') === 'done' && await quest('shades_of_the_gloom') === 'active', 'Iselde continues the story');
+    await g(() => { window.__game.state.indoors = null; });
+    await kill('shade', 5);
+    check(await quest('shades_of_the_gloom') === 'ready', 'five shades complete the objective');
+    await talkAll('iselde');
+    check(await quest('embers_of_the_hollow') === 'active', 'cold embers quest follows');
+    await g(() => { window.__game._rnd = Math.random; Math.random = () => 0.01; });
+    await kill('imp', 3);
+    await g(() => { Math.random = window.__game._rnd; });
+    check(await quest('embers_of_the_hollow') === 'ready' && await g(() => window.__game.state.inventory.cold_ember) === 3, 'imps drop three cold embers');
+    await talkAll('iselde');
+    check(await quest('hollow_flame') === 'active' && await g(() => window.__game.state.inventory.ember_ward) === 1 && !(await g(() => window.__game.state.inventory.cold_ember)), 'embers handed in for the ember ward');
+    await g(() => { const G = window.__game; G.state.hp = 9999; G.player.pos.set(-60, G.heightAt(-60, 352), 352); });
+    await page.waitForTimeout(2500);
+    await shot('14-shrine');
+    await kill('hollow', 1); await talkAll('iselde');
+    check(await quest('hollow_flame') === 'done' && await g(() => window.__game.state.inventory.emberheart) === 1, 'the Hollow Flame falls and the story ends with the Emberheart');
+    await g(() => { window.__game.talkTo('rowan'); });
+    check(await g(() => (window.__game.state.dialog?.choices ?? []).map(c => c.label).join('|')).then(l => l.includes('Do you need help?') && l.includes('Any work')), 'Captain Rowan offers two side quests');
+    await page.keyboard.press('Escape');
+
     // --- Save and reload ---
     await g(() => window.__game.writeSave());
     await page.reload(); await waitReady();
@@ -119,6 +161,12 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
     await g(() => window.__game.player.pos.set(-170, 5, -170));
     await page.waitForTimeout(4000);
     check(await g(() => window.__game.loadedChunkCount()) > 0, 'chunks stream in at the far corner');
+
+    // --- A v5 save that had finished the old ending picks up the new story ---
+    await g(() => localStorage.setItem('emberwild-save', JSON.stringify({ version: 5, level: 8, xp: 0, gold: 10, inventory: {}, quests: { troll_king: { status: 'done', progress: 1 } }, killedUniques: ['grukk'], name: 'Old', race: 'human', cls: 'warrior', attrs: { str: 0, dex: 0, int: 0, vit: 0 }, attrPoints: 0, equipped: { weapon: 'iron_sword' }, spells: ['fireball'], spellBar: ['fireball', null, null, null] })));
+    await page.reload(); await waitReady();
+    await page.click('#btnContinue'); await page.waitForTimeout(500);
+    check(await quest('road_to_fernhold') === 'active' && await g(() => window.__game.state.discovered.join()) === 'village,ruins', 'v5 save after Grukk continues with the road to Fernhold');
 
     // --- Old v2 save becomes a warrior with points to spend ---
     await g(() => localStorage.setItem('emberwild-save', JSON.stringify({ version: 2, level: 4, xp: 0, gold: 10, inventory: { potion: 1 }, quests: { call_for_aid: { status: 'done', progress: 0 }, goblin_trouble: { status: 'active', progress: 2 } }, killedUniques: [] })));
@@ -165,7 +213,8 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
     await page.keyboard.press('Digit2'); await page.waitForTimeout(1200);
     check(await g(() => window.__game.enemies.some(e => e.type === 'goblin' && e.slowT > 0)), 'frost bolt slows a goblin');
     await g(() => { const G = window.__game; G.state.mp = 999; });
-    await page.keyboard.press('Digit3'); await page.waitForTimeout(800);
+    await page.waitForTimeout(1000); // let the angry goblins bunch up
+    await page.keyboard.press('Digit3'); await page.waitForTimeout(2000);
     const hurt = await g(() => window.__game.enemies.filter(e => e.type === 'goblin' && Math.hypot(e.home.x + 86, e.home.z - 82) < 8 && e.hp < e.def.hp).length);
     check(hurt >= 2, `chain lightning hits several goblins (${hurt})`);
     await g(() => { window.__game.state.inventory.tome_frost_nova = 1; });

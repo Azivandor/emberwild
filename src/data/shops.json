@@ -1,12 +1,58 @@
 {
   "forge": {
-    "name": "Brann's Forge", "greeting": "Steel for the road. Look all you like, but mind the edges.",
-    "stock": ["iron_sword", "hand_axe", "great_axe", "rogue_knife", "light_crossbow", "hand_crossbow", "round_shield", "spiked_shield",
-              "padded_tunic", "leather_jerkin", "chainmail", "iron_helm", "bear_hood"]
+    "name": "Brann's Forge",
+    "greeting": "Steel for the road. Look all you like, but mind the edges.",
+    "stock": [
+      "iron_sword",
+      "hand_axe",
+      "great_axe",
+      "rogue_knife",
+      "light_crossbow",
+      "hand_crossbow",
+      "round_shield",
+      "spiked_shield",
+      "padded_tunic",
+      "leather_jerkin",
+      "chainmail",
+      "iron_helm",
+      "bear_hood"
+    ]
   },
   "general": {
-    "name": "Hollis's Goods", "greeting": "Potions, books, odds and ends. If I don't have it, you don't need it.",
-    "stock": ["potion", "mana_potion", "oak_staff", "apprentice_robe", "pointed_hat", "spellbook", "copper_ring",
-              "tome_mend", "tome_thornskin", "tome_frost_bolt", "tome_thunderclap"]
+    "name": "Hollis's Goods",
+    "greeting": "Potions, books, odds and ends. If I don't have it, you don't need it.",
+    "stock": [
+      "potion",
+      "mana_potion",
+      "oak_staff",
+      "apprentice_robe",
+      "pointed_hat",
+      "spellbook",
+      "copper_ring",
+      "tome_mend",
+      "tome_thornskin",
+      "tome_frost_bolt",
+      "tome_thunderclap"
+    ]
+  },
+  "fernhold": {
+    "name": "Wren's Wares",
+    "greeting": "Better steel than you'll find in Ashvale, and I'll tell Brann I said so.",
+    "stock": [
+      "potion",
+      "mana_potion",
+      "knight_greatsword",
+      "fernhold_crossbow",
+      "fernhold_shield",
+      "warden_shield",
+      "ember_wand",
+      "battlemage_robe",
+      "shadow_leathers",
+      "ranger_greens",
+      "mystic_cowl",
+      "tome_frost_nova",
+      "tome_flame_wave",
+      "tome_chain_lightning"
+    ]
   }
 }

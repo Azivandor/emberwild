@@ -10,7 +10,8 @@ import classesJson from './classes.json';
 import lootJson from './loot.json';
 import spellsJson from './spells.json';
 import shopsJson from './shops.json';
-import type { SpellDef, ClassDef, EnemyDef, ItemDef, LootTable, ModelDef, NpcDef, PlaceDef, QuestFile, RaceDef, ShopDef, SpawnDef } from './types';
+import roadsJson from './roads.json';
+import type { SpellDef, ClassDef, EnemyDef, ItemDef, LootTable, ModelDef, NpcDef, PlaceDef, QuestFile, RaceDef, RoadDef, ShopDef, SpawnDef } from './types';
 
 export const PLACES = placesJson as Record<string, PlaceDef>;
 export const ENEMIES = enemiesJson as unknown as Record<string, EnemyDef>;
@@ -24,6 +25,7 @@ export const CLASSES = classesJson as unknown as Record<string, ClassDef>;
 export const LOOT = lootJson as Record<string, LootTable>;
 export const SPELLS = spellsJson as unknown as Record<string, SpellDef>;
 export const SHOPS = shopsJson as Record<string, ShopDef>;
+export const ROADS = roadsJson as RoadDef[];
 
 /** Model files that hold equipment meshes (all are preloaded). */
 /** Model files that items borrow meshes from; loaded at start-up. */
@@ -32,6 +34,7 @@ export const ITEM_FILES = [...new Set(Object.values(ITEMS).flatMap(it => [it.mod
 /** Throws early, with a clear message, if the content files reference things that do not exist. */
 export function validateData(): void {
   const errors: string[] = [];
+  for (const r of ROADS) for (const k of [r.from, r.to]) if (!PLACES[k]) errors.push(`roads: unknown place "${k}"`);
   for (const s of SPAWNS) {
     if (!ENEMIES[s.enemy]) errors.push(`spawns: unknown enemy "${s.enemy}"`);
     if (s.place && !PLACES[s.place]) errors.push(`spawns: unknown place "${s.place}"`);
@@ -56,7 +59,7 @@ export function validateData(): void {
   }
   for (const [id, sh] of Object.entries(SHOPS)) for (const it of sh.stock) if (!ITEMS[it]) errors.push(`shops.${id}: unknown item "${it}"`);
   for (const [id, n] of Object.entries(NPCS)) {
-    if (n.room && !['tavern', 'smithy', 'store'].includes(n.room)) errors.push(`npcs.${id}: unknown room "${n.room}"`);
+    if (n.room && !['tavern', 'smithy', 'store', 'inn', 'keep'].includes(n.room)) errors.push(`npcs.${id}: unknown room "${n.room}"`);
     for (const m of n.menu ?? []) {
       if (m.shop && !SHOPS[m.shop]) errors.push(`npcs.${id}: unknown shop "${m.shop}"`);
       if (m.quest && QUESTS.quests[m.quest]?.giver !== id) errors.push(`npcs.${id}: "${m.quest}" is not one of their quests`);

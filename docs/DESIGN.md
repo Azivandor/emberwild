@@ -16,7 +16,7 @@ A large open-world fantasy RPG that runs in the browser. The long-term goal incl
 - Building
 - Good-looking stylized graphics (polished indie quality, not photorealism)
 
-## Current state (v0.7)
+## Current state (v0.8)
 
 One region with a village (Ashvale), two goblin camps, a wolf den and ruins with a boss (Grukk, the Troll King).
 A four-step main quest from Elder Maren. Sword attack, fireball, potions, XP and levels, gold, death and respawn,
@@ -47,6 +47,17 @@ each with a shop window to buy and sell. Rooms are built far outside the map fro
 (`src/world/interiors.ts`), so the world keeps running unseen while you are inside. NPCs have dialogue menus (talk
 topics, shops, rest, side quests), there are three side quests (one gathers quest items dropped by enemies), and a
 quest journal (L). Villagers Corin the guard and Ada the farmer stand outdoors.
+
+Phase 4 is complete (v0.8). The world is twice as wide (840 m) with dirt roads between places. Fernhold, a green-roofed
+town to the southwest, has an enterable inn (the Green Lantern: Iselde the scholar, Moss the innkeeper) and keep
+(Captain Rowan, two side quests), Wren's shop in the square and Pell at the gate. South of it lies the Gloomwood, a
+region with its own look (`src/world/regions.ts`: dim light, violet fog, drifting wisps, darker trees and moss) and
+new monsters: gloom shades (Quaternius ghost), sporelings (mushroom king) and cinder imps (demon), with the boss Vael,
+the Hollow Flame (blue demon) at the Hollow Shrine, whose cold fires turn gold when it dies. The main story continues
+after Grukk for four more quests and ends there. Also new: an old watchtower to the east, more camps and dens, new
+tinted gear (Hollowsteel, Gloomweave, Fernhold kit) and the world map (M, or click the minimap): places appear once
+discovered, and known towns can be travelled to with a click. The minimap now follows the player. You wake in the
+nearest known town when you die. Trees and walls between the camera and the player dissolve.
 
 Phase 1 (foundation) is done: TypeScript modules, content in JSON data files, chunk streaming, versioned saves,
 and an automated smoke test.
@@ -110,9 +121,9 @@ Each phase should leave the game playable.
 - [x] Bigger Ashvale with enterable tavern, forge and general store; shops to buy and sell; resting at the inn
 - [x] NPCs with dialogue choices (topics, shops, side quest offers)
 - [x] Side quests (kill and collect objectives) and a quest journal (L)
-- [ ] Several towns and regions
-- [ ] A longer main quest line
-- [ ] World map
+- [x] Several towns and regions: Fernhold and the Gloomwood, a world twice as wide, roads
+- [x] A longer main quest line: four more quests after Grukk, ending at the Hollow Shrine
+- [x] World map (M) with discovered places and fast travel between towns
 
 ### Phase 5: Exploration
 

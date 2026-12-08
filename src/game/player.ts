@@ -6,12 +6,13 @@ import { Character, type Anim } from '../models/characters';
 import { $, flashHit, floatText, toast } from '../ui/dom';
 import { resolveCollisions } from '../world/collision';
 import { heightAt, WATER } from '../world/terrain';
-import { clampToRoom, groundAt } from '../world/interiors';
+import { clampToRoom, groundAt, mapPos } from '../world/interiors';
+import { updateChunks } from '../world/chunks';
 import { cam, PITCH_MAX, PITCH_MIN } from './camera';
 import { resolveAttack } from './combat';
 import { keys } from './keys';
 import { writeSave } from './save';
-import { CLASSES, RACES } from '../data';
+import { CLASSES, PLACES, RACES } from '../data';
 import { dressCharacter } from './equipment';
 import { damageTaken, maxHp, maxMp, state } from './state';
 
@@ -87,8 +88,18 @@ function respawn(): void {
   const lost = Math.floor(state.gold * 0.1);
   state.gold -= lost;
   state.hp = maxHp(); state.mp = maxMp();
+  // wake in the nearest town you know (Ashvale's fire, or another town's centre)
+  const here = mapPos(player.pos);
+  let best = SPAWN_POINT as { x: number; z: number }, bestD = Math.hypot(here.x - best.x, here.z - best.z);
+  for (const id of state.discovered) {
+    const p = PLACES[id];
+    if (!p?.travel || id === 'village') continue;
+    const a = { x: p.x + 5, z: p.z + 9 }, d = Math.hypot(here.x - a.x, here.z - a.z);
+    if (d < bestD) { best = a; bestD = d; }
+  }
   state.indoors = null;
-  player.pos.set(SPAWN_POINT.x, heightAt(SPAWN_POINT.x, SPAWN_POINT.z), SPAWN_POINT.z);
+  player.pos.set(best.x, heightAt(best.x, best.z), best.z);
+  updateChunks(best.x, best.z, 9);
   player.vy = 0;
   player.actionT = 0;
   player.char.play('idle', { restart: true });

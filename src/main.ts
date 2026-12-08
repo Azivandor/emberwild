@@ -4,6 +4,7 @@ import { validateData } from './data';
 import { camera, hemi, lightDir, renderer, scene, sun, updateLighting } from './engine/renderer';
 import { updateWater } from './world/water';
 import { day } from './engine/sky';
+import { updateSeeThrough } from './engine/materials';
 import { cam, updateCamera } from './game/camera';
 import { updateProjectiles } from './game/combat';
 import { updateEffects } from './game/effects';
@@ -29,9 +30,12 @@ import { initJournal, openJournal } from './ui/journal';
 import { choose } from './game/dialog';
 import { updateLabels } from './ui/labels';
 import { drawMinimap, initMinimap } from './ui/minimap';
+import { drawWorldImage } from './ui/mapimage';
+import { fastTravel, initWorldMap, openMap, updateDiscovery } from './ui/worldmap';
+import { applyRegionLook } from './world/regions';
 import { initWorld, loadedChunkCount, updateChunks, windTime } from './world/chunks';
 import { buildStructures, updateStructures } from './world/structures';
-import { applyIndoorLighting, buildInteriors, doorAt, mapPos, useDoor } from './world/interiors';
+import { applyIndoorLighting, buildInteriors, doorAt, mapPos, rooms, useDoor } from './world/interiors';
 import { heightAt } from './world/terrain';
 import { preloadModels } from './engine/assets';
 import { modelFiles } from './models/characters';
@@ -53,7 +57,9 @@ async function boot(): Promise<void> {
   initInput();
   initShop();
   initJournal();
+  drawWorldImage();
   initMinimap();
+  initWorldMap();
   updateChunks(player.pos.x, player.pos.z, Infinity);
   if (hasSave()) $('btnContinue').classList.remove('hidden');
   $('loading').classList.add('hidden');
@@ -70,6 +76,7 @@ function startGame(fromSave: boolean): void {
     if (!CLASSES[state.cls]) state.cls = 'warrior';
   } else {
     clearSave(); startNewGameQuests();
+    state.discovered = ['village'];
     state.name = chosenName();
   }
   closeCreate();
@@ -93,6 +100,7 @@ $('cBack').addEventListener('click', () => { closeCreate(); $('title').classList
 $('btnContinue').addEventListener('click', () => startGame(true));
 
 let last = performance.now(), saveTimer = 0, chunkTimer = 0;
+const seeTarget = player.pos.clone();
 function loop(): void {
   requestAnimationFrame(loop);
   const t = performance.now(), dt = Math.min(0.05, (t - last) / 1000);
@@ -108,7 +116,7 @@ function loop(): void {
     updateSpells(dt);
     updatePickups(dt);
     chunkTimer += dt;
-    if (chunkTimer > 0.25) { chunkTimer = 0; const m = mapPos(player.pos); updateChunks(m.x, m.z, 1); }
+    if (chunkTimer > 0.25) { chunkTimer = 0; const m = mapPos(player.pos); updateChunks(m.x, m.z, 1); updateDiscovery(); }
     saveTimer += dt;
     if (saveTimer > 10) { saveTimer = 0; writeSave(); }
   }
@@ -116,9 +124,12 @@ function loop(): void {
   updateStructures(state.time);
   windTime.value = state.time;
   updateLighting(state.paused ? 0 : dt, state.time);
+  { const m = mapPos(player.pos); applyRegionLook(m.x, m.z, dt); }
   applyIndoorLighting();
   updateWater(state.time, lightDir, sun, hemi);
   updateCamera(dt);
+  seeTarget.copy(player.pos).setY(player.pos.y + 1.1);
+  updateSeeThrough(camera, state.started ? seeTarget : null);
   renderer.render(scene, camera);
   if (state.started) { updateHUD(dt); updateLabels(); drawMinimap(); }
 }
@@ -129,4 +140,4 @@ boot().catch(err => {
 
 // Hooks for automated tests (scripts/smoke.cjs). Not used by the game itself.
 declare global { interface Window { __game: unknown } }
-window.__game = { get ready() { return ready; }, cam, day, state, openBag, closeBag, renderBag, equip, rebuildPlayer, rollLoot, currentWeapon, cast, cooldowns, player, enemies, heightAt, startGame, keys, talkTo, doorAt, useDoor, openShop, openJournal, choose, writeSave, loadSave, SAVE_VERSION, loadedChunkCount };
+window.__game = { get ready() { return ready; }, cam, day, state, openBag, closeBag, renderBag, equip, rebuildPlayer, rollLoot, currentWeapon, cast, cooldowns, player, enemies, heightAt, startGame, keys, talkTo, doorAt, useDoor, rooms, openShop, openJournal, openMap, fastTravel, choose, writeSave, loadSave, SAVE_VERSION, loadedChunkCount };

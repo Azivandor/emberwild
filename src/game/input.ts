@@ -7,6 +7,7 @@ import { castSlot } from './spells';
 import { advanceDialog, choose } from './dialog';
 import { closeShop, shopOpen } from '../ui/shop';
 import { closeJournal, journalOpen, openJournal } from '../ui/journal';
+import { closeMap, mapOpen, openMap } from '../ui/worldmap';
 import { useItem } from './items';
 import { keys } from './keys';
 import { nearestNpc } from './npcs';
@@ -31,8 +32,10 @@ export function initInput(): void {
     if (e.repeat) return;
     if (shopOpen()) { if (e.code === 'Escape' || e.code === 'KeyE') closeShop(); return; }
     if (journalOpen()) { if (['Escape', 'KeyL'].includes(e.code)) closeJournal(); return; }
+    if (mapOpen()) { if (['Escape', 'KeyM'].includes(e.code)) closeMap(); return; }
     if (['KeyI', 'KeyC', 'Tab'].includes(e.code) && !state.dialog) { toggleBag(); return; }
     if (e.code === 'KeyL' && !state.dialog && !bagOpen()) { openJournal(); return; }
+    if (e.code === 'KeyM' && !state.dialog && !bagOpen()) { openMap(); return; }
     if (bagOpen()) { if (e.code === 'Escape') closeBag(); return; }
     keys[e.code] = true;
     if (state.dialog) {

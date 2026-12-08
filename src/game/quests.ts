@@ -197,6 +197,18 @@ export function questTarget(): { x: number; z: number } | null {
   if (!q.marker) return null;
   let places = q.marker.places.map(k => PLACES[k]);
   const enemy = q.marker.enemy;
+  const me0 = mapPos(player.pos);
+  // a region (the Gloomwood): point at the nearest live enemy of that type in it, once the player is inside
+  const region = places.find(pl => pl.region);
+  if (enemy && region && Math.hypot(me0.x - region.x, me0.z - region.z) < region.region!.r) {
+    let best: { x: number; z: number } | null = null, bd = Infinity;
+    for (const e of enemies) {
+      if (e.dead || e.type !== enemy || Math.hypot(e.home.x - region.x, e.home.z - region.z) > region.region!.r) continue;
+      const d = Math.hypot(e.pos.x - me0.x, e.pos.z - me0.z);
+      if (d < bd) { bd = d; best = { x: e.pos.x, z: e.pos.z }; }
+    }
+    if (best) return best;
+  }
   if (enemy) {
     const alive = places.filter(pl => enemies.some(e => !e.dead && e.type === enemy && Math.hypot(e.home.x - pl.x, e.home.z - pl.z) < 10));
     if (alive.length) places = alive;

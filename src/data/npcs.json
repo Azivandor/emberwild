@@ -13,7 +13,7 @@
         "label": "Tell me about Ashvale",
         "say": [
           "Ashvale has stood by this fire for three hundred years. Farmers, millers, a smith, and Tilda's tavern, the warmest room for a day's ride.",
-          "Brann's forge is east of the plaza, Hollis keeps his shop to the west, and the tavern is south. Spend your coin, they could use it."
+          "Brann's forge is east of the plaza, Hollis keeps his shop to the west, and the tavern is north. Spend your coin, they could use it."
         ]
       },
       {
@@ -99,7 +99,7 @@
       {
         "label": "Heard any rumours?",
         "say": [
-          "Travellers say the old ruins in the southeast were a temple once. Some say there's more under the stones than skeletons.",
+          "Travellers say the old ruins in the northeast were a temple once. Some say there's more under the stones than skeletons.",
           "And the goblins? They didn't come up with raiding on their own. Something put the idea in their heads."
         ]
       },
@@ -169,7 +169,127 @@
         "label": "How is the farm?",
         "say": [
           "The windmill grinds grain for the whole village. Hollis sells the flour, at twice what he pays me.",
-          "If you're heading out, the hills to the north are quiet. The southwest wood is where the wolves are."
+          "If you're heading out, the hills to the south are quiet. The northwest wood is where the wolves are."
+        ]
+      }
+    ]
+  },
+  "iselde": {
+    "name": "Iselde the Scholar",
+    "model": "npc_scholar",
+    "room": "inn",
+    "x": -2.2,
+    "z": -3.4,
+    "facing": 0.3,
+    "idle": [
+      "Mind the books. Some of them are older than Fernhold, and less patient."
+    ],
+    "menu": [
+      {
+        "label": "Tell me about the Ember faith",
+        "say": [
+          "Long ago, three temples kept a sacred fire: one by Ashvale, one in the north hills, and the Hollow Shrine in what we now call the Gloomwood.",
+          "The flames were said to keep the dark things of the land asleep. The temples fell, one by one, and people forgot. The dark things did not."
+        ]
+      },
+      {
+        "label": "What is the Gloomwood?",
+        "say": [
+          "It was the Greenwood when I was a girl. Now the light goes grey under the trees and things drift between the trunks that should not.",
+          "Stay on the road if you can. Shades hunt by warmth, and sporelings hunt by smell. You have plenty of both."
+        ]
+      }
+    ]
+  },
+  "moss": {
+    "name": "Moss the Innkeeper",
+    "model": "npc_host",
+    "room": "inn",
+    "x": 6.3,
+    "z": -1.5,
+    "facing": -1.57,
+    "idle": [
+      "Welcome to the Green Lantern! Mind the step, and the scholar."
+    ],
+    "menu": [
+      {
+        "label": "A room for the night",
+        "rest": 15
+      },
+      {
+        "label": "Any news?",
+        "say": [
+          "Captain Rowan's in a mood. Half his guards are sick from those spores and the other half are scared of the woods.",
+          "And some fool from Ashvale walked in last week saying a troll was king of the ruins. A troll! Can you imagine?"
+        ]
+      }
+    ]
+  },
+  "rowan": {
+    "name": "Captain Rowan",
+    "model": "npc_captain",
+    "room": "keep",
+    "x": 0,
+    "z": -4.6,
+    "facing": 0,
+    "idle": [
+      "Fernhold Keep. State your business, and be quick, I have a town to hold."
+    ],
+    "menu": [
+      {
+        "label": "Do you need help?",
+        "quest": "spore_blight"
+      },
+      {
+        "label": "Any work for a sellsword?",
+        "quest": "the_old_watch"
+      },
+      {
+        "label": "Tell me about Fernhold",
+        "say": [
+          "Fernhold was a border fort once. Then the market came, and the farms, and now the walls are mostly for show.",
+          "Wren sells good steel in the square. Moss keeps the inn. And Iselde, well. Iselde reads."
+        ]
+      }
+    ]
+  },
+  "wren": {
+    "name": "Wren the Merchant",
+    "model": "npc_merchant",
+    "x": -212,
+    "z": 212,
+    "facing": 2.98,
+    "idle": [
+      "Fernhold steel, Gloomwood oddities, and potions that mostly work."
+    ],
+    "menu": [
+      {
+        "label": "Show me your wares",
+        "shop": "fernhold"
+      },
+      {
+        "label": "Where does your stock come from?",
+        "say": [
+          "Some from the keep's armoury, some from travellers who didn't come back for it. Don't ask which is which."
+        ]
+      }
+    ]
+  },
+  "pell": {
+    "name": "Pell the Gatewarden",
+    "model": "npc_guard",
+    "x": -184,
+    "z": 176,
+    "facing": 2.36,
+    "idle": [
+      "Road's clear to Ashvale. South is the Gloomwood. I wouldn't."
+    ],
+    "menu": [
+      {
+        "label": "Any advice?",
+        "say": [
+          "Shades are quick but fragile. Fire makes them scream. Sporelings are slow, so don't stand still next to one.",
+          "If you need to get home fast, the map's your friend. Once you know a town, you can find your way back in a blink. Press M."
         ]
       }
     ]

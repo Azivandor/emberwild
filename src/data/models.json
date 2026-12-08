@@ -13,5 +13,13 @@
   "npc_trader": {"file": "kaykit/Rogue.glb", "clips": "kaykit/anims.glb", "profile": "kaykit", "scale": 0.9, "tint": "#f2e2b8", "hide": ["Knife_Offhand", "1H_Crossbow", "2H_Crossbow", "Knife", "Throwable"]},
   "npc_patron": {"file": "kaykit/Mage.glb", "clips": "kaykit/anims.glb", "profile": "kaykit", "scale": 0.85, "tint": "#c9b8a6", "hide": ["Spellbook", "Spellbook_open", "1H_Wand", "2H_Staff", "Mage_Hat"]},
   "npc_guard": {"file": "kaykit/Knight.glb", "clips": "kaykit/anims.glb", "profile": "kaykit", "scale": 0.9, "hide": ["2H_Sword", "1H_Sword_Offhand", "Badge_Shield", "Rectangle_Shield", "Spike_Shield"]},
-  "npc_farmer": {"file": "kaykit/Rogue_Hooded.glb", "clips": "kaykit/anims.glb", "profile": "kaykit", "scale": 0.9, "tint": "#d6e0a8", "hide": ["Knife_Offhand", "1H_Crossbow", "2H_Crossbow", "Knife", "Throwable"]}
+  "npc_farmer": {"file": "kaykit/Rogue_Hooded.glb", "clips": "kaykit/anims.glb", "profile": "kaykit", "scale": 0.9, "tint": "#d6e0a8", "hide": ["Knife_Offhand", "1H_Crossbow", "2H_Crossbow", "Knife", "Throwable"]},
+  "shade": {"file": "quaternius/Ghost.glb", "profile": "flyer", "scale": 0.7, "tint": "#c8dcff", "glow": "#6fa8ff", "glowStrength": 0.5, "opacity": 0.78},
+  "sporeling": {"file": "quaternius/MushroomKing.glb", "profile": "quaternius", "scale": 0.6, "tint": "#d0c0e8"},
+  "imp": {"file": "quaternius/Demon.glb", "profile": "quaternius", "scale": 0.5, "glow": "#ff5a1a", "glowStrength": 0.25},
+  "hollow": {"file": "quaternius/BlueDemon.glb", "profile": "quaternius", "scale": 1.9, "tint": "#d8e4ff", "glow": "#3d7dff", "glowStrength": 0.55, "animSpeed": 0.8},
+  "npc_scholar": {"file": "kaykit/Mage.glb", "clips": "kaykit/anims.glb", "profile": "kaykit", "scale": 0.88, "tint": "#cfe3c4", "hide": ["Spellbook_open", "1H_Wand", "2H_Staff", "Mage_Hat"]},
+  "npc_captain": {"file": "kaykit/Knight.glb", "clips": "kaykit/anims.glb", "profile": "kaykit", "scale": 0.92, "tint": "#d9ead0", "hide": ["2H_Sword", "1H_Sword_Offhand", "Rectangle_Shield", "Spike_Shield", "Round_Shield"]},
+  "npc_host": {"file": "kaykit/Barbarian.glb", "clips": "kaykit/anims.glb", "profile": "kaykit", "scale": 0.85, "tint": "#e8f0d8", "hide": ["1H_Axe_Offhand", "Barbarian_Round_Shield", "1H_Axe", "2H_Axe", "Barbarian_Hat"]},
+  "npc_merchant": {"file": "kaykit/Rogue_Hooded.glb", "clips": "kaykit/anims.glb", "profile": "kaykit", "scale": 0.9, "tint": "#f0d8b0", "hide": ["Knife_Offhand", "1H_Crossbow", "2H_Crossbow", "Knife", "Throwable"]}
 }

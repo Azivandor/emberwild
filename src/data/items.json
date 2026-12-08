@@ -72,5 +72,35 @@
   "tome_thornskin": { "name": "Tome of Thornskin", "type": "tome", "spell": "thornskin", "icon": "📖", "rarity": "uncommon", "value": 60 },
 
   "wolf_pelt": { "name": "Wolf pelt", "type": "quest", "icon": "🐺", "value": 0, "desc": "Thick grey fur. Brann wants four of these." },
-  "salt_crate": { "name": "Crate of salt", "type": "quest", "icon": "📦", "value": 0, "desc": "Stamped with Hollis's mark. Stolen by goblins." }
+  "salt_crate": { "name": "Crate of salt", "type": "quest", "icon": "📦", "value": 0, "desc": "Stamped with Hollis's mark. Stolen by goblins." },
+
+  "gloom_staff": { "name": "Gloomwood staff", "type": "weapon", "kind": "staff", "icon": "🦯", "damage": [9, 13], "spellPower": 0.4, "rarity": "rare", "value": 150,
+    "bonus": { "int": 2 }, "model": { "file": "kaykit/Mage.glb", "node": "2H_Staff", "tint": "#8f86c8" } },
+  "shade_knife": { "name": "Shade knife", "type": "weapon", "kind": "dagger", "icon": "🔪", "damage": [12, 16], "rarity": "rare", "value": 140,
+    "bonus": { "dex": 3 }, "model": { "file": "kaykit/Rogue_Hooded.glb", "node": "Knife", "tint": "#9cc4ff" } },
+  "cinder_axe": { "name": "Cinder axe", "type": "weapon", "kind": "heavy", "icon": "🪓", "damage": [24, 31], "rarity": "rare", "value": 170,
+    "bonus": { "str": 2 }, "model": { "file": "kaykit/Barbarian.glb", "node": "2H_Axe", "tint": "#ff9a70" } },
+  "hollow_blade": { "name": "Hollowsteel greatsword", "type": "weapon", "kind": "heavy", "icon": "⚔️", "damage": [30, 38], "rarity": "epic", "value": 450,
+    "bonus": { "str": 3, "vit": 2 }, "model": { "file": "kaykit/Knight.glb", "node": "2H_Sword", "tint": "#a8c4ff" }, "desc": "Cold to the touch, even in summer." },
+  "fernhold_crossbow": { "name": "Fernhold crossbow", "type": "weapon", "kind": "crossbow", "icon": "🏹", "damage": [17, 22], "rarity": "uncommon", "value": 120,
+    "bonus": { "dex": 1 }, "model": { "file": "kaykit/Rogue_Hooded.glb", "node": "2H_Crossbow", "tint": "#cfe8b8" } },
+  "fernhold_shield": { "name": "Fernhold kite shield", "type": "offhand", "icon": "🛡️", "armor": 8, "rarity": "uncommon", "value": 110,
+    "model": { "file": "kaykit/Knight.glb", "node": "Rectangle_Shield", "tint": "#cfe8b8" } },
+  "gloomweave_robe": { "name": "Gloomweave robe", "type": "armor", "icon": "🥻", "armor": 7, "bonus": { "int": 4 }, "spellPower": 0.12, "rarity": "rare", "value": 180,
+    "look": { "file": "kaykit/Mage.glb", "tint": "#7d86b8" } },
+  "ranger_greens": { "name": "Ranger greens", "type": "armor", "icon": "🦺", "armor": 9, "bonus": { "dex": 3, "vit": 1 }, "rarity": "rare", "value": 170,
+    "look": { "file": "kaykit/Rogue_Hooded.glb", "tint": "#a8d090" } },
+  "hollow_plate": { "name": "Hollowsteel plate", "type": "armor", "icon": "🧥", "armor": 20, "bonus": { "vit": 3 }, "rarity": "epic", "value": 450,
+    "look": { "file": "kaykit/Knight.glb", "tint": "#aac4ff" }, "desc": "Forged in a flame that gives no heat." },
+  "spore_hood": { "name": "Spore-dusted hood", "type": "head", "icon": "🍄", "armor": 4, "bonus": { "vit": 2 }, "rarity": "uncommon", "value": 80,
+    "model": { "file": "kaykit/Skeleton_Rogue.glb", "node": "Skeleton_Rogue_Hood", "tint": "#c8a8e0" } },
+  "captains_helm": { "name": "Captain's helm", "type": "head", "icon": "⛑️", "armor": 7, "bonus": { "str": 1, "vit": 1 }, "rarity": "rare", "value": 150,
+    "model": { "file": "kaykit/Knight.glb", "node": "Knight_Helmet", "tint": "#cfe8b8" } },
+  "ember_ward": { "name": "Ember ward", "type": "trinket", "icon": "🔥", "armor": 3, "bonus": { "vit": 2, "int": 2 }, "rarity": "rare", "value": 150,
+    "desc": "A warm stone that hums near cold fire." },
+  "emberheart": { "name": "Emberheart", "type": "trinket", "icon": "❤️‍🔥", "armor": 4, "bonus": { "str": 3, "dex": 3, "int": 3, "vit": 3 }, "spellPower": 0.15, "rarity": "epic", "value": 800,
+    "desc": "The rekindled flame of the last Ember shrine." },
+
+  "cold_ember": { "name": "Cold ember", "type": "quest", "icon": "🧊", "value": 0, "desc": "A coal that burns blue and gives no heat. Iselde wants three." },
+  "spore_sample": { "name": "Glowing spores", "type": "quest", "icon": "🍄", "value": 0, "desc": "A pouch of violet spores. Captain Rowan wants five." }
 }

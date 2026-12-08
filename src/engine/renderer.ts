@@ -11,7 +11,8 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping;
 
 export const scene = new THREE.Scene();
 export const FOG_COL = new THREE.Color(0xc4d8e6);
-scene.fog = new THREE.Fog(FOG_COL, 70, 250);
+const FOG_NEAR = 70, FOG_FAR = 250;
+scene.fog = new THREE.Fog(FOG_COL, FOG_NEAR, FOG_FAR);
 export const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.1, 900);
 
 export const sky = makeSky();
@@ -33,7 +34,9 @@ export const lightDir = new THREE.Vector3(0, 1, 0);
 
 /** Advance the day/night cycle: sky, fog and light colours, and the light's direction. */
 export function updateLighting(dt: number, time: number): void {
-  updateSky(dt, time, scene.fog as THREE.Fog, sun, hemi, lightDir);
+  const fog = scene.fog as THREE.Fog;
+  fog.near = FOG_NEAR; fog.far = FOG_FAR; // regions and interiors change these each frame after this
+  updateSky(dt, time, fog, sun, hemi, lightDir);
   SUN_OFFSET.copy(lightDir).multiplyScalar(100);
 }
 

@@ -1,7 +1,20 @@
 // Shapes of the JSON content files. Keep these in sync with the files in this folder.
 
 export interface Flat { r: number; R: number; h: number }
-export interface PlaceDef { name: string; kind: string; x: number; z: number; flat?: Flat; mapLabel?: boolean }
+export interface PlaceDef {
+  name: string; kind: string; x: number; z: number; flat?: Flat;
+  /** Named on the minimap and world map. */
+  mapLabel?: boolean;
+  /** A town you can fast-travel to from the world map once you have been there. */
+  travel?: boolean;
+  /** A region: an area of radius r with its own look (kind "gloom": dark woods and fog). */
+  region?: { r: number };
+  /** Shown on the world map once the player has come within this many metres (default 40). */
+  discover?: number;
+}
+
+/** A dirt road: a chain of [x, z] points. from/to name the places it joins. */
+export interface RoadDef { from: string; to: string; points: [number, number][] }
 
 export interface EnemyDef {
   name: string;
@@ -82,7 +95,7 @@ export interface ItemDef {
   /** Extra spell damage, 0.25 = +25%. */
   spellPower?: number;
   /** Mesh shown in the hand (weapons, off hands) or on the head (helmets): a node inside a KayKit model. */
-  model?: { file: string; node: string };
+  model?: { file: string; node: string; tint?: string };
   /** Body armour: wear the torso and arms of another KayKit model (same skeleton), optionally tinted. */
   look?: { file: string; tint?: string };
 }
@@ -148,11 +161,16 @@ export interface ModelDef {
   file: string;
   /** File whose animations this model plays (shared rigs). Defaults to its own file. */
   clips?: string;
-  /** Which clip-name mapping to use: kaykit, quaternius, animal. */
+  /** Which clip-name mapping to use: kaykit, quaternius, animal, flyer. */
   profile: string;
   scale: number;
   hide?: string[];
   tint?: string;
+  /** Glow colour (emissive), and how strongly it glows (default 0.6). */
+  glow?: string;
+  glowStrength?: number;
+  /** See-through, 0 to 1 (ghosts). */
+  opacity?: number;
   crown?: boolean;
   animSpeed?: number;
   /** Bone name -> prop name from props.glb to hold there. */

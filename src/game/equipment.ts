@@ -61,7 +61,12 @@ export function dressCharacter(c: Character): void {
     if (!src) { console.warn(`No mesh "${m.node}" in ${m.file}`); continue; }
     const o = src.clone();
     o.userData.held = true;
-    o.traverse(x => { x.castShadow = true; });
+    const tint = m.tint ? new THREE.Color(m.tint) : null;
+    o.traverse(x => {
+      x.castShadow = true;
+      const mesh = x as THREE.Mesh;
+      if (tint && mesh.isMesh) { const mat = (mesh.material as THREE.MeshStandardMaterial).clone(); mat.color.multiply(tint); mesh.material = mat; }
+    });
     b.add(o);
   }
   wearArmour(c);

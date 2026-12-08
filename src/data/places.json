@@ -1,7 +1,14 @@
 {
-  "village": { "name": "Ashvale", "kind": "village", "x": 0, "z": 0, "flat": { "r": 46, "R": 72, "h": 2 }, "mapLabel": true },
+  "village": { "name": "Ashvale", "kind": "village", "x": 0, "z": 0, "flat": { "r": 46, "R": 72, "h": 2 }, "mapLabel": true, "travel": true, "discover": 80 },
   "campA": { "name": "Goblin camp", "kind": "goblinCamp", "x": 64, "z": 70, "flat": { "r": 13, "R": 28, "h": 3 } },
   "campB": { "name": "Goblin camp", "kind": "goblinCamp", "x": -86, "z": 82, "flat": { "r": 13, "R": 28, "h": 3 } },
   "den": { "name": "Wolf den", "kind": "den", "x": -92, "z": -72, "flat": { "r": 14, "R": 30, "h": 2.5 } },
-  "ruins": { "name": "Ruins", "kind": "ruins", "x": 112, "z": -112, "flat": { "r": 20, "R": 38, "h": 4 }, "mapLabel": true }
+  "ruins": { "name": "Ruins", "kind": "ruins", "x": 112, "z": -112, "flat": { "r": 20, "R": 38, "h": 4 }, "mapLabel": true },
+  "watchtower": { "name": "Old watchtower", "kind": "watchtower", "x": 240, "z": 30, "flat": { "r": 14, "R": 30, "h": 3 }, "mapLabel": true },
+  "campC": { "name": "Goblin camp", "kind": "goblinCamp", "x": 190, "z": 190, "flat": { "r": 13, "R": 28, "h": 3 } },
+  "northDen": { "name": "Wolf den", "kind": "den", "x": -150, "z": -250, "flat": { "r": 14, "R": 30, "h": 3 } },
+  "fernhold": { "name": "Fernhold", "kind": "town", "x": -210, "z": 200, "flat": { "r": 46, "R": 72, "h": 2 }, "mapLabel": true, "travel": true, "discover": 80 },
+  "gloomwood": { "name": "The Gloomwood", "kind": "region", "x": -90, "z": 315, "region": { "r": 135 }, "mapLabel": true, "discover": 120 },
+  "cinderCamp": { "name": "Cinder camp", "kind": "goblinCamp", "x": -165, "z": 305, "flat": { "r": 13, "R": 28, "h": 3 } },
+  "shrine": { "name": "Hollow Shrine", "kind": "shrine", "x": -60, "z": 335, "flat": { "r": 20, "R": 38, "h": 3 }, "mapLabel": true }
 }

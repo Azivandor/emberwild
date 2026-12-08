@@ -5,7 +5,7 @@ import { propParts } from '../engine/assets';
 import { makeWater } from './water';
 import { scene } from '../engine/renderer';
 import { addCollider, removeCollider, type Collider } from './collision';
-import { BOUND, HALF, WATER, WORLD, heightAt, inPlaceCore, nearPlace, normalAt, terrainColor } from './terrain';
+import { BOUND, HALF, WATER, WORLD, gloomAt, heightAt, inPlaceCore, nearPlace, normalAt, roadDist, terrainColor } from './terrain';
 
 /**
  * The world is split into square chunks. Each chunk owns its terrain mesh, trees, rocks and their colliders,
@@ -63,7 +63,7 @@ const faded = new Map<number, THREE.Material>();
 /** Scatter material that dissolves near the camera (its own copy, so other users of M() are unaffected). */
 const fadedM = (color: number) => faded.get(color) ?? faded.set(color, nearFade(M(color).clone())).get(color)!;
 
-interface Placement { x: number; y: number; z: number; s: number; r: number }
+interface Placement { x: number; y: number; z: number; s: number; r: number; g?: number }
 
 const mtx = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(), pv = new THREE.Vector3();
 const UP = new THREE.Vector3(0, 1, 0), col = new THREE.Color();
@@ -87,7 +87,11 @@ function instanced(geo: THREE.BufferGeometry, color: number, list: Placement[], 
 /** One InstancedMesh per material of a KayKit prop, all sharing the same placements. */
 function instancedProp(name: string, list: Placement[], scale: number, rng: () => number): THREE.InstancedMesh[] {
   if (!list.length) return [];
-  const tints = list.map(() => col.setHSL(0.25 + (rng() - 0.5) * 0.08, 0.25, 0.82 + rng() * 0.2).clone());
+  // pale green-grey tints; in gloomy woods darker and bluer
+  const tints = list.map(t => {
+    const g = t.g ?? 0;
+    return col.setHSL(0.25 + (rng() - 0.5) * 0.08 + g * 0.2, 0.25 - g * 0.1, (0.82 + rng() * 0.2) * (1 - g * 0.25)).clone();
+  });
   return propParts(name).map(part => {
     const im = new THREE.InstancedMesh(part.geometry, part.material, list.length);
     list.forEach((t, i) => {
@@ -130,21 +134,22 @@ function buildChunk(i: number, j: number): Chunk {
   for (let k = 0; k < 260; k++) {
     const x = x0 + rng() * CHUNK, z = z0 + rng() * CHUNK;
     if (Math.abs(x) > lim || Math.abs(z) > lim) continue;
-    const h = heightAt(x, z);
-    if (h < WATER + 0.9 || h > 30 || nearPlace(x, z, 1.15)) continue;
-    if (fbm(x * 0.018 + 40, z * 0.018 - 20) < 0 && rng() > 0.08) continue;
-    const s = rr(0.8, 1.5);
-    const t = { x, z, y: h - 0.1, s, r: rr(0, Math.PI * 2) };
-    if (h > 12 || rng() < 0.6) pines[Math.floor(rng() * PINES.length)].push(t); else oaks.push(t);
+    const h = heightAt(x, z), g = gloomAt(x, z);
+    if (h < WATER + 0.9 || h > 30 || nearPlace(x, z, 1.15) || roadDist(x, z) < 6) continue;
+    // open meadows between the woods; a few less in the Gloomwood
+    if (fbm(x * 0.018 + 40, z * 0.018 - 20) < -g * 0.15 && rng() > 0.08) continue;
+    const s = rr(0.8, 1.5) * (1 + g * 0.15);
+    const t = { x, z, y: h - 0.1, s, r: rr(0, Math.PI * 2), g };
+    if (h > 12 || g > 0.3 || rng() < 0.6) pines[Math.floor(rng() * PINES.length)].push(t); else oaks.push(t);
     colliders.push({ x, z, r: 0.5 * s });
   }
   for (let k = 0; k < 60; k++) {
     const x = x0 + rng() * CHUNK, z = z0 + rng() * CHUNK;
     if (Math.abs(x) > BOUND || Math.abs(z) > BOUND) continue;
     const h = heightAt(x, z);
-    if (h < WATER - 0.5 || nearPlace(x, z, 0.9)) continue;
+    if (h < WATER - 0.5 || nearPlace(x, z, 0.9) || roadDist(x, z) < 4) continue;
     const s = rr(0.4, 1.8);
-    rocks[Math.floor(rng() * ROCKS.length)].push({ x, z, y: h - s * 0.15, s, r: rr(0, 6) });
+    rocks[Math.floor(rng() * ROCKS.length)].push({ x, z, y: h - s * 0.15, s, r: rr(0, 6), g: gloomAt(x, z) });
     if (s > 1) colliders.push({ x, z, r: s * 1.0 });
   }
   // Grass on gentle green slopes, thinning out near villages and shores
@@ -153,7 +158,7 @@ function buildChunk(i: number, j: number): Chunk {
     const x = x0 + rng() * CHUNK, z = z0 + rng() * CHUNK;
     if (Math.abs(x) > lim || Math.abs(z) > lim) continue;
     const h = heightAt(x, z);
-    if (h < WATER + 0.8 || h > 24 || inPlaceCore(x, z, 0.75)) continue;
+    if (h < WATER + 0.8 || h > 24 || inPlaceCore(x, z, 0.75) || roadDist(x, z) < 2.2) continue;
     if (normalAt(x, z, n).y < 0.88 || fbm(x * 0.04 - 7, z * 0.04 + 3) < -0.25) continue;
     grassAt.push({ x, z, y: h - 0.05, s: rr(0.7, 1.4), r: rr(0, 6.28) });
   }

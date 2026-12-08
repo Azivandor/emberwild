@@ -8,10 +8,14 @@ import type { PlaceDef } from '../data/types';
 import { addCollider } from './collision';
 import { heightAt } from './terrain';
 import { setDoor } from './interiors';
+import { state } from '../game/state';
 
 /** Hand-placed buildings and landmarks. Each place kind in places.json has a builder here. */
 
 interface Flicker { flame: THREE.Object3D; light?: THREE.PointLight; base: number }
+/** Blue shrine fires that turn gold once the boss there is dead. */
+interface ShrineFire { unique: string; mats: THREE.MeshBasicMaterial[]; lights: THREE.PointLight[]; lit: boolean }
+const shrineFires: ShrineFire[] = [];
 const flickers: Flicker[] = [];
 
 function campfire(x: number, z: number, withLight: boolean) {
@@ -67,21 +71,63 @@ function tree(x: number, z: number, s: number, rng: () => number) {
   place(rng() < 0.5 ? 'tree_single_A' : 'tree_single_B', x, z, rng() * 6.28, 6.5 * s, 0.25);
 }
 
+/** Roads leave towns at these angles (radians from +x towards +z). */
+const EXITS = [Math.PI / 4, -Math.PI / 4, 2.4, -2.4];
+
+/** Helpers for laying out a town around a plaza at (X, Z). */
+function townKit(p: PlaceDef, rng: () => number) {
+  const X = p.x, Z = p.z;
+  const spots: [number, number][] = [];
+  /** A building facing the plaza; `room` makes its front door lead into that interior. */
+  const house = (name: string, dx: number, dz: number, scale = BUILDING, room?: string) => {
+    const x = X + dx, z = Z + dz, rot = facing(x, z, X, Z);
+    building(name, x, z, rot, scale);
+    spots.push([x, z]);
+    if (room) {
+      const front = (propSize(name).z / 2) * scale + 1.4;
+      setDoor(room, x + Math.sin(rot) * front, z + Math.cos(rot) * front, rot);
+    }
+  };
+  /** Barrels, crates and sacks in front of each building. */
+  const clutter = (bits: string[]) => {
+    for (const [hx, hz] of spots) {
+      const dx = hx - X, dz = hz - Z, dist = Math.hypot(dx, dz);
+      for (let k = 0; k < 2; k++) {
+        const a = Math.atan2(dz, dx) + (rng() < 0.5 ? -1 : 1) * (0.25 + rng() * 0.25), d = dist - 5 - rng() * 1.5;
+        place(bits[Math.floor(rng() * bits.length)], X + Math.cos(a) * d, Z + Math.sin(a) * d, rng() * 6.28, 3.8, 0.6, 0);
+      }
+    }
+  };
+  /** Fences and flags along the roads out of town. */
+  const gates = (fence: string, flag: string, fenceScale = 6) => {
+    for (const a of EXITS) {
+      for (const side of [-1, 1]) for (let k = 0; k < 3; k++) {
+        const d = 46 + k * 6.8, px = -Math.sin(a) * 3.6 * side, pz = Math.cos(a) * 3.6 * side;
+        place(fence, X + Math.cos(a) * d + px, Z + Math.sin(a) * d + pz, Math.PI / 2 - a, fenceScale, 0, 0.05);
+      }
+      for (const side of [-1, 1]) {
+        const d = 44, x = X + Math.cos(a) * d - Math.sin(a) * 4.4 * side, z = Z + Math.sin(a) * d + Math.cos(a) * 4.4 * side;
+        place(flag, x, z, Math.PI / 2 - a, 9, 0, 0);
+      }
+    }
+  };
+  /** A ring of trees around the town, with gaps for the roads. */
+  const treeRing = () => {
+    for (let i = 0; i < 40; i++) {
+      const a = (i / 40) * Math.PI * 2 + (rng() - 0.5) * 0.15, d = 52 + rng() * 10;
+      const dir = Math.atan2(Math.sin(a), Math.cos(a));
+      if (EXITS.some(g => Math.abs(dir - g) < 0.18)) continue;
+      const x = X + Math.cos(a) * d, z = Z + Math.sin(a) * d;
+      if (spots.some(([sx, sz]) => Math.hypot(x - sx, z - sz) < 11)) continue;
+      tree(x, z, 0.9 + rng() * 0.4, rng);
+    }
+  };
+  return { X, Z, spots, house, clutter, gates, treeRing };
+}
+
 const BUILDERS: Record<string, (p: PlaceDef, rng: () => number) => void> = {
   village(p, rng) {
-    const X = p.x, Z = p.z;
-    const EXITS = [Math.PI / 4, -Math.PI / 4, 2.4, -2.4];
-    const spots: [number, number][] = [];
-    /** A building facing the plaza; `room` makes its front door lead into that interior. */
-    const house = (name: string, dx: number, dz: number, scale = BUILDING, room?: string) => {
-      const x = X + dx, z = Z + dz, rot = facing(x, z, X, Z);
-      building(name, x, z, rot, scale);
-      spots.push([x, z]);
-      if (room) {
-        const front = (propSize(name).z / 2) * scale + 1.4;
-        setDoor(room, x + Math.sin(rot) * front, z + Math.cos(rot) * front, rot);
-      }
-    };
+    const { X, Z, spots, house, clutter, gates, treeRing } = townKit(p, rng);
     // inner ring around the plaza: the enterable tavern, forge and store, homes and the market
     house('building_tavern_blue', 0, -20, BUILDING, 'tavern');
     house('building_blacksmith_red', 16, 13, BUILDING, 'smithy');
@@ -103,41 +149,92 @@ const BUILDERS: Record<string, (p: PlaceDef, rng: () => number) => void> = {
     place('building_well_blue', X + 8, Z - 3, 0.6, 3.2);
     place('building_stage_A', X - 7, Z - 4, facing(X - 7, Z - 4, X, Z), 5, 0.6, 0.05);
     campfire(X, Z, true);
-    // clutter by the houses
-    const bits = ['barrel', 'crate_A_big', 'crate_B_small', 'sack', 'bucket_water', 'wheelbarrow', 'resource_lumber', 'crate_long_A', 'bucket_arrows'];
-    for (const [hx, hz] of spots) {
-      const dx = hx - X, dz = hz - Z, dist = Math.hypot(dx, dz);
-      for (let k = 0; k < 2; k++) {
-        const a = Math.atan2(dz, dx) + (rng() < 0.5 ? -1 : 1) * (0.25 + rng() * 0.25), d = dist - 5 - rng() * 1.5;
-        place(bits[Math.floor(rng() * bits.length)], X + Math.cos(a) * d, Z + Math.sin(a) * d, rng() * 6.28, 3.8, 0.6, 0);
-      }
-    }
+    clutter(['barrel', 'crate_A_big', 'crate_B_small', 'sack', 'bucket_water', 'wheelbarrow', 'resource_lumber', 'crate_long_A', 'bucket_arrows']);
     // barracks yard: targets and a weapon rack
     for (const [dx, dz] of [[6, -27], [9, -26.5]]) place('target', X + dx, Z + dz, 0.2, 7, 0.5, 0);
     place('weaponrack', X + 18, Z - 27, -0.4, 7, 0.5, 0);
     for (const [dx, dz] of [[-5, -2], [5, 3]]) place('flag_yellow', X + dx * 3, Z + dz * 3 - 14, 0, 6, 0, 0);
-    // fences and gates along the roads out of the village
-    for (const a of EXITS) {
-      for (const side of [-1, 1]) for (let k = 0; k < 3; k++) {
-        const d = 46 + k * 6.8, px = -Math.sin(a) * 3.6 * side, pz = Math.cos(a) * 3.6 * side;
-        const x = X + Math.cos(a) * d + px, z = Z + Math.sin(a) * d + pz;
-        place('fence_wood_straight', x, z, Math.PI / 2 - a, 6, 0, 0.05);
-      }
-      for (const side of [-1, 1]) {
-        const d = 44, x = X + Math.cos(a) * d - Math.sin(a) * 4.4 * side, z = Z + Math.sin(a) * d + Math.cos(a) * 4.4 * side;
-        place('flag_red', x, z, Math.PI / 2 - a, 9, 0, 0);
+    gates('fence_wood_straight', 'flag_red');
+    treeRing();
+  },
+  /** Fernhold: a green-roofed market town under a keep. */
+  town(p, rng) {
+    const { X, Z, house, clutter, gates, treeRing } = townKit(p, rng);
+    house('building_castle_green', 0, -34, 7, 'keep');
+    house('building_tavern_green', 22, -6, BUILDING, 'inn');
+    house('building_blacksmith_green', -19, -6);
+    house('building_market_green', -2, 20, 6.5);
+    house('building_home_A_green', 10, -19);
+    house('building_home_B_green', 19, 14);
+    // outer ring
+    house('building_church_green', -34, -8);
+    house('building_tower_A_green', 37, -14, 7);
+    house('building_archeryrange_green', 34, 20, 7);
+    house('building_windmill_green', -12, 36);
+    house('building_home_A_green', 12, 35);
+    house('building_home_B_green', -36, 10);
+    house('building_home_A_green', -22, -32);
+    place('building_scaffolding', X - 40, Z + 22, 0.4, 7, 0.7, 0.05);
+    place('building_well_green', X, Z, 0, 3.2);
+    for (const [dx, dz] of [[-6, -26], [6, -26]]) place('flag_green', X + dx, Z + dz, 0, 7, 0, 0);
+    place('weaponrack', X + 30, Z + 9, 2.2, 7, 0.5, 0);
+    for (const [dx, dz] of [[-6, 14], [3, 13]]) place('crate_long_A', X + dx, Z + dz, rng() * 6, 3.8, 0.6, 0);
+    clutter(['barrel', 'crate_A_big', 'crate_B_small', 'sack', 'bucket_water', 'resource_lumber', 'crate_long_A', 'pallet']);
+    gates('fence_stone_straight', 'flag_green', 4);
+    treeRing();
+  },
+  /** A crumbling tower on a rise, stones scattered round it. */
+  watchtower(p, rng) {
+    building('building_tower_A_green', p.x, p.z - 3, 0.4, 7);
+    building('building_destroyed', p.x + 10, p.z + 7, 2.2);
+    campfire(p.x - 6, p.z + 6, false);
+    for (let i = 0; i < 9; i++) {
+      const a = (i / 9) * Math.PI * 2 + rng() * 0.3, d = 15 + rng() * 3;
+      if (i % 3 === 0) continue;
+      place('fence_stone_straight', p.x + Math.cos(a) * d, p.z + Math.sin(a) * d, Math.PI / 2 - a, 6, 0.4, 0.1);
+    }
+    for (let i = 0; i < 4; i++) {
+      const a = rng() * 6.28, d = 8 + rng() * 6;
+      place(i % 2 ? 'resource_stone' : 'rock_single_B', p.x + Math.cos(a) * d, p.z + Math.sin(a) * d, rng() * 6.28, 6, 0.6, 0.1);
+    }
+    place('weaponrack', p.x - 4, p.z - 9, 0.3, 7, 0.5, 0);
+  },
+  /** The Hollow Shrine: a dark stone ring with cold blue fires on pillars and an altar. */
+  shrine(p, rng) {
+    const y = heightAt(p.x, p.z);
+    const floor = mesh(new THREE.CylinderGeometry(16, 16.5, 0.6, 20), 0x5d5a66); floor.position.set(p.x, y + 0.05, p.z); scene.add(floor);
+    const inner = mesh(new THREE.CylinderGeometry(7, 7, 0.7, 20), 0x4a4754); inner.position.set(p.x, y + 0.1, p.z); scene.add(inner);
+    const fire: ShrineFire = { unique: 'hollow', mats: [], lights: [], lit: false };
+    const flame = (x: number, z: number, top: number, size: number, light: boolean) => {
+      const mat = new THREE.MeshBasicMaterial({ color: 0x6fb4ff });
+      const f = new THREE.Mesh(new THREE.ConeGeometry(0.45 * size, 1.4 * size, 7), mat);
+      f.position.set(x, top + 0.7 * size, z); scene.add(f);
+      fire.mats.push(mat);
+      flickers.push({ flame: f, base: 0 });
+      if (light) { const l = new THREE.PointLight(0x6fb4ff, 40, 26, 1.5); l.position.set(x, top + 1.5, z); scene.add(l); fire.lights.push(l); }
+    };
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI * 2 + Math.PI / 8, x = p.x + Math.cos(a) * 13, z = p.z + Math.sin(a) * 13;
+      const h = i === 3 ? 2.5 : 5.5;
+      pillar(x, z, h, i === 3);
+      if (i !== 3) {
+        const bowl = mesh(new THREE.CylinderGeometry(0.9, 0.5, 0.5, 8), 0x3a3842); bowl.position.set(x, y + h + 0.75, z); scene.add(bowl);
+        flame(x, z, y + h + 0.9, 0.9, i % 2 === 0);
       }
     }
-    // a ring of trees around the village, with gaps for the roads
-    for (let i = 0; i < 40; i++) {
-      const a = (i / 40) * Math.PI * 2 + (rng() - 0.5) * 0.15, d = 52 + rng() * 10;
-      const dir = Math.atan2(Math.sin(a), Math.cos(a));
-      if (EXITS.some(g => Math.abs(dir - g) < 0.18)) continue;
-      const x = X + Math.cos(a) * d, z = Z + Math.sin(a) * d;
-      if (spots.some(([sx, sz]) => Math.hypot(x - sx, z - sz) < 11)) continue;
-      tree(x, z, 0.9 + rng() * 0.4, rng);
+    // altar at the back, with the great cold flame
+    const altar = box(4, 1.6, 2.4, 0x3f3c48); altar.position.set(p.x, y + 0.8, p.z - 9); scene.add(altar);
+    addCollider({ x: p.x, z: p.z - 9, r: 2 });
+    flame(p.x, p.z - 9, y + 1.6, 1.8, true);
+    shrineFires.push(fire);
+    // fallen stones and dead trees around it
+    for (let i = 0; i < 7; i++) {
+      const b = box(1 + rng(), 0.5 + rng() * 0.5, 1 + rng(), 0x6c6976), a = rng() * 6.28, d = 17 + rng() * 5;
+      b.position.set(p.x + Math.cos(a) * d, y + 0.3, p.z + Math.sin(a) * d); b.rotation.set(rng() * 0.4, rng() * 3, rng() * 0.4); scene.add(b);
     }
   },
+  /** Regions change the land's look (terrain.ts, chunks.ts, regions.ts); nothing to build. */
+  region() { /* nothing */ },
   goblinCamp(p, rng) {
     campfire(p.x, p.z, false);
     for (let i = 0; i < 3; i++) {
@@ -194,7 +291,15 @@ export function buildStructures(): void {
   }
 }
 
+const GOLD = new THREE.Color(0xffb347), COLD = new THREE.Color(0x6fb4ff);
 export function updateStructures(time: number): void {
+  for (const f of shrineFires) {
+    const lit = state.killedUniques.includes(f.unique);
+    if (lit === f.lit) continue;
+    f.lit = lit;
+    for (const m of f.mats) m.color.copy(lit ? GOLD : COLD);
+    for (const l of f.lights) l.color.copy(lit ? GOLD : COLD);
+  }
   for (const f of flickers) {
     const s = 1 + Math.sin(time * 13) * 0.08 + Math.sin(time * 7.3) * 0.06;
     f.flame.scale.set(s, s * (1 + Math.sin(time * 9) * 0.1), s);

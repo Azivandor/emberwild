@@ -5,7 +5,7 @@ import { HALF, WATER, WORLD, heightAt } from './terrain';
  * Stylised water: turquoise in the shallows, deep blue further out, a foam line along the shore and sun glints.
  * Depth comes from a small texture baked once from the terrain height function.
  */
-const DEPTH_RES = 256, MAX_DEPTH = 6;
+const DEPTH_RES = 512, MAX_DEPTH = 6;
 
 function bakeDepth(): THREE.DataTexture {
   const data = new Uint8Array(DEPTH_RES * DEPTH_RES);

@@ -211,3 +211,10 @@ button.ghost { background: rgba(0,0,0,.3); color: #e8dcc2; border-color: rgba(21
 .jq .jx { font: 13px system-ui, sans-serif; color: #cdbf9f; margin-top: 3px; }
 .jq.done .jt { color: #9d9179; }
 #journalClose { font: 13px system-ui, sans-serif; padding: 6px 12px; cursor: pointer; }
+
+/* world map */
+#worldmap { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,.5); z-index: 30; }
+.mapcard { padding: 12px 16px; }
+#worldmapCanvas { display: block; width: min(76vh, 88vw); height: min(76vh, 88vw); border-radius: 6px; border: 2px solid #6b5432; filter: sepia(.25) saturate(.9); }
+#worldmapHint { margin-top: 6px; text-align: center; }
+#worldmapClose { font: 13px system-ui, sans-serif; padding: 6px 12px; cursor: pointer; }

@@ -18,6 +18,7 @@ const PROFILES: Record<string, Partial<Record<Anim, string>>> = {
     shoot: '2H_Ranged_Shoot', shoot1h: '1H_Ranged_Shoot', punch: 'Unarmed_Melee_Attack_Punch_A',
   },
   quaternius: { idle: 'Idle', walk: 'Walk', run: 'Run', attack: 'Weapon', attack2: 'Punch', jump: 'Jump', hit: 'HitReact', death: 'Death', slam: 'Jump', cheer: 'Yes' },
+  flyer: { idle: 'Flying_Idle', walk: 'Flying_Idle', run: 'Fast_Flying', attack: 'Headbutt', attack2: 'Punch', jump: 'Fast_Flying', hit: 'HitReact', death: 'Death', slam: 'Punch', cheer: 'Yes' },
   animal: { idle: 'Idle', walk: 'Walk', run: 'Gallop', attack: 'Attack', attack2: 'Attack', jump: 'Gallop_Jump', hit: 'Idle_HitReact1', death: 'Death' },
 };
 const ONCE: Anim[] = ['attack', 'attack2', 'cast', 'hit', 'death', 'use', 'slam', 'cheer', 'heavy', 'heavy2', 'stab', 'slash', 'shoot', 'shoot1h', 'punch'];
@@ -47,11 +48,16 @@ export class Character {
 
     if (def.profile === 'kaykit') calmFaces(this.model);
     for (const name of def.hide ?? []) { const o = this.model.getObjectByName(name); if (o) o.visible = false; }
-    if (def.tint) {
-      const tint = new THREE.Color(def.tint);
+    if (def.tint || def.glow || def.opacity !== undefined) {
+      const tint = new THREE.Color(def.tint ?? '#ffffff');
       this.model.traverse(o => {
         const m = o as THREE.Mesh;
-        if (m.isMesh) { const mat = (m.material as THREE.MeshStandardMaterial).clone(); mat.color.multiply(tint); m.material = mat; }
+        if (!m.isMesh) return;
+        const mat = (m.material as THREE.MeshStandardMaterial).clone();
+        mat.color.multiply(tint);
+        if (def.glow) { mat.emissive = new THREE.Color(def.glow); mat.emissiveIntensity = def.glowStrength ?? 0.6; }
+        if (def.opacity !== undefined) { mat.transparent = true; mat.opacity = def.opacity; mat.depthWrite = false; m.castShadow = false; }
+        m.material = mat;
       });
     }
     for (const [bone, propName] of Object.entries(def.attach ?? {})) {
