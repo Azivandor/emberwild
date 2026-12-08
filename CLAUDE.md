@@ -11,11 +11,11 @@ The owner is not a programmer: explain changes in plain language, and keep the g
 - `src/data/*.json`: all game content. `src/data/types.ts` describes each file; `validateData()` in `src/data/index.ts` checks references at start-up.
 - `src/core/`: math and noise helpers, typed event bus (`events.emit('enemyKilled', ...)`).
 - `src/engine/`: renderer, scene, camera, lights, shared materials.
-- `src/world/`: terrain height function, chunk streaming (terrain, trees, rocks per 70 m chunk), collision grid, hand-built structures per place `kind`.
+- `src/world/`: terrain height function, chunk streaming (terrain, trees, rocks per 70 m chunk), collision grid, hand-built structures per place `kind`, and `interiors.ts`: rooms you can enter, built far outside the map. `state.indoors` is the current room; use `groundAt()` and `mapPos()` instead of `heightAt()` / `player.pos` where the code must also work indoors.
 - `src/engine/assets.ts`: loads `public/models/*.glb` once at start-up (behind the loading bar) and hands out copies: `cloneModel`, `prop`, `propParts` (for instancing), `propSize`.
 - `src/models/characters.ts`: `Character`, an animated model with `play('walk' | 'attack' | ...)`. Animation names per model family are in `PROFILES`. KayKit hero faces are softened at load time by `src/models/faces.ts`. `src/data/models.json` lists each model: file, scale, tint, hidden parts, things attached to bones.
 - `src/game/`: player, enemies, combat, items and pickups, quests, NPCs, dialogue, progression, camera, input, state, saves.
-- `src/ui/`: DOM helpers, HUD, floating labels, minimap, character creation (`create.ts`), bag and character panel (`bag.ts`).
+- `src/ui/`: DOM helpers, HUD, floating labels, minimap, character creation (`create.ts`), bag and character panel (`bag.ts`), shop window (`shop.ts`), quest journal (`journal.ts`).
 - `scripts/smoke.cjs`: automated playthrough. `scripts/deploy.py`: uploads `dist/` to Hugging Face.
 
 ## Adding content
@@ -23,7 +23,9 @@ The owner is not a programmer: explain changes in plain language, and keep the g
 - New enemy type: add to `enemies.json` (its `model` must be a key in `models.json`), then place it in `spawns.json`. Set `height` to the model's height in metres.
 - New model: put the source pack outside the repo, add it to `scripts/build-assets.mjs`, run `node scripts/build-assets.mjs`, then add it to `models.json`. Check scale and animations in the dev-only viewer: `npm run dev`, then `/viewer.html?set=chars` or `?set=props`. Record the source in `docs/CREDITS.md`.
 - New building or prop: add its name to the props list in `scripts/build-assets.mjs`, rebuild, and place it with `place()` / `building()` in `src/world/structures.ts`. KayKit props are tiny: buildings use scale 8, small props about 4.
-- New quest: add to `quests.json` with a `giver` NPC; chain it with `next`, or add it to `start`.
+- New quest: add to `quests.json` with a `giver` NPC; chain it with `next`, or add it to `start`. Objectives: `talk`, `kill`, or `collect` (kills of an enemy type sometimes yield a `quest`-type item). A side quest sets `side: true` (and optionally `after`) and is offered from a `menu` option `{ "label", "quest" }` of its giver in `npcs.json`.
+- New NPC: `npcs.json`. Outdoors, `x`/`z` are world positions; with `room` they are relative to that room's centre. `menu` options can `say` lines, open a `shop` (from `shops.json`), offer `rest` for gold, or offer a side `quest`.
+- New interior: add a room to `DEFS` in `src/world/interiors.ts` with a builder, and call `setDoor()` for it from the place builder in `structures.ts` (`house(..., room)` does it for the village).
 - New place: add to `places.json` with a `kind` that has a builder in `src/world/structures.ts`.
 - New item: add to `items.json` (type consumable, weapon, offhand, head, armor or trinket). Potions are handled in `useItem()` in `src/game/items.ts`. A weapon needs a `kind` from `WEAPON_KINDS` in `src/game/weapons.ts`; a held mesh (or a helmet, on the head bone) comes from a node in a KayKit model (`model: { file, node }`); body armour can borrow another KayKit model's torso and arms with `look: { file, tint }`. These files are preloaded automatically. Add it to a loot table in `loot.json` so it can drop.
 - New spell: add to `spells.json` with an `effect` (projectile, nova, cone, chain, heal or buff) handled in `cast()` in `src/game/spells.ts`. To make it learnable, add a `tome_<id>` item (type `tome`, `spell`) to `items.json` and a loot table, or list it in a class's `spells` in `classes.json`.

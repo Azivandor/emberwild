@@ -46,13 +46,13 @@ export const toggleBag = () => (bagOpen() ? closeBag() : openBag());
 
 const el = (tag: string, cls = '', text = '') => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
 
-function typeLine(it: ItemDef): string {
+export function typeLine(it: ItemDef): string {
   if (it.type === 'weapon') return `${KIND_NAME[it.kind!]} weapon · ${WEAPON_KINDS[it.kind!].attr.toUpperCase()}`;
   if (it.type === 'tome') { const sp = SPELLS[it.spell!]; return `Tome · teaches ${SCHOOL_NAME[sp.school]} magic`; }
-  return ({ consumable: 'Potion', offhand: 'Off hand', head: 'Helmet', armor: 'Armour', trinket: 'Trinket' } as Record<string, string>)[it.type] ?? it.type;
+  return ({ consumable: 'Potion', quest: 'Quest item', offhand: 'Off hand', head: 'Helmet', armor: 'Armour', trinket: 'Trinket' } as Record<string, string>)[it.type] ?? it.type;
 }
 
-function statLines(it: ItemDef, compare?: ItemDef): HTMLElement[] {
+export function statLines(it: ItemDef, compare?: ItemDef): HTMLElement[] {
   const lines: HTMLElement[] = [];
   const line = (text: string, diff = 0) => { const d = el('div', diff > 0 ? 'up' : diff < 0 ? 'down' : '', text); lines.push(d); };
   if (it.damage) line(`Damage ${it.damage[0]}–${it.damage[1]}`, compare?.damage ? it.damage[0] + it.damage[1] - compare.damage[0] - compare.damage[1] : 0);
@@ -64,6 +64,7 @@ function statLines(it: ItemDef, compare?: ItemDef): HTMLElement[] {
   if (it.mana) line(`Restores ${it.mana} mana`);
   if (it.type === 'weapon' && twoHanded(it)) line('Needs both hands');
   if (it.desc && !it.heal && !it.mana) lines.push(el('div', 'itype', it.desc));
+  if (it.value > 0 && it.type !== 'quest') lines.push(el('div', 'itype', `Worth ${it.value} gold`));
   return lines;
 }
 
@@ -134,13 +135,13 @@ export function renderBag(): void {
   const it = ITEMS[selected];
   const name = el('div', 'iname', it.name); name.style.color = RARITY_COLOR[rarityOf(selected)];
   info.append(name, el('div', 'itype', `${rarityOf(selected)} · ${typeLine(it)}`));
-  const worn = it.type !== 'consumable' && it.type !== 'tome' ? state.equipped[it.type] : undefined;
+  const worn = it.type !== 'consumable' && it.type !== 'tome' && it.type !== 'quest' ? state.equipped[it.type] : undefined;
   info.append(...statLines(it, worn ? ITEMS[worn] : undefined));
   if (worn) info.append(el('div', 'itype', `Instead of: ${ITEMS[worn].name}`));
   const b = el('button', '', it.type === 'consumable' ? 'Use' : it.type === 'tome' ? 'Read' : 'Equip') as HTMLButtonElement;
   b.id = 'itemAct';
   b.onclick = () => act(selected!);
-  info.append(b);
+  if (it.type !== 'quest') info.append(b);
 }
 
 function act(id: string): void {

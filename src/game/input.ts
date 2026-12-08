@@ -4,19 +4,24 @@ import { $ } from '../ui/dom';
 import { addPitch, cam } from './camera';
 import { startAttack } from './combat';
 import { castSlot } from './spells';
-import { advanceDialog } from './dialog';
+import { advanceDialog, choose } from './dialog';
+import { closeShop, shopOpen } from '../ui/shop';
+import { closeJournal, journalOpen, openJournal } from '../ui/journal';
 import { useItem } from './items';
 import { keys } from './keys';
 import { nearestNpc } from './npcs';
 import { player } from './player';
 import { talkTo } from './quests';
+import { doorAt, useDoor } from '../world/interiors';
 import { state } from './state';
 import { bagOpen, closeBag, toggleBag } from '../ui/bag';
 
 function tryTalk() {
   if (player.dead) return;
   const n = nearestNpc(player.pos);
-  if (n) talkTo(n.id);
+  if (n) { talkTo(n.id); return; }
+  const door = doorAt(player.pos);
+  if (door) useDoor(door, player, (yaw, inside) => { cam.yaw = yaw; cam.pitch = inside ? 0.6 : 0.35; });
 }
 
 export function initInput(): void {
@@ -24,10 +29,19 @@ export function initInput(): void {
     if (!state.started) return;
     if (e.code === 'Tab' || e.code === 'Space') e.preventDefault();
     if (e.repeat) return;
+    if (shopOpen()) { if (e.code === 'Escape' || e.code === 'KeyE') closeShop(); return; }
+    if (journalOpen()) { if (['Escape', 'KeyL'].includes(e.code)) closeJournal(); return; }
     if (['KeyI', 'KeyC', 'Tab'].includes(e.code) && !state.dialog) { toggleBag(); return; }
+    if (e.code === 'KeyL' && !state.dialog && !bagOpen()) { openJournal(); return; }
     if (bagOpen()) { if (e.code === 'Escape') closeBag(); return; }
     keys[e.code] = true;
-    if (state.dialog) { if (['KeyE', 'Space', 'Enter'].includes(e.code)) advanceDialog(); return; }
+    if (state.dialog) {
+      const n = e.code.startsWith('Digit') ? Number(e.code.slice(5)) - 1 : -1;
+      if (n >= 0) choose(n);
+      else if (e.code === 'Escape' && state.dialog.choices) choose(state.dialog.choices.length - 1);
+      else if (['KeyE', 'Space', 'Enter'].includes(e.code)) advanceDialog();
+      return;
+    }
     if (e.code === 'KeyJ') startAttack();
     if (e.code === 'KeyQ') castSlot(0);
     const digit = ['Digit1', 'Digit2', 'Digit3', 'Digit4'].indexOf(e.code);

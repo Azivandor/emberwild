@@ -1,20 +1,27 @@
 import { SFX } from '../audio/sfx';
 import { events } from '../core/events';
-import { PLACES, QUESTS } from '../data';
+import { ITEMS, PLACES, QUESTS } from '../data';
 import type { QuestDef } from '../data/types';
 import { toast } from '../ui/dom';
 import { openDialog } from './dialog';
 import { enemies } from './enemies';
 import { npcById } from './npcs';
 import { player } from './player';
+import { mapPos } from '../world/interiors';
 import { gainXp } from './progression';
 import { writeSave } from './save';
-import { addItem, state } from './state';
+import { addItem, itemCount, maxHp, maxMp, removeItem, state } from './state';
+import { openShop } from '../ui/shop';
+import { day } from '../engine/sky';
+import type { Choice } from './dialog';
 
 /**
  * Data-driven quests (see data/quests.json). Each quest has one objective:
  *   talk: speak to an NPC; completes immediately when you do
  *   kill: defeat N enemies of a type, then return to the giver
+ *   collect: kills of an enemy type sometimes yield a quest item; bring N to the giver
+ * Main quests start from `start` or a previous quest's `next`. Side quests (`side`) are offered from the giver's
+ * dialogue menu, once their `after` quest is done.
  * Finishing a quest grants its reward and starts its `next` quest, whose `offer` lines are said in the same conversation.
  */
 const Q = QUESTS.quests;
@@ -29,6 +36,7 @@ export function startNewGameQuests(): void {
 
 function startQuest(id: string, announce: boolean): void {
   state.quests[id] = { status: 'active', progress: 0 };
+  syncCollect(id);
   if (announce) { toast('New quest', quest(id).title); SFX.quest(); }
   events.emit('questChanged', { id });
 }
@@ -36,6 +44,7 @@ function startQuest(id: string, announce: boolean): void {
 function completeQuest(id: string): void {
   const q = quest(id), r = q.reward;
   state.quests[id].status = 'done';
+  if (q.objective.type === 'collect') removeItem(q.objective.item, q.objective.count);
   if (r) {
     state.gold += r.gold ?? 0;
     for (const [item, n] of Object.entries(r.items ?? {})) addItem(item, n);
@@ -50,10 +59,26 @@ function completeQuest(id: string): void {
   writeSave();
 }
 
+/** Collect quests: progress is the number of quest items in the bag. */
+function syncCollect(id: string): void {
+  const o = quest(id).objective, p = state.quests[id];
+  if (o.type !== 'collect' || p.status === 'done') return;
+  p.progress = Math.min(o.count, itemCount(o.item));
+  p.status = p.progress >= o.count ? 'ready' : 'active';
+}
+
 export function initQuests(): void {
   events.on('enemyKilled', ({ enemy }) => {
     for (const [id, p] of entries()) {
       const o = quest(id).objective;
+      if (o.type === 'collect' && p.status === 'active' && o.enemy === enemy && Math.random() < o.chance) {
+        addItem(o.item);
+        syncCollect(id);
+        SFX.pickup();
+        if (state.quests[id].status === 'ready') { SFX.quest(); toast('Objective complete', `Return to ${npcById(quest(id).giver).def.name}.`); }
+        else toast('', `+1 ${ITEMS[o.item].name} (${p.progress}/${o.count})`, 1.6);
+        continue;
+      }
       if (p.status !== 'active' || o.type !== 'kill' || o.enemy !== enemy) continue;
       p.progress++;
       if (p.progress >= o.count) {
@@ -79,7 +104,54 @@ export function talkTo(npcId: string): void {
     return;
   }
   const active = entries().find(([id, p]) => p.status === 'active' && quest(id).giver === npcId && quest(id).progress);
-  openDialog(npc.def.name, active ? quest(active[0]).progress! : npc.def.idle);
+  const menu = npcMenu(npcId);
+  openDialog(npc.def.name, active ? quest(active[0]).progress! : npc.def.idle, undefined, menu.length ? menu : undefined);
+}
+
+/** A side quest the NPC could offer now: not yet taken, and its `after` quest is done. */
+function offerable(id: string): boolean {
+  const q = quest(id);
+  return !state.quests[id] && (!q.after || state.quests[q.after]?.status === 'done');
+}
+
+/** The NPC's dialogue choices: talk topics, their shop, a bed at the inn, side quests on offer, goodbye. */
+function npcMenu(npcId: string): Choice[] {
+  const npc = npcById(npcId), opts = npc.def.menu ?? [];
+  if (!opts.length) return [];
+  const back = () => openDialog(npc.def.name, ['Anything else?'], undefined, npcMenu(npcId));
+  const out: Choice[] = [];
+  for (const m of opts) {
+    if (m.quest) {
+      const qid = m.quest, q = quest(qid);
+      if (!offerable(qid)) continue;
+      out.push({ label: m.label, act: () => openDialog(npc.def.name, q.offer ?? [q.text], undefined, [
+        { label: 'I will do it.', act: () => { startQuest(qid, true); writeSave(); openDialog(npc.def.name, q.progress ?? ['Good luck.']); } },
+        { label: 'Not right now.', act: back },
+      ]) });
+    } else if (m.shop) {
+      const shop = m.shop;
+      out.push({ label: m.label, act: () => openShop(shop) });
+    } else if (m.rest !== undefined) {
+      const cost = m.rest;
+      out.push({ label: `${m.label} (${cost} gold)`, act: () => rest(npc.def.name, cost) });
+    } else if (m.say) {
+      const lines = m.say;
+      out.push({ label: m.label, act: () => openDialog(npc.def.name, lines, undefined, npcMenu(npcId)) });
+    }
+  }
+  out.push({ label: 'Goodbye.', act: () => {} });
+  return out;
+}
+
+/** Sleep at the inn: full health and mana, and it is morning when you wake. */
+function rest(speaker: string, cost: number): void {
+  if (state.gold < cost) { SFX.nope(); openDialog(speaker, [`That's ${cost} gold for a bed, love. Come back when your purse is heavier.`]); return; }
+  state.gold -= cost;
+  state.hp = maxHp(); state.mp = maxMp();
+  day.t = 0.3;
+  SFX.quest();
+  toast('Rested', 'You wake at dawn, fully healed.', 2.5);
+  writeSave();
 }
 
 /** Marker over an NPC's head: '!' if they are the target of a talk objective, '?' if a quest is ready to hand in. */
@@ -105,18 +177,23 @@ export function trackedQuest(): { title: string; text: string } {
     const fin = entries().map(([qid]) => quest(qid).finale).find(Boolean);
     return fin ? { title: fin.title, text: fin.text } : { title: 'Free roam', text: 'Explore the wilds.' };
   }
+  return { title: quest(id).title, text: questLine(id) };
+}
+
+/** What to do next for a quest, e.g. "Slay goblins at the camps (2/6)". */
+export function questLine(id: string): string {
   const q = quest(id), p = state.quests[id];
-  if (p.status === 'ready') return { title: q.title, text: `Return to ${npcById(q.giver).def.name}.` };
-  const count = q.objective.type === 'kill' ? q.objective.count : 1;
-  return { title: q.title, text: q.text.replace('{progress}', String(p.progress)).replace('{count}', String(count)) };
+  if (p.status === 'ready') return `Return to ${npcById(q.giver).def.name}.`;
+  const count = q.objective.type === 'talk' ? 1 : q.objective.count;
+  return q.text.replace('{progress}', String(p.progress)).replace('{count}', String(count));
 }
 
 /** Where the minimap should point for the tracked quest. */
 export function questTarget(): { x: number; z: number } | null {
   const id = trackedId(); if (!id) return null;
   const q = quest(id), p = state.quests[id];
-  if (p.status === 'ready') return npcById(q.giver).pos;
-  if (q.objective.type === 'talk') return npcById(q.objective.npc).pos;
+  if (p.status === 'ready') return npcById(q.giver).mapPos;
+  if (q.objective.type === 'talk') return npcById(q.objective.npc).mapPos;
   if (!q.marker) return null;
   let places = q.marker.places.map(k => PLACES[k]);
   const enemy = q.marker.enemy;
@@ -124,6 +201,6 @@ export function questTarget(): { x: number; z: number } | null {
     const alive = places.filter(pl => enemies.some(e => !e.dead && e.type === enemy && Math.hypot(e.home.x - pl.x, e.home.z - pl.z) < 10));
     if (alive.length) places = alive;
   }
-  const dist = (pl: { x: number; z: number }) => Math.hypot(pl.x - player.pos.x, pl.z - player.pos.z);
+  const me = mapPos(player.pos), dist = (pl: { x: number; z: number }) => Math.hypot(pl.x - me.x, pl.z - me.z);
   return places.reduce((a, b) => (dist(a) < dist(b) ? a : b));
 }

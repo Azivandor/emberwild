@@ -6,6 +6,8 @@ import { player } from '../game/player';
 import { npcMarker } from '../game/quests';
 import { state } from '../game/state';
 import { labelsEl, toScreen } from './dom';
+import { rooms } from '../world/interiors';
+import { heightAt } from '../world/terrain';
 
 export function createHealthBar(): HTMLDivElement {
   const bar = document.createElement('div');
@@ -17,6 +19,7 @@ export function createHealthBar(): HTMLDivElement {
 }
 
 const npcLabels = new Map<string, HTMLDivElement>();
+const doorLabels = new Map<string, HTMLDivElement>();
 const v = new THREE.Vector3();
 
 /** Position enemy health bars and NPC name tags over their heads. */
@@ -30,6 +33,15 @@ export function updateLabels(): void {
     e.bar.style.left = s.x + 'px';
     e.bar.style.top = s.y + 'px';
     (e.bar.firstChild as HTMLDivElement).style.width = (e.hp / e.def.hp) * 100 + '%';
+  }
+  // shop and tavern names over their street doors
+  for (const r of Object.values(rooms)) {
+    let el = doorLabels.get(r.id);
+    if (!el) { el = document.createElement('div'); el.className = 'doorname'; el.textContent = r.name; labelsEl.appendChild(el); doorLabels.set(r.id, el); }
+    const o = r.outside;
+    const s = o && !state.indoors ? toScreen(v.set(o.x, heightAt(o.x, o.z) + 4.2, o.z)) : null;
+    if (!state.started || !o || !s?.on || camera.position.distanceTo(v) > 40) { el.style.display = 'none'; continue; }
+    el.style.display = 'block'; el.style.left = s.x + 'px'; el.style.top = s.y + 'px';
   }
   for (const n of npcs) {
     let el = npcLabels.get(n.id);

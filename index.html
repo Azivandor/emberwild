@@ -47,14 +47,35 @@
   </div>
 
   <div id="prompt" class="hidden"></div>
+  <div id="fade"></div>
   <div id="toast"></div>
-  <div id="help">WASD move &middot; Shift sprint &middot; Space jump &middot; Click to look with mouse (Esc to release) or hold right mouse &middot; Wheel zoom &middot; E talk &middot; I bag &middot; C character</div>
+  <div id="help">WASD move &middot; Shift sprint &middot; Space jump &middot; Click to look with mouse (Esc to release) or hold right mouse &middot; Wheel zoom &middot; E talk or enter &middot; I bag &middot; C character &middot; L journal</div>
 </div>
 
 <div id="dialog" class="hidden">
   <div class="speaker" id="dSpeaker"></div>
   <div id="dText"></div>
+  <div id="dChoices"></div>
   <div class="hint">E, Space or click to continue</div>
+</div>
+
+<div id="journal" class="hidden">
+  <div class="journalcard panel">
+    <div class="shophead"><h3>Quest journal</h3><button id="journalClose">Close (Esc)</button></div>
+    <div id="journalList"></div>
+  </div>
+</div>
+
+<div id="shop" class="hidden">
+  <div class="shopcard panel">
+    <div class="shophead"><h3 id="shopName"></h3><span class="gold">🪙 <b id="shopGold">0</b></span><button id="shopClose">Leave (Esc)</button></div>
+    <div class="itype" id="shopGreet"></div>
+    <div class="shopcols">
+      <div><h4>Buy</h4><div class="shoplist" id="shopBuy"></div></div>
+      <div><h4>Sell</h4><div class="shoplist" id="shopSell"></div></div>
+      <div class="shopinfo" id="shopInfo"></div>
+    </div>
+  </div>
 </div>
 
 <div id="bag" class="hidden">
@@ -107,8 +128,8 @@
       <tr><td>WASD</td><td>Move</td><td>Shift</td><td>Sprint</td></tr>
       <tr><td>Mouse</td><td>Look (click to lock)</td><td>Space</td><td>Jump</td></tr>
       <tr><td>LMB / J</td><td>Attack</td><td>1-4 / Q</td><td>Spells</td></tr>
-      <tr><td>R / F</td><td>Health / mana potion</td><td>E</td><td>Talk</td></tr>
-      <tr><td>I</td><td>Bag</td><td>C</td><td>Character</td></tr>
+      <tr><td>R / F</td><td>Health / mana potion</td><td>E</td><td>Talk, open doors</td></tr>
+      <tr><td>I / C</td><td>Bag, character</td><td>L</td><td>Quest journal</td></tr>
     </table>
     <p class="tip">Tip: jump to dodge the Troll King's ground slam.</p>
   </div>

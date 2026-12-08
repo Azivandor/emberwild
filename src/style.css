@@ -163,3 +163,51 @@ button.ghost { background: rgba(0,0,0,.3); color: #e8dcc2; border-color: rgba(21
 .spellrow .keys button.on { background: linear-gradient(180deg, #ffe09a, #d29b3a); color: #2a1a08; }
 .buffs { position: absolute; top: 150px; left: 14px; display: flex; gap: 6px; }
 .buff { font: 12px system-ui, sans-serif; background: rgba(0,0,0,.55); border: 1px solid rgba(125,220,106,.6); border-radius: 6px; padding: 2px 6px; }
+
+/* fade to black when going through a door */
+#fade { position: fixed; inset: 0; background: #000; opacity: 0; pointer-events: none; transition: opacity .26s; z-index: 40; }
+#fade.on { opacity: 1; }
+.doorname { position: absolute; transform: translate(-50%, -100%); font: 600 13px Georgia, serif; color: #ffe3a8;
+  text-shadow: 0 1px 3px #000, 0 0 6px #000; white-space: nowrap; pointer-events: none; }
+
+/* dialogue choices */
+#dChoices { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+#dChoices button { text-align: left; font: 15px Georgia, serif; color: #f3e6c8; background: rgba(255,255,255,.06); border: 1px solid rgba(197,154,74,.5);
+  border-radius: 6px; padding: 7px 12px; cursor: pointer; }
+#dChoices button:hover { background: rgba(240,201,106,.18); border-color: #f0c96a; }
+#dialog.asking { cursor: default; }
+#dialog.asking .hint { display: none; }
+
+/* shop window */
+#shop { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,.45); z-index: 30; }
+.shopcard { width: min(920px, 96vw); max-height: 88vh; overflow: auto; padding: 16px 20px; }
+.shophead { display: flex; align-items: center; gap: 16px; }
+.shophead h3 { margin: 0; color: #f0c96a; font-size: 22px; flex: 1; }
+.shophead .gold { font: 15px system-ui, sans-serif; color: #ffd76a; }
+#shopClose { font: 13px system-ui, sans-serif; padding: 6px 12px; cursor: pointer; }
+.shopcols { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; margin-top: 10px; }
+.shopcols h4 { margin: 0 0 6px; color: #d6b46a; font: 600 12px system-ui, sans-serif; text-transform: uppercase; letter-spacing: 1px; }
+.shoplist { display: flex; flex-direction: column; gap: 3px; max-height: 52vh; overflow: auto; }
+.shoprow { display: flex; align-items: center; gap: 8px; padding: 4px 6px; border: 1px solid transparent; border-radius: 5px; cursor: pointer; font: 13px system-ui, sans-serif; }
+.shoprow:hover { background: rgba(255,255,255,.06); }
+.shoprow.sel { border-color: #f0c96a; background: rgba(240,201,106,.1); }
+.shoprow .si { font-size: 18px; width: 24px; text-align: center; }
+.shoprow .sn { flex: 1; }
+.shoprow .sp { color: #ffd76a; white-space: nowrap; }
+.shoprow .sp.poor { color: #a05a4a; }
+.shopinfo { font: 13px system-ui, sans-serif; border-left: 1px solid rgba(214,176,98,.3); padding-left: 12px; }
+.shopinfo .iname { font: 17px Georgia, serif; margin-bottom: 2px; }
+.shopinfo .up { color: #7fd17f; } .shopinfo .down { color: #e07a6a; }
+.shopinfo button { margin-top: 10px; padding: 7px 14px; font: 14px system-ui, sans-serif; cursor: pointer; }
+.shopinfo button:disabled { opacity: .5; cursor: default; }
+
+/* quest journal */
+#journal { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,.45); z-index: 30; }
+.journalcard { width: min(560px, 94vw); max-height: 84vh; overflow: auto; padding: 16px 20px; }
+#journalList h4 { margin: 14px 0 6px; color: #d6b46a; font: 600 12px system-ui, sans-serif; text-transform: uppercase; letter-spacing: 1px; }
+.jq { padding: 8px 10px; margin-bottom: 6px; border: 1px solid rgba(214,176,98,.3); border-radius: 6px; background: rgba(0,0,0,.2); }
+.jq .jt { font: 16px Georgia, serif; color: #f3e6c8; display: flex; justify-content: space-between; align-items: baseline; }
+.jq .jk { font: 11px system-ui, sans-serif; color: #a8977a; }
+.jq .jx { font: 13px system-ui, sans-serif; color: #cdbf9f; margin-top: 3px; }
+.jq.done .jt { color: #9d9179; }
+#journalClose { font: 13px system-ui, sans-serif; padding: 6px 12px; cursor: pointer; }

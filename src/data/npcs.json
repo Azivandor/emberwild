@@ -1,6 +1,177 @@
 {
   "maren": {
-    "name": "Elder Maren", "model": "elder", "x": 4.5, "z": 4, "facing": -2.4,
-    "idle": ["Rest by the fire, hero. Goblins and wolves still roam the hills if you want more sport."]
+    "name": "Elder Maren",
+    "model": "elder",
+    "x": 4.5,
+    "z": 4,
+    "facing": -2.4,
+    "idle": [
+      "Rest by the fire, hero. Goblins and wolves still roam the hills if you want more sport."
+    ],
+    "menu": [
+      {
+        "label": "Tell me about Ashvale",
+        "say": [
+          "Ashvale has stood by this fire for three hundred years. Farmers, millers, a smith, and Tilda's tavern, the warmest room for a day's ride.",
+          "Brann's forge is east of the plaza, Hollis keeps his shop to the west, and the tavern is south. Spend your coin, they could use it."
+        ]
+      },
+      {
+        "label": "Who are the people here?",
+        "say": [
+          "Brann is our smith, gruff but honest. Hollis will sell you anything twice. Tilda runs the Ember Tankard, and old Fenn sits in it more than he should.",
+          "Corin keeps watch by the barracks, and Ada tends the windmill fields. Talk to them. Folk here always need a hand."
+        ]
+      }
+    ]
+  },
+  "brann": {
+    "name": "Brann the Smith",
+    "model": "npc_smith",
+    "room": "smithy",
+    "x": 0,
+    "z": -4.2,
+    "facing": 0,
+    "idle": [
+      "Hm. Another blade that needs work, or are you buying?"
+    ],
+    "menu": [
+      {
+        "label": "Show me your wares",
+        "shop": "forge"
+      },
+      {
+        "label": "Need any help?",
+        "quest": "pelts_for_the_forge"
+      },
+      {
+        "label": "About your forge",
+        "say": [
+          "My father's anvil, and his father's. Everything in Ashvale with an edge came off it.",
+          "Bring me good steel from the wilds and I'll give you a fair price for it."
+        ]
+      }
+    ]
+  },
+  "hollis": {
+    "name": "Hollis the Trader",
+    "model": "npc_trader",
+    "room": "store",
+    "x": 0,
+    "z": -2.9,
+    "facing": 0,
+    "idle": [
+      "Welcome, welcome! Mind the shelves, they bite."
+    ],
+    "menu": [
+      {
+        "label": "Show me your wares",
+        "shop": "general"
+      },
+      {
+        "label": "You look worried",
+        "quest": "lost_goods"
+      },
+      {
+        "label": "Where do you get all this?",
+        "say": [
+          "Caravans from the river towns, mostly. When the goblins let them through.",
+          "Tomes come from a scholar in the east who owes me money. Don't ask."
+        ]
+      }
+    ]
+  },
+  "tilda": {
+    "name": "Tilda the Innkeeper",
+    "model": "npc_innkeeper",
+    "room": "tavern",
+    "x": -3,
+    "z": -4.4,
+    "facing": 0,
+    "idle": [
+      "Welcome to the Ember Tankard! Warm food, warm beds, and the ale is mostly fresh."
+    ],
+    "menu": [
+      {
+        "label": "Rest for the night",
+        "rest": 10
+      },
+      {
+        "label": "Heard any rumours?",
+        "say": [
+          "Travellers say the old ruins in the southeast were a temple once. Some say there's more under the stones than skeletons.",
+          "And the goblins? They didn't come up with raiding on their own. Something put the idea in their heads."
+        ]
+      },
+      {
+        "label": "About the tavern",
+        "say": [
+          "My grandmother named it for the ember of the village fire. Every lamp in here was lit from it.",
+          "Sit, eat, and if old Fenn starts telling stories, just nod."
+        ]
+      }
+    ]
+  },
+  "fenn": {
+    "name": "Old Fenn",
+    "model": "npc_patron",
+    "room": "tavern",
+    "x": 5.2,
+    "z": 1.0,
+    "facing": 3.1,
+    "idle": [
+      "Eh? Oh, a young one. Sit down, sit down."
+    ],
+    "menu": [
+      {
+        "label": "Any work for an adventurer?",
+        "quest": "restless_dead"
+      },
+      {
+        "label": "Tell me a story",
+        "say": [
+          "When I was young the ruins were a temple to the Ember, and priests kept a flame there that never went out.",
+          "Then the flame died, and the dead stopped sleeping. That's all I'll say sober."
+        ]
+      }
+    ]
+  },
+  "corin": {
+    "name": "Corin the Guard",
+    "model": "npc_guard",
+    "x": 9,
+    "z": -25,
+    "facing": 0.2,
+    "idle": [
+      "Stay sharp out there. Goblins don't fight fair, and wolves fight worse."
+    ],
+    "menu": [
+      {
+        "label": "Any advice?",
+        "say": [
+          "Fight goblins one at a time if you can. Pull one away from the camp and the rest won't notice.",
+          "Wolves come in packs. Keep your back to a rock and swing wide. Frost magic slows them down, if you have it."
+        ]
+      }
+    ]
+  },
+  "ada": {
+    "name": "Ada the Farmer",
+    "model": "npc_farmer",
+    "x": 35,
+    "z": 2,
+    "facing": -1.6,
+    "idle": [
+      "Good harvest this year, if the wolves leave us any sheep to eat it."
+    ],
+    "menu": [
+      {
+        "label": "How is the farm?",
+        "say": [
+          "The windmill grinds grain for the whole village. Hollis sells the flour, at twice what he pays me.",
+          "If you're heading out, the hills to the north are quiet. The southwest wood is where the wolves are."
+        ]
+      }
+    ]
   }
 }

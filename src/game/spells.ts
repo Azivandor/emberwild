@@ -74,6 +74,7 @@ export function castSlot(slot: number): void {
 }
 
 export function cast(id: string): boolean {
+  if (state.indoors) return false; // no spells indoors
   const s = SPELLS[id];
   if (player.dead || state.dialog || state.paused || player.attackT >= 0 || player.castT >= 0) return false;
   if ((cooldowns[id] ?? 0) > 0) return false;

@@ -9,7 +9,8 @@ import racesJson from './races.json';
 import classesJson from './classes.json';
 import lootJson from './loot.json';
 import spellsJson from './spells.json';
-import type { SpellDef, ClassDef, EnemyDef, ItemDef, LootTable, ModelDef, NpcDef, PlaceDef, QuestFile, RaceDef, SpawnDef } from './types';
+import shopsJson from './shops.json';
+import type { SpellDef, ClassDef, EnemyDef, ItemDef, LootTable, ModelDef, NpcDef, PlaceDef, QuestFile, RaceDef, ShopDef, SpawnDef } from './types';
 
 export const PLACES = placesJson as Record<string, PlaceDef>;
 export const ENEMIES = enemiesJson as unknown as Record<string, EnemyDef>;
@@ -22,6 +23,7 @@ export const RACES = racesJson as unknown as Record<string, RaceDef>;
 export const CLASSES = classesJson as unknown as Record<string, ClassDef>;
 export const LOOT = lootJson as Record<string, LootTable>;
 export const SPELLS = spellsJson as unknown as Record<string, SpellDef>;
+export const SHOPS = shopsJson as Record<string, ShopDef>;
 
 /** Model files that hold equipment meshes (all are preloaded). */
 /** Model files that items borrow meshes from; loaded at start-up. */
@@ -52,11 +54,22 @@ export function validateData(): void {
     for (const it of Object.keys(c.items)) if (!ITEMS[it]) errors.push(`classes.${id}: unknown item "${it}"`);
     for (const sp of c.spells) if (!SPELLS[sp]) errors.push(`classes.${id}: unknown spell "${sp}"`);
   }
+  for (const [id, sh] of Object.entries(SHOPS)) for (const it of sh.stock) if (!ITEMS[it]) errors.push(`shops.${id}: unknown item "${it}"`);
+  for (const [id, n] of Object.entries(NPCS)) {
+    if (n.room && !['tavern', 'smithy', 'store'].includes(n.room)) errors.push(`npcs.${id}: unknown room "${n.room}"`);
+    for (const m of n.menu ?? []) {
+      if (m.shop && !SHOPS[m.shop]) errors.push(`npcs.${id}: unknown shop "${m.shop}"`);
+      if (m.quest && QUESTS.quests[m.quest]?.giver !== id) errors.push(`npcs.${id}: "${m.quest}" is not one of their quests`);
+    }
+  }
   for (const id of QUESTS.start) if (!QUESTS.quests[id]) errors.push(`quests.start: unknown quest "${id}"`);
   for (const id of Object.keys(QUESTS.newGameItems)) if (!ITEMS[id]) errors.push(`quests.newGameItems: unknown item "${id}"`);
   for (const [id, q] of Object.entries(QUESTS.quests)) {
     if (!NPCS[q.giver]) errors.push(`quests.${id}: unknown giver "${q.giver}"`);
     if (q.next && !QUESTS.quests[q.next]) errors.push(`quests.${id}: unknown next quest "${q.next}"`);
+    if (q.objective.type === 'collect' && (!ITEMS[q.objective.item] || !ENEMIES[q.objective.enemy])) errors.push(`quests.${id}: bad collect objective`);
+    if (q.after && !QUESTS.quests[q.after]) errors.push(`quests.${id}: unknown "after" quest "${q.after}"`);
+    if (q.side && !NPCS[q.giver]?.menu?.some(m => m.quest === id)) errors.push(`quests.${id}: side quest not offered in ${q.giver}'s menu`);
     if (q.objective.type === 'kill' && !ENEMIES[q.objective.enemy]) errors.push(`quests.${id}: unknown enemy "${q.objective.enemy}"`);
     if (q.objective.type === 'talk' && !NPCS[q.objective.npc]) errors.push(`quests.${id}: unknown npc "${q.objective.npc}"`);
     for (const p of q.marker?.places ?? []) if (!PLACES[p]) errors.push(`quests.${id}: unknown marker place "${p}"`);

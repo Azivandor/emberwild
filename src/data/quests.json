@@ -1,10 +1,17 @@
 {
-  "start": ["call_for_aid"],
+  "start": [
+    "call_for_aid"
+  ],
   "newGameItems": {},
   "quests": {
     "call_for_aid": {
-      "title": "A Call for Aid", "giver": "maren", "main": true,
-      "objective": { "type": "talk", "npc": "maren" },
+      "title": "A Call for Aid",
+      "giver": "maren",
+      "main": true,
+      "objective": {
+        "type": "talk",
+        "npc": "maren"
+      },
       "text": "Speak with Elder Maren by the fire in Ashvale.",
       "complete": [
         "Ah, a traveler! The embers be thanked. I am Maren, elder of Ashvale.",
@@ -13,45 +20,220 @@
       "next": "goblin_trouble"
     },
     "goblin_trouble": {
-      "title": "Goblin Trouble", "giver": "maren", "main": true,
-      "objective": { "type": "kill", "enemy": "goblin", "count": 6 },
+      "title": "Goblin Trouble",
+      "giver": "maren",
+      "main": true,
+      "objective": {
+        "type": "kill",
+        "enemy": "goblin",
+        "count": 6
+      },
       "text": "Slay goblins at the camps marked on your map. ({progress}/{count})",
-      "marker": { "places": ["campA", "campB"], "enemy": "goblin" },
-      "offer": ["Drive them back. Slay six of the wretches and Ashvale will owe you a great debt. Their camps are marked on your map."],
-      "progress": ["Six goblins, friend. Their camps are marked on your map. Mind their clubs, and drink a potion if you must."],
-      "complete": ["You did it! The raids will slow now. Take this, you have earned it."],
-      "reward": { "xp": 120, "gold": 40, "items": { "potion": 2, "tome_mend": 1 } },
+      "marker": {
+        "places": [
+          "campA",
+          "campB"
+        ],
+        "enemy": "goblin"
+      },
+      "offer": [
+        "Drive them back. Slay six of the wretches and Ashvale will owe you a great debt. Their camps are marked on your map."
+      ],
+      "progress": [
+        "Six goblins, friend. Their camps are marked on your map. Mind their clubs, and drink a potion if you must."
+      ],
+      "complete": [
+        "You did it! The raids will slow now. Take this, you have earned it."
+      ],
+      "reward": {
+        "xp": 120,
+        "gold": 40,
+        "items": {
+          "potion": 2,
+          "tome_mend": 1
+        }
+      },
       "next": "hungry_wood"
     },
     "hungry_wood": {
-      "title": "The Hungry Wood", "giver": "maren", "main": true,
-      "objective": { "type": "kill", "enemy": "wolf", "count": 5 },
+      "title": "The Hungry Wood",
+      "giver": "maren",
+      "main": true,
+      "objective": {
+        "type": "kill",
+        "enemy": "wolf",
+        "count": 5
+      },
       "text": "Hunt wolves around the den. ({progress}/{count})",
-      "marker": { "places": ["den"] },
-      "offer": ["But there is more. Wolves have grown hungry in the southwestern wood and taken our sheep. Hunt five of them."],
-      "progress": ["The wolves den among the boulders in the southwest. They hunt in packs. Do not let them surround you."],
-      "complete": ["The flock is safe again. Well done."],
-      "reward": { "xp": 200, "gold": 60, "items": { "potion": 3 } },
+      "marker": {
+        "places": [
+          "den"
+        ]
+      },
+      "offer": [
+        "But there is more. Wolves have grown hungry in the southwestern wood and taken our sheep. Hunt five of them."
+      ],
+      "progress": [
+        "The wolves den among the boulders in the southwest. They hunt in packs. Do not let them surround you."
+      ],
+      "complete": [
+        "The flock is safe again. Well done."
+      ],
+      "reward": {
+        "xp": 200,
+        "gold": 60,
+        "items": {
+          "potion": 3
+        }
+      },
       "next": "troll_king"
     },
     "troll_king": {
-      "title": "The Troll King", "giver": "maren", "main": true,
-      "objective": { "type": "kill", "enemy": "troll", "count": 1 },
+      "title": "The Troll King",
+      "giver": "maren",
+      "main": true,
+      "objective": {
+        "type": "kill",
+        "enemy": "troll",
+        "count": 1
+      },
       "text": "Defeat Grukk, the Troll King, in the old ruins.",
-      "marker": { "places": ["ruins"] },
+      "marker": {
+        "places": [
+          "ruins"
+        ]
+      },
       "offer": [
         "Now hear the truth of our trouble. Grukk, a Troll King, has claimed the old ruins to the southeast. The goblins serve him.",
         "When he raises his club, leap! His slam shakes the earth itself. Strike him down and Ashvale is free."
       ],
-      "progress": ["Grukk waits in the ruins to the southeast. Jump when the ground glows red beneath him. Your fire magic will serve you well."],
+      "progress": [
+        "Grukk waits in the ruins to the southeast. Jump when the ground glows red beneath him. Your fire magic will serve you well."
+      ],
       "complete": [
         "Grukk is slain?! Then the songs will be sung for a hundred winters.",
         "Ashvale is in your debt forever, hero. Stay as long as you like. The wilds are yours."
       ],
-      "reward": { "xp": 300, "gold": 150, "items": { "potion": 3 } },
+      "reward": {
+        "xp": 300,
+        "gold": 150,
+        "items": {
+          "potion": 3
+        }
+      },
       "finale": {
-        "toast": "Ashvale is saved!", "subtitle": "Thank you for playing Emberwild.",
-        "title": "Hero of Ashvale", "text": "Ashvale is safe. The wilds are yours to roam."
+        "toast": "Ashvale is saved!",
+        "subtitle": "Thank you for playing Emberwild.",
+        "title": "Hero of Ashvale",
+        "text": "Ashvale is safe. The wilds are yours to roam."
+      }
+    },
+    "pelts_for_the_forge": {
+      "title": "Pelts for the Forge",
+      "giver": "brann",
+      "side": true,
+      "objective": {
+        "type": "collect",
+        "item": "wolf_pelt",
+        "count": 4,
+        "enemy": "wolf",
+        "chance": 0.6
+      },
+      "text": "Bring Brann wolf pelts from the southwest wood. ({progress}/{count})",
+      "marker": {
+        "places": [
+          "den"
+        ]
+      },
+      "offer": [
+        "Winter's coming and my bellows are cracked. Leather won't do, I need wolf hide. Thick, from the southwest wood.",
+        "Bring me four pelts and I'll stitch you a coat from the spares."
+      ],
+      "progress": [
+        "Four pelts. The wolves den among the boulders in the southwest."
+      ],
+      "complete": [
+        "Good hides, these. Bellows will sing again. Here, as promised. Wear it well."
+      ],
+      "reward": {
+        "xp": 120,
+        "gold": 30,
+        "items": {
+          "wolfhide_coat": 1
+        }
+      }
+    },
+    "lost_goods": {
+      "title": "Salt and Thieves",
+      "giver": "hollis",
+      "side": true,
+      "objective": {
+        "type": "collect",
+        "item": "salt_crate",
+        "count": 3,
+        "enemy": "goblin",
+        "chance": 0.5
+      },
+      "text": "Take back Hollis's salt from the goblins. ({progress}/{count})",
+      "marker": {
+        "places": [
+          "campA",
+          "campB"
+        ],
+        "enemy": "goblin"
+      },
+      "offer": [
+        "Worried? I'm ruined! Goblins hit my caravan and took three crates of salt. Salt! What does a goblin want with salt?",
+        "Get them back from those thieves and I'll make it worth your while. Potions, coin, the works."
+      ],
+      "progress": [
+        "Three crates of salt, stamped with my mark. The goblins must have them in their camps."
+      ],
+      "complete": [
+        "My salt! Every grain! You are a hero, a true hero. Here, take these, and don't tell anyone I was generous."
+      ],
+      "reward": {
+        "xp": 120,
+        "gold": 60,
+        "items": {
+          "potion": 3,
+          "mana_potion": 2
+        }
+      }
+    },
+    "restless_dead": {
+      "title": "The Restless Dead",
+      "giver": "fenn",
+      "side": true,
+      "after": "goblin_trouble",
+      "objective": {
+        "type": "kill",
+        "enemy": "skeleton",
+        "count": 4
+      },
+      "text": "Lay skeletons in the ruins to rest. ({progress}/{count})",
+      "marker": {
+        "places": [
+          "ruins"
+        ],
+        "enemy": "skeleton"
+      },
+      "offer": [
+        "Work? Aye. My brother lies in the old temple ruins, and he doesn't lie still. None of them do.",
+        "Put four of those walking bones back to sleep. The troll's lair is there too, so keep to the edges."
+      ],
+      "progress": [
+        "Four of them. The ruins are to the southeast. Keep away from the troll if you can."
+      ],
+      "complete": [
+        "Quiet now, are they? Good. Good. Take this. It was his, and he'd want it used."
+      ],
+      "reward": {
+        "xp": 250,
+        "gold": 100,
+        "items": {
+          "grave_hood": 1
+        }
       }
     }
   }

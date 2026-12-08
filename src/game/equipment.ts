@@ -10,7 +10,7 @@ import { twoHanded } from './weapons';
 /** Equip an item from the bag. Whatever was in that slot goes back to the bag. */
 export function equip(id: string): boolean {
   const it = ITEMS[id];
-  if (!it || it.type === 'consumable' || it.type === 'tome' || itemCount(id) <= 0) return false;
+  if (!it || it.type === 'consumable' || it.type === 'tome' || it.type === 'quest' || itemCount(id) <= 0) return false;
   const slot = it.type as EquipSlot;
   removeItem(id);
   unequip(slot);

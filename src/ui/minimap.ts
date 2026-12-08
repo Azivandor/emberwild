@@ -7,6 +7,7 @@ import { questTarget } from '../game/quests';
 import { state } from '../game/state';
 import { heightAt, inPlaceCore, WATER, WORLD } from '../world/terrain';
 import { $ } from './dom';
+import { mapPos } from '../world/interiors';
 
 const SIZE = 180;
 const base = document.createElement('canvas');
@@ -46,14 +47,14 @@ export function drawMinimap(): void {
     ctx.beginPath(); ctx.arc(x, y, e.def.boss ? 3.5 : 1.8, 0, 7); ctx.fill();
   }
   ctx.fillStyle = '#b48cff';
-  for (const n of npcs) { const [x, y] = toMap(n.pos.x, n.pos.z); ctx.fillRect(x - 2, y - 2, 4, 4); }
+  for (const n of npcs) { if (n.def.room) continue; const [x, y] = toMap(n.pos.x, n.pos.z); ctx.fillRect(x - 2, y - 2, 4, 4); }
   const t = questTarget();
   if (t) {
     const [tx, ty] = toMap(t.x, t.z), pulse = 4 + Math.sin(state.time * 5) * 1.5;
     ctx.strokeStyle = '#ffd23d'; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.arc(tx, ty, pulse + 2, 0, 7); ctx.stroke();
   }
-  const [px, py] = toMap(player.pos.x, player.pos.z);
+  const me = mapPos(player.pos), [px, py] = toMap(me.x, me.z);
   ctx.save();
   ctx.translate(px, py); ctx.rotate(-player.facing + Math.PI);
   ctx.fillStyle = '#fff'; ctx.strokeStyle = '#000'; ctx.lineWidth = 1;

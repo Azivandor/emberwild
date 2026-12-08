@@ -3,6 +3,7 @@ import { PLACES } from '../data';
 import { camera, sky, sun, SUN_OFFSET } from '../engine/renderer';
 import { cameraBlockers } from '../world/collision';
 import { heightAt, WATER } from '../world/terrain';
+import { CEILING, clampToRoom, groundAt } from '../world/interiors';
 import * as THREE from 'three';
 import { player } from './player';
 import { state } from './state';
@@ -31,7 +32,7 @@ export function updateCamera(dt: number): void {
   const ty = state.started ? player.pos.y : heightAt(v.x, v.z);
   if (!state.started) cam.yaw += dt * 0.08; // slow orbit behind the title screen
   target.set(tx, ty + 1.7, tz);
-  const cp = Math.cos(cam.pitch), d = state.started ? cam.dist : 26;
+  const cp = Math.cos(cam.pitch), d = !state.started ? 26 : state.indoors ? Math.min(cam.dist, 6.5) : cam.dist;
   let x = target.x + Math.sin(cam.yaw) * cp * d;
   let z = target.z + Math.cos(cam.yaw) * cp * d;
   let y = target.y + Math.sin(cam.pitch) * d + (state.started ? 0 : 6);
@@ -48,7 +49,11 @@ export function updateCamera(dt: number): void {
     }
     if (tMin < len) { const k = tMin / len; x = target.x + vx * k; z = target.z + vz * k; y = target.y + (y - target.y) * k; }
   }
-  y = Math.max(y, heightAt(x, z) + 0.6, WATER + 0.4);
+  if (state.indoors) {
+    // stay inside the room: slide along the walls, stay under the ceiling
+    const c = { x, z }; clampToRoom(c, 0.35); x = c.x; z = c.z;
+    y = Math.min(Math.max(y, groundAt(x, z) + 0.6), CEILING - 0.35);
+  } else y = Math.max(y, heightAt(x, z) + 0.6, WATER + 0.4);
   camera.position.set(x, y, z);
   if (state.shake > 0) {
     state.shake = Math.max(0, state.shake - dt);

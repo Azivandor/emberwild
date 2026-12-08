@@ -38,7 +38,20 @@ export interface SpawnDef {
   unique?: string;
 }
 
-export interface NpcDef { name: string; model: string; x: number; z: number; facing: number; idle: string[] }
+export interface NpcDef {
+  name: string; model: string;
+  /** Position: in the world, or (with room) in an interior, relative to the room's centre. */
+  x: number; z: number; facing: number;
+  room?: string;
+  idle: string[];
+  /** Dialogue choices after the greeting. */
+  menu?: MenuOption[];
+}
+
+/** One dialogue choice: say more lines, open a shop, rest at the inn (cost in gold), or offer a side quest. */
+export interface MenuOption { label: string; say?: string[]; shop?: string; rest?: number; quest?: string }
+
+export interface ShopDef { name: string; greeting: string; stock: string[] }
 
 export type Attr = 'str' | 'dex' | 'int' | 'vit';
 export type Attrs = Record<Attr, number>;
@@ -50,7 +63,7 @@ export type Rarity = 'common' | 'uncommon' | 'rare' | 'epic';
 
 export interface ItemDef {
   name: string;
-  type: 'consumable' | 'tome' | EquipSlot;
+  type: 'consumable' | 'tome' | 'quest' | EquipSlot;
   /** Tomes: the spell they teach. */
   spell?: string;
   icon: string;
@@ -107,12 +120,17 @@ export interface LootTable {
 
 export type Objective =
   | { type: 'talk'; npc: string }
-  | { type: 'kill'; enemy: string; count: number };
+  | { type: 'kill'; enemy: string; count: number }
+  /** Gather quest items: each kill of `enemy` has `chance` to yield one, while the quest is active. Handed in on completion. */
+  | { type: 'collect'; item: string; count: number; enemy: string; chance: number };
 
 export interface QuestDef {
   title: string;
   giver: string;
   main?: boolean;
+  /** Side quests are offered from the giver's dialogue menu; `after` names a quest that must be done first. */
+  side?: boolean;
+  after?: string;
   objective: Objective;
   text: string;
   marker?: { places: string[]; enemy?: string };

@@ -27,6 +27,7 @@ export function aimFrom(start: THREE.Vector3, range: number): THREE.Vector3 {
 }
 
 export function startAttack(): void {
+  if (state.indoors) return; // no fighting indoors
   if (player.dead || state.dialog || state.paused || player.attackT >= 0 || player.castT >= 0) return;
   const { kind } = currentWeapon();
   player.attackT = 0; player.attackHit = false;

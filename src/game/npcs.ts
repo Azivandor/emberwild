@@ -5,22 +5,24 @@ import { scene } from '../engine/renderer';
 import { Character } from '../models/characters';
 import { addCollider } from '../world/collision';
 import { heightAt } from '../world/terrain';
+import { rooms, roomPos } from '../world/interiors';
 
 export const TALK_RANGE = 4;
 
-export interface Npc { id: string; def: NpcDef; pos: THREE.Vector3; char: Character }
+/** mapPos: where the NPC shows on the minimap (the street door for NPCs indoors). */
+export interface Npc { id: string; def: NpcDef; pos: THREE.Vector3; mapPos: { x: number; z: number }; char: Character }
 export const npcs: Npc[] = [];
 
 export function initNpcs(): void {
   for (const [id, def] of Object.entries(NPCS)) {
-    const pos = new THREE.Vector3(def.x, heightAt(def.x, def.z), def.z);
+    const pos = def.room ? roomPos(def.room, def.x, def.z) : new THREE.Vector3(def.x, heightAt(def.x, def.z), def.z);
     const char = new Character(def.model);
     char.root.position.copy(pos);
     char.root.rotation.y = def.facing;
     char.play('idle');
     scene.add(char.root);
-    addCollider({ x: def.x, z: def.z, r: 0.7 });
-    npcs.push({ id, def, pos, char });
+    addCollider({ x: pos.x, z: pos.z, r: 0.7 });
+    npcs.push({ id, def, pos, mapPos: def.room ? rooms[def.room].outside! : pos, char });
   }
 }
 

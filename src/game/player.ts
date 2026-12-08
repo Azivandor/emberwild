@@ -6,6 +6,7 @@ import { Character, type Anim } from '../models/characters';
 import { $, flashHit, floatText, toast } from '../ui/dom';
 import { resolveCollisions } from '../world/collision';
 import { heightAt, WATER } from '../world/terrain';
+import { clampToRoom, groundAt } from '../world/interiors';
 import { cam, PITCH_MAX, PITCH_MIN } from './camera';
 import { resolveAttack } from './combat';
 import { keys } from './keys';
@@ -86,6 +87,7 @@ function respawn(): void {
   const lost = Math.floor(state.gold * 0.1);
   state.gold -= lost;
   state.hp = maxHp(); state.mp = maxMp();
+  state.indoors = null;
   player.pos.set(SPAWN_POINT.x, heightAt(SPAWN_POINT.x, SPAWN_POINT.z), SPAWN_POINT.z);
   player.vy = 0;
   player.actionT = 0;
@@ -124,15 +126,16 @@ export function updatePlayer(dt: number): void {
     if (player.attackT < 0) player.facing = angleLerp(player.facing, Math.atan2(ix, iz), Math.min(1, dt * 12));
     const p = player.pos, nx = p.x + ix * speed * dt, nz = p.z + iz * speed * dt, deep = WATER - 1.0;
     // slide along deep water instead of stopping dead
-    if (heightAt(nx, nz) > deep) { p.x = nx; p.z = nz; }
+    if (state.indoors || heightAt(nx, nz) > deep) { p.x = nx; p.z = nz; }
     else if (heightAt(nx, p.z) > deep) p.x = nx;
     else if (heightAt(p.x, nz) > deep) p.z = nz;
     player.phase += dt * speed * 1.6;
   }
-  resolveCollisions(player.pos, 0.45);
+  resolveCollisions(player.pos, 0.45, !state.indoors);
+  clampToRoom(player.pos, 0.9);
 
   // jump and gravity
-  const ground = heightAt(player.pos.x, player.pos.z);
+  const ground = groundAt(player.pos.x, player.pos.z);
   if (keys.Space && player.onGround && !state.dialog) { player.vy = 9; player.onGround = false; }
   player.vy -= 26 * dt;
   player.pos.y += player.vy * dt;

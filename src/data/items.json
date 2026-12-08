@@ -69,5 +69,8 @@
   "tome_chain_lightning": { "name": "Tome of Chain Lightning", "type": "tome", "spell": "chain_lightning", "icon": "📖", "rarity": "rare", "value": 60 },
   "tome_thunderclap": { "name": "Tome of Thunderclap", "type": "tome", "spell": "thunderclap", "icon": "📖", "rarity": "uncommon", "value": 60 },
   "tome_mend": { "name": "Tome of Mend", "type": "tome", "spell": "mend", "icon": "📖", "rarity": "uncommon", "value": 60 },
-  "tome_thornskin": { "name": "Tome of Thornskin", "type": "tome", "spell": "thornskin", "icon": "📖", "rarity": "uncommon", "value": 60 }
+  "tome_thornskin": { "name": "Tome of Thornskin", "type": "tome", "spell": "thornskin", "icon": "📖", "rarity": "uncommon", "value": 60 },
+
+  "wolf_pelt": { "name": "Wolf pelt", "type": "quest", "icon": "🐺", "value": 0, "desc": "Thick grey fur. Brann wants four of these." },
+  "salt_crate": { "name": "Crate of salt", "type": "quest", "icon": "📦", "value": 0, "desc": "Stamped with Hollis's mark. Stolen by goblins." }
 }

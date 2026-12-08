@@ -7,5 +7,11 @@
   "hero_knight": {"file": "kaykit/Knight.glb", "clips": "kaykit/anims.glb", "profile": "kaykit", "scale": 0.9, "hide": ["1H_Sword", "2H_Sword", "1H_Sword_Offhand", "Badge_Shield", "Rectangle_Shield", "Spike_Shield", "Round_Shield", "Knight_Helmet"]},
   "hero_barbarian": {"file": "kaykit/Barbarian.glb", "clips": "kaykit/anims.glb", "profile": "kaykit", "scale": 0.9, "hide": ["1H_Axe_Offhand", "Barbarian_Round_Shield", "1H_Axe", "2H_Axe", "Mug", "Barbarian_Hat"]},
   "hero_mage": {"file": "kaykit/Mage.glb", "clips": "kaykit/anims.glb", "profile": "kaykit", "scale": 0.9, "hide": ["Spellbook", "Spellbook_open", "1H_Wand", "2H_Staff", "Mage_Hat"]},
-  "hero_ranger": {"file": "kaykit/Rogue_Hooded.glb", "clips": "kaykit/anims.glb", "profile": "kaykit", "scale": 0.9, "hide": ["Knife_Offhand", "1H_Crossbow", "2H_Crossbow", "Knife", "Throwable"]}
+  "hero_ranger": {"file": "kaykit/Rogue_Hooded.glb", "clips": "kaykit/anims.glb", "profile": "kaykit", "scale": 0.9, "hide": ["Knife_Offhand", "1H_Crossbow", "2H_Crossbow", "Knife", "Throwable"]},
+  "npc_smith": {"file": "kaykit/Barbarian.glb", "clips": "kaykit/anims.glb", "profile": "kaykit", "scale": 0.9, "tint": "#f0dccb", "hide": ["1H_Axe_Offhand", "Barbarian_Round_Shield", "1H_Axe", "2H_Axe", "Mug", "Barbarian_Hat", "Barbarian_Cape"]},
+  "npc_innkeeper": {"file": "kaykit/Barbarian.glb", "clips": "kaykit/anims.glb", "profile": "kaykit", "scale": 0.85, "tint": "#ffe6d6", "hide": ["1H_Axe_Offhand", "Barbarian_Round_Shield", "1H_Axe", "2H_Axe", "Barbarian_Hat", "Barbarian_Cape"]},
+  "npc_trader": {"file": "kaykit/Rogue.glb", "clips": "kaykit/anims.glb", "profile": "kaykit", "scale": 0.9, "tint": "#f2e2b8", "hide": ["Knife_Offhand", "1H_Crossbow", "2H_Crossbow", "Knife", "Throwable"]},
+  "npc_patron": {"file": "kaykit/Mage.glb", "clips": "kaykit/anims.glb", "profile": "kaykit", "scale": 0.85, "tint": "#c9b8a6", "hide": ["Spellbook", "Spellbook_open", "1H_Wand", "2H_Staff", "Mage_Hat"]},
+  "npc_guard": {"file": "kaykit/Knight.glb", "clips": "kaykit/anims.glb", "profile": "kaykit", "scale": 0.9, "hide": ["2H_Sword", "1H_Sword_Offhand", "Badge_Shield", "Rectangle_Shield", "Spike_Shield"]},
+  "npc_farmer": {"file": "kaykit/Rogue_Hooded.glb", "clips": "kaykit/anims.glb", "profile": "kaykit", "scale": 0.9, "tint": "#d6e0a8", "hide": ["Knife_Offhand", "1H_Crossbow", "2H_Crossbow", "Knife", "Throwable"]}
 }

@@ -24,10 +24,14 @@ import { applySave, clearSave, hasSave, loadSave, writeSave, SAVE_VERSION } from
 import { maxHp, maxMp, state } from './game/state';
 import { $, toast } from './ui/dom';
 import { updateHUD } from './ui/hud';
+import { initShop, openShop } from './ui/shop';
+import { initJournal, openJournal } from './ui/journal';
+import { choose } from './game/dialog';
 import { updateLabels } from './ui/labels';
 import { drawMinimap, initMinimap } from './ui/minimap';
 import { initWorld, loadedChunkCount, updateChunks, windTime } from './world/chunks';
 import { buildStructures, updateStructures } from './world/structures';
+import { applyIndoorLighting, buildInteriors, doorAt, mapPos, useDoor } from './world/interiors';
 import { heightAt } from './world/terrain';
 import { preloadModels } from './engine/assets';
 import { modelFiles } from './models/characters';
@@ -41,11 +45,14 @@ async function boot(): Promise<void> {
   await preloadModels([...new Set([...modelFiles(keysNeeded), ...ITEM_FILES]), 'props.glb'], f => { bar.style.width = `${Math.round(f * 100)}%`; });
   initWorld();
   buildStructures();
+  buildInteriors();
   initPlayer();
   initNpcs();
   spawnEnemies();
   initQuests();
   initInput();
+  initShop();
+  initJournal();
   initMinimap();
   updateChunks(player.pos.x, player.pos.z, Infinity);
   if (hasSave()) $('btnContinue').classList.remove('hidden');
@@ -66,6 +73,7 @@ function startGame(fromSave: boolean): void {
     state.name = chosenName();
   }
   closeCreate();
+  state.indoors = null;
   player.pos.set(SPAWN_POINT.x, heightAt(SPAWN_POINT.x, SPAWN_POINT.z), SPAWN_POINT.z);
   rebuildPlayer();
   for (const e of enemies) if (e.unique && state.killedUniques.includes(e.unique)) e.despawn();
@@ -100,7 +108,7 @@ function loop(): void {
     updateSpells(dt);
     updatePickups(dt);
     chunkTimer += dt;
-    if (chunkTimer > 0.25) { chunkTimer = 0; updateChunks(player.pos.x, player.pos.z, 1); }
+    if (chunkTimer > 0.25) { chunkTimer = 0; const m = mapPos(player.pos); updateChunks(m.x, m.z, 1); }
     saveTimer += dt;
     if (saveTimer > 10) { saveTimer = 0; writeSave(); }
   }
@@ -108,6 +116,7 @@ function loop(): void {
   updateStructures(state.time);
   windTime.value = state.time;
   updateLighting(state.paused ? 0 : dt, state.time);
+  applyIndoorLighting();
   updateWater(state.time, lightDir, sun, hemi);
   updateCamera(dt);
   renderer.render(scene, camera);
@@ -120,4 +129,4 @@ boot().catch(err => {
 
 // Hooks for automated tests (scripts/smoke.cjs). Not used by the game itself.
 declare global { interface Window { __game: unknown } }
-window.__game = { get ready() { return ready; }, cam, day, state, openBag, closeBag, renderBag, equip, rebuildPlayer, rollLoot, currentWeapon, cast, cooldowns, player, enemies, heightAt, startGame, keys, talkTo, writeSave, loadSave, SAVE_VERSION, loadedChunkCount };
+window.__game = { get ready() { return ready; }, cam, day, state, openBag, closeBag, renderBag, equip, rebuildPlayer, rollLoot, currentWeapon, cast, cooldowns, player, enemies, heightAt, startGame, keys, talkTo, doorAt, useDoor, openShop, openJournal, choose, writeSave, loadSave, SAVE_VERSION, loadedChunkCount };

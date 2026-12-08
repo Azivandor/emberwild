@@ -16,7 +16,7 @@ A large open-world fantasy RPG that runs in the browser. The long-term goal incl
 - Building
 - Good-looking stylized graphics (polished indie quality, not photorealism)
 
-## Current state (v0.6)
+## Current state (v0.7)
 
 One region with a village (Ashvale), two goblin camps, a wolf den and ruins with a boss (Grukk, the Troll King).
 A four-step main quest from Elder Maren. Sword attack, fireball, potions, XP and levels, gold, death and respawn,
@@ -39,6 +39,14 @@ spell tomes that drop as loot or come as quest rewards. A four-slot spell bar (k
 Phase 3 is complete: helmets have their own slot and show on the head, and better body armour swaps the character's
 torso and arms for another KayKit outfit (plate, fur harness, leathers, robes), sometimes tinted. All KayKit characters
 share one skeleton, so the borrowed meshes follow the player's animations.
+
+Phase 4 has started. Ashvale is about three times bigger: an outer ring with a church, barracks, watchtower, lumber
+mill, windmill and grain field, more homes and gated roads. Three buildings can be entered (press E at the door):
+the Ember Tankard (Tilda the innkeeper sells a night's rest; Old Fenn tells stories), Brann's Forge and Hollis's Goods,
+each with a shop window to buy and sell. Rooms are built far outside the map from KayKit Dungeon and Furniture pieces
+(`src/world/interiors.ts`), so the world keeps running unseen while you are inside. NPCs have dialogue menus (talk
+topics, shops, rest, side quests), there are three side quests (one gathers quest items dropped by enemies), and a
+quest journal (L). Villagers Corin the guard and Ada the farmer stand outdoors.
 
 Phase 1 (foundation) is done: TypeScript modules, content in JSON data files, chunk streaming, versioned saves,
 and an automated smoke test.
@@ -99,10 +107,12 @@ Each phase should leave the game playable.
 
 ### Phase 4: World and story
 
-- Several towns and regions
-- NPCs with branching dialogue
-- Main quest line and side quests, quest journal
-- World map
+- [x] Bigger Ashvale with enterable tavern, forge and general store; shops to buy and sell; resting at the inn
+- [x] NPCs with dialogue choices (topics, shops, side quest offers)
+- [x] Side quests (kill and collect objectives) and a quest journal (L)
+- [ ] Several towns and regions
+- [ ] A longer main quest line
+- [ ] World map
 
 ### Phase 5: Exploration
 

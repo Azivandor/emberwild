@@ -8,6 +8,8 @@
 //   KAYKIT_MED   KayKit Medieval Hexagon Pack 1.0         (addons/kaykit_medieval_hexagon_pack/Assets/gltf)
 //   QUAT_MON     Quaternius Ultimate Monsters, Big/glTF
 //   QUAT_ANIMALS Quaternius Ultimate Animated Animals, glTF
+//   KAYKIT_DUN   KayKit Dungeon Remastered 1.0          (addons/kaykit_dungeon_remastered/Assets/gltf)
+//   KAYKIT_FURN  KayKit Furniture Bits 1.0              (addons/kaykit_furniture_bits/Assets/gltf)
 import fs from 'node:fs';
 import path from 'node:path';
 import { NodeIO } from '@gltf-transform/core';
@@ -21,6 +23,8 @@ const SRC = {
   skel: process.env.KAYKIT_SKEL || `${H}/KayKit-Character-Pack-Skeletons-1.0/addons/kaykit_character_pack_skeletons`,
   med: process.env.KAYKIT_MED || `${H}/KayKit-Medieval-Hexagon-Pack-1.0/addons/kaykit_medieval_hexagon_pack/Assets/gltf`,
   mon: process.env.QUAT_MON || '/tmp/claude-0/s/420711219520/scratchpad/qz/c845e80f/glTF',
+  dun: process.env.KAYKIT_DUN || `${H}/KayKit-Dungeon-Remastered-1.0/addons/kaykit_dungeon_remastered/Assets/gltf`,
+  furn: process.env.KAYKIT_FURN || `${H}/KayKit-Furniture-Bits-1.0/addons/kaykit_furniture_bits/Assets/gltf`,
   animals: process.env.QUAT_ANIMALS || '/tmp/claude-0/s/420711219520/scratchpad/qz/07cc0da5/glTF',
 };
 const OUT = path.join(path.dirname(new URL(import.meta.url).pathname), '..', 'public', 'models');
@@ -99,12 +103,24 @@ for (const n of ['Wolf', 'Stag', 'Deer']) await character(`${SRC.animals}/${n}.g
 const M = (dir, n) => [n, `${SRC.med}/${dir}/${n}.gltf`];
 await propPack([
   ...['building_home_A_red', 'building_home_B_red', 'building_home_A_blue', 'building_tavern_blue', 'building_blacksmith_red',
-    'building_well_blue', 'building_windmill_red', 'building_market_red', 'building_destroyed', 'building_tower_A_red', 'fence_wood_straight', 'fence_stone_straight']
+    'building_well_blue', 'building_windmill_red', 'building_market_red', 'building_destroyed', 'building_tower_A_red', 'fence_wood_straight', 'fence_stone_straight',
+    'building_church_red', 'building_home_B_blue', 'building_barracks_red', 'building_tower_B_red', 'building_stage_A',
+    'building_grain', 'building_lumbermill_red', 'fence_wood_straight_gate', 'wall_straight', 'wall_straight_gate']
     .map(n => [n, `${SRC.med}/buildings/${n.match(/_(red|blue)$/) ? n.split('_').pop() : 'neutral'}/${n}.gltf`]),
   ...['tree_single_A', 'tree_single_B', 'trees_A_small', 'trees_B_small', 'rock_single_A', 'rock_single_B', 'rock_single_C',
     'rock_single_D', 'rock_single_E', 'waterlily_A', 'waterplant_A'].map(n => M('decoration/nature', n)),
   ...['barrel', 'crate_A_big', 'crate_B_small', 'sack', 'tent', 'flag_red',
-    'bucket_water', 'resource_lumber', 'resource_stone', 'pallet', 'target', 'wheelbarrow', 'weaponrack', 'crate_open'].map(n => M('decoration/props', n)),
+    'bucket_water', 'resource_lumber', 'resource_stone', 'pallet', 'target', 'wheelbarrow', 'weaponrack', 'crate_open',
+    'crate_long_A', 'bucket_arrows', 'flag_yellow', 'ladder'].map(n => M('decoration/props', n)),
+  // interiors: walls, floors and furnishings (dungeon pack files end in .gltf.glb, a few in .glb)
+  ...['floor_wood_large', 'floor_wood_large_dark', 'floor_tile_large', 'wall', 'wall_doorway', 'wall_window_closed', 'wall_corner', 'wall_shelves',
+    'pillar', 'table_long', 'table_long_tablecloth_decorated_A', 'table_medium', 'table_medium_tablecloth', 'table_small_decorated_A', 'chair', 'stool',
+    'barrel_large', 'barrel_small_stack', 'keg', 'keg_decorated', 'shelf_large', 'shelves', 'shelf_small_candles', 'candle_lit', 'candle_triple',
+    'torch_mounted', 'banner_patternA_red', 'banner_shield_red', 'banner_thin_yellow', 'sword_shield', 'chest', 'chest_gold', 'coin_stack_medium',
+    'plate_food_A', 'plate_stack', 'bottle_A_labeled_green', 'bottle_B_brown', 'box_stacked', 'crates_stacked', 'trunk_medium_A', 'bed_decorated', 'stairs_wood']
+    .map(n => [n, [`${SRC.dun}/${n}.gltf.glb`, `${SRC.dun}/${n}.glb`].find(f => fs.existsSync(f)) ?? `${SRC.dun}/${n}.gltf.glb`]),
+  ...['rug_rectangle_A', 'rug_oval_A', 'shelf_B_large_decorated', 'cabinet_medium_decorated', 'armchair', 'bed_single_A', 'book_set',
+    'table_medium_long', 'chair_A_wood', 'pictureframe_large_A'].map(n => [n, `${SRC.furn}/${n}.gltf`]),
   ['skeleton_blade', `${SRC.skel}/Assets/gltf/Skeleton_Blade.gltf`],
   ['skeleton_shield', `${SRC.skel}/Assets/gltf/Skeleton_Shield_Small_A.gltf`],
 ].filter(([n, f]) => fs.existsSync(f) || (console.warn('  missing, skipped:', n), false)), `${OUT}/props.glb`);

@@ -2,6 +2,7 @@ import { SPELLS } from '../data';
 import { cooldowns } from '../game/spells';
 import { activeBoss } from '../game/enemies';
 import { nearestNpc } from '../game/npcs';
+import { doorAt } from '../world/interiors';
 import { player } from '../game/player';
 import { trackedQuest } from '../game/quests';
 import { CLASSES, RACES } from '../data';
@@ -58,15 +59,15 @@ export function updateHUD(dt: number): void {
     bEl.replaceChildren(...(buffs ? buffs.split('|') : []).map(t => Object.assign(document.createElement('div'), { className: 'buff', textContent: t })));
   }
 
-  const npc = !player.dead && !state.dialog ? nearestNpc(player.pos) : null;
+  const free = !player.dead && !state.dialog;
+  const npc = free ? nearestNpc(player.pos) : null;
+  const door = free && !npc ? doorAt(player.pos) : null;
+  const action = npc ? `talk to ${npc.def.name}` : door ? (door.exit ? 'go outside' : `enter ${door.room.name}`) : '';
   const prompt = $('prompt');
-  prompt.classList.toggle('hidden', !npc);
-  if (npc) {
-    const text = `Press E to talk to ${npc.def.name}`;
-    if (prompt.dataset.text !== text) {
-      prompt.dataset.text = text;
-      prompt.replaceChildren('Press ', Object.assign(document.createElement('b'), { textContent: 'E' }), ` to talk to ${npc.def.name}`);
-    }
+  prompt.classList.toggle('hidden', !action);
+  if (action && prompt.dataset.text !== action) {
+    prompt.dataset.text = action;
+    prompt.replaceChildren('Press ', Object.assign(document.createElement('b'), { textContent: 'E' }), ` to ${action}`);
   }
 
   const boss = activeBoss();

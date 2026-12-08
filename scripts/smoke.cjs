@@ -40,7 +40,10 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
   const quest = id => g(`window.__game.state.quests[${JSON.stringify(id)}]?.status`);
   const talkAll = async () => { // talk to Maren and click through the whole conversation
     await g(() => window.__game.talkTo('maren'));
-    for (let i = 0; i < 10 && await g(() => !!window.__game.state.dialog); i++) await page.keyboard.press('KeyE');
+    for (let i = 0; i < 10 && await g(() => !!window.__game.state.dialog); i++) {
+      const asking = await g(() => { const d = window.__game.state.dialog; return !!d.choices && d.i === d.lines.length - 1; });
+      await page.keyboard.press(asking ? 'Escape' : 'KeyE'); // Escape picks "Goodbye"
+    }
   };
   const kill = (type, n) => g(([t, n]) => { let k = 0; for (const e of window.__game.enemies) if (e.type === t && !e.dead && k < n) { e.takeDamage(99999, false); k++; } }, [type, n]);
 
@@ -158,7 +161,7 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
     await g(() => { const G = window.__game; G.state.hp = 9999; G.player.pos.set(-86, 3, 74); G.cam.yaw = Math.PI; });
     await page.waitForTimeout(500);
     // aim straight at the nearest camp goblin (they wander)
-    await g(() => { const G = window.__game, p = G.player.pos; const gob = G.enemies.filter(e => e.type === 'goblin' && !e.dead).sort((a, b) => a.pos.distanceTo(p) - b.pos.distanceTo(p))[0]; G.cam.yaw = Math.atan2(-(gob.pos.x - p.x), -(gob.pos.z - p.z)); });
+    await g(() => { const G = window.__game, p = G.player.pos; G.enemies.filter(e => e.type === 'goblin' && Math.hypot(e.home.x + 86, e.home.z - 82) < 8).forEach(e => e.reset()); const gob = G.enemies.filter(e => e.type === 'goblin' && !e.dead).sort((a, b) => a.pos.distanceTo(p) - b.pos.distanceTo(p))[0]; G.cam.yaw = Math.atan2(-(gob.pos.x - p.x), -(gob.pos.z - p.z)); });
     await page.keyboard.press('Digit2'); await page.waitForTimeout(1200);
     check(await g(() => window.__game.enemies.some(e => e.type === 'goblin' && e.slowT > 0)), 'frost bolt slows a goblin');
     await g(() => { const G = window.__game; G.state.mp = 999; });
@@ -195,6 +198,63 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
     check(await g(() => { const m = window.__game.player.char.model; let worn = 0, own = 0; m.traverse(o => { if (o.userData.armour) worn++; else if (o.isSkinnedMesh && o.name.endsWith('_Body') && o.visible) own++; }); return worn === 3 && own === 0; }), 'plate armour replaces the body and arms');
     await page.keyboard.press('Escape'); await page.waitForTimeout(300);
     await shot('8-armour');
+
+    // --- Ashvale: walk into the tavern and out again ---
+    const tavernDoor = await g(() => { const r = window.__game.doorAt; for (let z = -8; z > -20; z -= 0.25) if (r({ x: 0, z })) return z; return null; });
+    check(tavernDoor !== null, 'the tavern has a street door');
+    await g(z => { const G = window.__game; G.state.hp = G.state.hp || 100; G.player.pos.set(0, G.heightAt(0, z), z); }, tavernDoor);
+    await page.waitForTimeout(200);
+    check(await page.textContent('#prompt') === 'Press E to enter The Ember Tankard', 'prompt offers to enter the tavern');
+    await page.keyboard.press('KeyE'); await page.waitForTimeout(900);
+    check(await g(() => window.__game.state.indoors) === 'tavern' && await g(() => window.__game.player.pos.x > 1000), 'E at the door goes inside the tavern');
+    await shot('9-tavern');
+    await page.keyboard.press('KeyS'); // cannot walk through walls
+    await page.keyboard.down('KeyS'); await page.waitForTimeout(1500); await page.keyboard.up('KeyS');
+    check(await g(() => window.__game.player.pos.z < 1500 + 6), 'the tavern walls hold the player in');
+    await g(() => { const G = window.__game; for (let x = 1494; x < 1506; x += 0.5) for (let z = 1494; z < 1506; z += 0.5) if (G.doorAt({ x, z })) { G.player.pos.x = x; G.player.pos.z = z; return; } });
+    await page.waitForTimeout(150);
+    await page.keyboard.press('KeyE'); await page.waitForTimeout(900);
+    check(await g(() => window.__game.state.indoors) === null && await g(() => Math.abs(window.__game.player.pos.z - 0) < 30), 'E at the inside door goes back out');
+
+    // --- The inn: rest for gold ---
+    await g(() => { const G = window.__game; G.state.gold = 50; G.state.hp = 5; });
+    await g(() => window.__game.talkTo('tilda'));
+    check(await g(() => window.__game.state.dialog.choices.length) >= 3, 'Tilda offers dialogue choices');
+    await page.keyboard.press('Digit1'); await page.waitForTimeout(100);
+    check(await g(() => window.__game.state.gold) === 40 && await g(() => window.__game.state.hp > 5), 'resting at the inn costs 10 gold and heals');
+
+    // --- Brann's shop: buy and sell ---
+    await g(() => { window.__game.state.gold = 100; window.__game.talkTo('brann'); });
+    await page.click('#choice_0'); await page.waitForTimeout(150);
+    check(await page.isVisible('#shop'), "Brann's wares open the shop");
+    await page.dblclick('#buy_iron_helm');
+    check(await g(() => window.__game.state.gold) === 80 && await g(() => window.__game.state.inventory.iron_helm) >= 1, 'buying an iron helm costs 20 gold');
+    await page.dblclick('#sell_iron_helm');
+    check(await g(() => window.__game.state.gold) === 88, 'selling it back returns 8 gold');
+    await shot('10-shop');
+    await page.keyboard.press('Escape');
+    check(!(await page.isVisible('#shop')) && await g(() => !window.__game.state.paused), 'Esc leaves the shop');
+
+    // --- Side quest: Brann's wolf pelts ---
+    await g(() => window.__game.talkTo('brann'));
+    await page.click('#choice_1'); // "Need any help?"
+    for (let i = 0; i < 4 && await g(() => !window.__game.state.dialog.choices || window.__game.state.dialog.i < window.__game.state.dialog.lines.length - 1); i++) await page.keyboard.press('KeyE');
+    await page.keyboard.press('Digit1'); // "I will do it."
+    check(await quest('pelts_for_the_forge') === 'active', 'Brann gives the wolf pelt side quest');
+    await g(() => { window.__realRandom = Math.random; Math.random = () => 0.01; });
+    await kill('wolf', 4);
+    await g(() => { Math.random = window.__realRandom; });
+    check(await g(() => window.__game.state.inventory.wolf_pelt) === 4 && await quest('pelts_for_the_forge') === 'ready', 'wolves drop pelts until there are four');
+    await g(() => window.__game.talkTo('brann'));
+    for (let i = 0; i < 5 && await g(() => !!window.__game.state.dialog); i++) await page.keyboard.press('KeyE');
+    check(await quest('pelts_for_the_forge') === 'done' && !(await g(() => window.__game.state.inventory.wolf_pelt)) && await g(() => window.__game.state.inventory.wolfhide_coat) >= 1, 'handing in the pelts gives a wolfhide coat');
+
+    // --- Quest journal ---
+    await page.keyboard.press('KeyL'); await page.waitForTimeout(100);
+    check(await page.isVisible('#journal') && await page.isVisible('#jq_pelts_for_the_forge'), 'L opens the journal with the finished side quest');
+    await shot('11-journal');
+    await page.keyboard.press('Escape');
+    check(!(await page.isVisible('#journal')), 'Esc closes the journal');
   } catch (e) {
     check(false, 'unexpected exception: ' + e.message);
   }

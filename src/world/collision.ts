@@ -32,7 +32,7 @@ export function removeCollider(c: Collider): void {
 }
 
 /** Push a circle of radius r at p out of every obstacle it overlaps, and keep it inside the world. */
-export function resolveCollisions(p: { x: number; z: number }, r: number): void {
+export function resolveCollisions(p: { x: number; z: number }, r: number, bound = true): void {
   const ix0 = Math.floor((p.x - r - 4) / CELL), ix1 = Math.floor((p.x + r + 4) / CELL);
   const iz0 = Math.floor((p.z - r - 4) / CELL), iz1 = Math.floor((p.z + r + 4) / CELL);
   for (let ix = ix0; ix <= ix1; ix++) for (let iz = iz0; iz <= iz1; iz++) {
@@ -44,6 +44,7 @@ export function resolveCollisions(p: { x: number; z: number }, r: number): void 
       if (d < min && d > 0.0001) { p.x = c.x + (dx / d) * min; p.z = c.z + (dz / d) * min; }
     }
   }
+  if (!bound) return;
   p.x = clamp(p.x, -BOUND, BOUND);
   p.z = clamp(p.z, -BOUND, BOUND);
 }

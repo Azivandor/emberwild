@@ -2,7 +2,7 @@ import { CLASSES, ITEMS, RACES, SPELLS } from '../data';
 import type { Attr, Attrs, EquipSlot } from '../data/types';
 
 export interface QuestProgress { status: 'active' | 'ready' | 'done'; progress: number }
-export interface DialogState { speaker: string; lines: string[]; i: number; onEnd?: () => void }
+export interface DialogState { speaker: string; lines: string[]; i: number; onEnd?: () => void; choices?: { label: string; act: () => void }[] }
 
 /** Everything about the current playthrough. What gets saved is chosen in save.ts. */
 export const state = {
@@ -32,6 +32,8 @@ export const state = {
   /** Unique enemies (bosses) that stay dead once killed. */
   killedUniques: [] as string[],
   dialog: null as DialogState | null,
+  /** Interior the player is in (see world/interiors.ts), or null outdoors. Not saved. */
+  indoors: null as string | null,
   shake: 0,
 };
 

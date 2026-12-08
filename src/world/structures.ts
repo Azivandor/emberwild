@@ -7,6 +7,7 @@ import { PLACES } from '../data';
 import type { PlaceDef } from '../data/types';
 import { addCollider } from './collision';
 import { heightAt } from './terrain';
+import { setDoor } from './interiors';
 
 /** Hand-placed buildings and landmarks. Each place kind in places.json has a builder here. */
 
@@ -69,39 +70,71 @@ function tree(x: number, z: number, s: number, rng: () => number) {
 const BUILDERS: Record<string, (p: PlaceDef, rng: () => number) => void> = {
   village(p, rng) {
     const X = p.x, Z = p.z;
-    const ring: [string, number, number][] = [
-      ['building_home_A_red', -15, -10], ['building_home_B_red', 15, -11], ['building_home_A_blue', -16, 12],
-      ['building_blacksmith_red', 16, 13], ['building_tavern_blue', 0, -20],
-    ];
-    for (const [name, dx, dz] of ring) building(name, X + dx, Z + dz, facing(X + dx, Z + dz, X, Z));
-    building('building_market_red', X - 4, Z + 19, facing(X - 4, Z + 19, X, Z), 6.5);
-    building('building_windmill_red', X + 34, Z - 26, facing(X + 34, Z - 26, X, Z));
+    const EXITS = [Math.PI / 4, -Math.PI / 4, 2.4, -2.4];
+    const spots: [number, number][] = [];
+    /** A building facing the plaza; `room` makes its front door lead into that interior. */
+    const house = (name: string, dx: number, dz: number, scale = BUILDING, room?: string) => {
+      const x = X + dx, z = Z + dz, rot = facing(x, z, X, Z);
+      building(name, x, z, rot, scale);
+      spots.push([x, z]);
+      if (room) {
+        const front = (propSize(name).z / 2) * scale + 1.4;
+        setDoor(room, x + Math.sin(rot) * front, z + Math.cos(rot) * front, rot);
+      }
+    };
+    // inner ring around the plaza: the enterable tavern, forge and store, homes and the market
+    house('building_tavern_blue', 0, -20, BUILDING, 'tavern');
+    house('building_blacksmith_red', 16, 13, BUILDING, 'smithy');
+    house('building_home_B_blue', -17, 11, BUILDING, 'store');
+    house('building_home_A_red', -15, -10);
+    house('building_home_B_red', 15, -11);
+    house('building_market_red', -4, 19, 6.5);
+    // outer ring: church, barracks, watchtower, lumber mill, more homes, the windmill and its field
+    house('building_church_red', -12, -35);
+    house('building_barracks_red', 13, -35);
+    house('building_tower_B_red', 22, 36, 7);
+    house('building_home_A_red', 0, 33);
+    house('building_home_B_red', -12, 31);
+    house('building_home_A_blue', -33, -12);
+    house('building_lumbermill_red', -39, 3);
+    house('building_windmill_red', 42, -10);
+    place('building_grain', X + 41, Z + 8, 0.3, BUILDING, 0, 0.05);
+    spots.push([X + 41, Z + 8]);
     place('building_well_blue', X + 8, Z - 3, 0.6, 3.2);
+    place('building_stage_A', X - 7, Z - 4, facing(X - 7, Z - 4, X, Z), 5, 0.6, 0.05);
     campfire(X, Z, true);
     // clutter by the houses
-    const bits = ['barrel', 'crate_A_big', 'crate_B_small', 'sack', 'bucket_water', 'wheelbarrow', 'resource_lumber'];
-    for (const [, dx, dz] of ring) {
-      for (let k = 0; k < 3; k++) {
-        const a = Math.atan2(dz, dx) + (rng() - 0.5) * 1.6, d = Math.hypot(dx, dz) - 5.5 - rng() * 1.5;
-        const x = X + Math.cos(a) * d, z = Z + Math.sin(a) * d;
-        place(bits[Math.floor(rng() * bits.length)], x, z, rng() * 6.28, 3.8, 0.6, 0);
+    const bits = ['barrel', 'crate_A_big', 'crate_B_small', 'sack', 'bucket_water', 'wheelbarrow', 'resource_lumber', 'crate_long_A', 'bucket_arrows'];
+    for (const [hx, hz] of spots) {
+      const dx = hx - X, dz = hz - Z, dist = Math.hypot(dx, dz);
+      for (let k = 0; k < 2; k++) {
+        const a = Math.atan2(dz, dx) + (rng() < 0.5 ? -1 : 1) * (0.25 + rng() * 0.25), d = dist - 5 - rng() * 1.5;
+        place(bits[Math.floor(rng() * bits.length)], X + Math.cos(a) * d, Z + Math.sin(a) * d, rng() * 6.28, 3.8, 0.6, 0);
       }
     }
-    // fences along the paths out of the village
-    for (const a of [Math.PI / 4, -Math.PI / 4, 2.4, -2.4]) {
+    // barracks yard: targets and a weapon rack
+    for (const [dx, dz] of [[6, -27], [9, -26.5]]) place('target', X + dx, Z + dz, 0.2, 7, 0.5, 0);
+    place('weaponrack', X + 18, Z - 27, -0.4, 7, 0.5, 0);
+    for (const [dx, dz] of [[-5, -2], [5, 3]]) place('flag_yellow', X + dx * 3, Z + dz * 3 - 14, 0, 6, 0, 0);
+    // fences and gates along the roads out of the village
+    for (const a of EXITS) {
       for (const side of [-1, 1]) for (let k = 0; k < 3; k++) {
-        const d = 24 + k * 6.8, px = -Math.sin(a) * 3.6 * side, pz = Math.cos(a) * 3.6 * side;
+        const d = 46 + k * 6.8, px = -Math.sin(a) * 3.6 * side, pz = Math.cos(a) * 3.6 * side;
         const x = X + Math.cos(a) * d + px, z = Z + Math.sin(a) * d + pz;
         place('fence_wood_straight', x, z, Math.PI / 2 - a, 6, 0, 0.05);
       }
+      for (const side of [-1, 1]) {
+        const d = 44, x = X + Math.cos(a) * d - Math.sin(a) * 4.4 * side, z = Z + Math.sin(a) * d + Math.cos(a) * 4.4 * side;
+        place('flag_red', x, z, Math.PI / 2 - a, 9, 0, 0);
+      }
     }
-    // a ring of trees around the village, with gaps for paths
-    for (let i = 0; i < 26; i++) {
-      const a = (i / 26) * Math.PI * 2 + (rng() - 0.5) * 0.2, d = 32 + rng() * 10;
+    // a ring of trees around the village, with gaps for the roads
+    for (let i = 0; i < 40; i++) {
+      const a = (i / 40) * Math.PI * 2 + (rng() - 0.5) * 0.15, d = 52 + rng() * 10;
       const dir = Math.atan2(Math.sin(a), Math.cos(a));
-      if ([Math.PI / 4, -Math.PI / 4, 2.4, -2.4].some(g => Math.abs(dir - g) < 0.3)) continue;
+      if (EXITS.some(g => Math.abs(dir - g) < 0.18)) continue;
       const x = X + Math.cos(a) * d, z = Z + Math.sin(a) * d;
-      if (Math.hypot(x - X - 34, z - Z + 26) < 8) continue; // windmill
+      if (spots.some(([sx, sz]) => Math.hypot(x - sx, z - sz) < 11)) continue;
       tree(x, z, 0.9 + rng() * 0.4, rng);
     }
   },
