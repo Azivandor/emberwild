@@ -11,7 +11,8 @@ import lootJson from './loot.json';
 import spellsJson from './spells.json';
 import shopsJson from './shops.json';
 import roadsJson from './roads.json';
-import type { SpellDef, ClassDef, EnemyDef, ItemDef, LootTable, ModelDef, NpcDef, PlaceDef, QuestFile, RaceDef, RoadDef, ShopDef, SpawnDef } from './types';
+import treasureJson from './treasure.json';
+import type { SpellDef, ClassDef, EnemyDef, ItemDef, LootTable, ModelDef, NpcDef, PlaceDef, QuestFile, RaceDef, RoadDef, ShopDef, SpawnDef, TreasureFile } from './types';
 
 export const PLACES = placesJson as Record<string, PlaceDef>;
 export const ENEMIES = enemiesJson as unknown as Record<string, EnemyDef>;
@@ -26,6 +27,7 @@ export const LOOT = lootJson as Record<string, LootTable>;
 export const SPELLS = spellsJson as unknown as Record<string, SpellDef>;
 export const SHOPS = shopsJson as Record<string, ShopDef>;
 export const ROADS = roadsJson as RoadDef[];
+export const TREASURE = treasureJson as unknown as TreasureFile;
 
 /** Model files that hold equipment meshes (all are preloaded). */
 /** Model files that items borrow meshes from; loaded at start-up. */
@@ -35,6 +37,10 @@ export const ITEM_FILES = [...new Set(Object.values(ITEMS).flatMap(it => [it.mod
 export function validateData(): void {
   const errors: string[] = [];
   for (const r of ROADS) for (const k of [r.from, r.to]) if (!PLACES[k]) errors.push(`roads: unknown place "${k}"`);
+  for (const [id, c] of Object.entries(TREASURE.chests)) if (!LOOT[c.loot]) errors.push(`treasure.${id}: unknown loot table "${c.loot}"`);
+  if (!ITEMS[TREASURE.pageItem]) errors.push(`treasure: unknown page item "${TREASURE.pageItem}"`);
+  for (const s of [...Object.values(TREASURE.chests), ...Object.values(TREASURE.pages), ...SPAWNS])
+    if (s.room && !['tavern', 'smithy', 'store', 'inn', 'keep', 'barrow'].includes(s.room)) errors.push(`unknown room "${s.room}"`);
   for (const s of SPAWNS) {
     if (!ENEMIES[s.enemy]) errors.push(`spawns: unknown enemy "${s.enemy}"`);
     if (s.place && !PLACES[s.place]) errors.push(`spawns: unknown place "${s.place}"`);
@@ -59,7 +65,7 @@ export function validateData(): void {
   }
   for (const [id, sh] of Object.entries(SHOPS)) for (const it of sh.stock) if (!ITEMS[it]) errors.push(`shops.${id}: unknown item "${it}"`);
   for (const [id, n] of Object.entries(NPCS)) {
-    if (n.room && !['tavern', 'smithy', 'store', 'inn', 'keep'].includes(n.room)) errors.push(`npcs.${id}: unknown room "${n.room}"`);
+    if (n.room && !['tavern', 'smithy', 'store', 'inn', 'keep', 'barrow'].includes(n.room)) errors.push(`npcs.${id}: unknown room "${n.room}"`);
     for (const m of n.menu ?? []) {
       if (m.shop && !SHOPS[m.shop]) errors.push(`npcs.${id}: unknown shop "${m.shop}"`);
       if (m.quest && QUESTS.quests[m.quest]?.giver !== id) errors.push(`npcs.${id}: "${m.quest}" is not one of their quests`);
@@ -70,7 +76,7 @@ export function validateData(): void {
   for (const [id, q] of Object.entries(QUESTS.quests)) {
     if (!NPCS[q.giver]) errors.push(`quests.${id}: unknown giver "${q.giver}"`);
     if (q.next && !QUESTS.quests[q.next]) errors.push(`quests.${id}: unknown next quest "${q.next}"`);
-    if (q.objective.type === 'collect' && (!ITEMS[q.objective.item] || !ENEMIES[q.objective.enemy])) errors.push(`quests.${id}: bad collect objective`);
+    if (q.objective.type === 'collect' && (!ITEMS[q.objective.item] || (q.objective.enemy && !ENEMIES[q.objective.enemy]))) errors.push(`quests.${id}: bad collect objective`);
     if (q.after && !QUESTS.quests[q.after]) errors.push(`quests.${id}: unknown "after" quest "${q.after}"`);
     if (q.side && !NPCS[q.giver]?.menu?.some(m => m.quest === id)) errors.push(`quests.${id}: side quest not offered in ${q.giver}'s menu`);
     if (q.objective.type === 'kill' && !ENEMIES[q.objective.enemy]) errors.push(`quests.${id}: unknown enemy "${q.objective.enemy}"`);

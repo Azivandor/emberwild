@@ -233,6 +233,51 @@ const BUILDERS: Record<string, (p: PlaceDef, rng: () => number) => void> = {
       b.position.set(p.x + Math.cos(a) * d, y + 0.3, p.z + Math.sin(a) * d); b.rotation.set(rng() * 0.4, rng() * 3, rng() * 0.4); scene.add(b);
     }
   },
+  /** The Old Barrow: a grassy burial mound with a stone doorway (into the `barrow` interior) facing the watchtower road. */
+  barrow(p, rng) {
+    const y = heightAt(p.x, p.z);
+    const mound = mesh(new THREE.SphereGeometry(10, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2), 0x6a7a42, { flatShading: true });
+    mound.scale.y = 0.55; mound.position.set(p.x, y - 0.3, p.z); scene.add(mound);
+    addCollider({ x: p.x, z: p.z, r: 9.2, cam: true });
+    // the doorway faces the watchtower (south-west)
+    const rot = facing(p.x, p.z, PLACES.watchtower.x, PLACES.watchtower.z), sx = Math.sin(rot), sz = Math.cos(rot);
+    const at = (d: number, side: number) => [p.x + sx * d + sz * side, p.z + sz * d - sx * side] as const;
+    { const [x, z] = at(9, 0); place('wall_arched', x, z, rot, 1, 0, 0.3); }
+    for (const side of [-1, 1]) {
+      const [x, z] = at(8.4, side * 3.6); place('wall_cracked', x, z, rot - side * 0.35, 1, 0, 0.5);
+      const [tx, tz] = at(10, side * 2.4); place('torch_lit', tx, tz, rot, 1, 0, 0);
+      const l = new THREE.PointLight(0xffa04a, 14, 12, 1.6); l.position.set(tx, heightAt(tx, tz) + 2.4, tz); scene.add(l);
+    }
+    { const [x, z] = at(11.2, 0); setDoor('barrow', x, z, rot); }
+    // standing stones and boulders on and around the mound
+    for (let i = 0; i < 9; i++) {
+      const a = rot + 0.9 + (i / 9) * (Math.PI * 2 - 1.8), d = 7 + rng() * 6;
+      const x = p.x + Math.sin(a) * d, z = p.z + Math.cos(a) * d;
+      place(['rock_single_A', 'rock_single_C', 'resource_stone'][i % 3], x, z, rng() * 6.28, 5 + rng() * 4, d > 9.5 ? 0.6 : 0, 0.2);
+    }
+    for (let i = 0; i < 6; i++) {
+      const a = rot + 0.5 + i * 0.95, x = p.x + Math.sin(a) * 14, z = p.z + Math.cos(a) * 14;
+      const s = box(0.9, 2.6 + rng() * 1.2, 0.6, 0x77756e); s.position.set(x, heightAt(x, z) + 1.1, z); s.rotation.set(rng() * 0.12, a, rng() * 0.12); scene.add(s);
+      addCollider({ x, z, r: 0.6 });
+    }
+  },
+  /** The Whispering Stones: a lonely ring of standing stones in the far south-east. */
+  stones(p, rng) {
+    const y = heightAt(p.x, p.z);
+    for (let i = 0; i < 11; i++) {
+      const a = (i / 11) * Math.PI * 2, x = p.x + Math.cos(a) * 8.5, z = p.z + Math.sin(a) * 8.5;
+      if (i === 4) { // one has fallen
+        const f = box(1.1, 0.8, 3.6, 0x8d8b98); f.position.set(x, heightAt(x, z) + 0.3, z); f.rotation.y = a + 0.3; scene.add(f);
+        continue;
+      }
+      const h = 3.2 + rng() * 1.6;
+      const s = box(1.2, h, 0.8, 0x8d8b98); s.position.set(x, heightAt(x, z) + h / 2 - 0.2, z); s.rotation.set((rng() - 0.5) * 0.15, -a, (rng() - 0.5) * 0.15); scene.add(s);
+      addCollider({ x, z, r: 0.8, cam: true });
+    }
+    const altar = box(2.4, 0.7, 1.6, 0x7a7886); altar.position.set(p.x, y + 0.3, p.z); scene.add(altar);
+    addCollider({ x: p.x, z: p.z, r: 1.2 });
+    const glow = new THREE.PointLight(0x9fd0ff, 8, 14, 1.6); glow.position.set(p.x, y + 2, p.z); scene.add(glow);
+  },
   /** Regions change the land's look (terrain.ts, chunks.ts, regions.ts); nothing to build. */
   region() { /* nothing */ },
   goblinCamp(p, rng) {

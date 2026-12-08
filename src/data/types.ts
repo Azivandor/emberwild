@@ -42,6 +42,8 @@ export interface EnemyDef {
 export interface SpawnDef {
   enemy: string;
   place?: string;
+  /** An interior (dungeon); x and z are then relative to its centre. */
+  room?: string;
   x?: number;
   z?: number;
   dx?: number;
@@ -135,7 +137,8 @@ export type Objective =
   | { type: 'talk'; npc: string }
   | { type: 'kill'; enemy: string; count: number }
   /** Gather quest items: each kill of `enemy` has `chance` to yield one, while the quest is active. Handed in on completion. */
-  | { type: 'collect'; item: string; count: number; enemy: string; chance: number };
+  /** With `enemy`, kills of it sometimes drop the item; without, the items are found in the world (lore pages). */
+  | { type: 'collect'; item: string; count: number; enemy?: string; chance?: number };
 
 export interface QuestDef {
   title: string;
@@ -156,6 +159,19 @@ export interface QuestDef {
 }
 
 export interface QuestFile { start: string[]; newGameItems: Record<string, number>; quests: Record<string, QuestDef> }
+
+/** Chests and lore pages placed in the world (treasure.json). */
+export interface TreasureSpot {
+  /** World position, or relative to a room's centre with `room`. */
+  x: number; z: number; room?: string;
+  /** Turn, radians. */
+  rot?: number;
+  /** Not near any marked place: a secret. */
+  hidden?: boolean;
+}
+export interface ChestDef extends TreasureSpot { tier: 'common' | 'rare' | 'epic'; gold: [number, number]; loot: string }
+export interface PageDef extends TreasureSpot { title: string; text: string[] }
+export interface TreasureFile { chests: Record<string, ChestDef>; pages: Record<string, PageDef>; pageItem: string }
 
 export interface ModelDef {
   file: string;

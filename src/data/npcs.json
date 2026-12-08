@@ -128,6 +128,10 @@
         "quest": "restless_dead"
       },
       {
+        "label": "Heard any old stories lately?",
+        "quest": "the_barrow_king"
+      },
+      {
         "label": "Tell me a story",
         "say": [
           "When I was young the ruins were a temple to the Ember, and priests kept a flame there that never went out.",
@@ -185,6 +189,10 @@
       "Mind the books. Some of them are older than Fernhold, and less patient."
     ],
     "menu": [
+      {
+        "label": "Are you looking for anything?",
+        "quest": "ember_chronicle"
+      },
       {
         "label": "Tell me about the Ember faith",
         "say": [

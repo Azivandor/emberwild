@@ -446,6 +446,68 @@
           "fernhold_shield": 1
         }
       }
+    },
+    "ember_chronicle": {
+      "title": "The Ember Chronicle",
+      "giver": "iselde",
+      "side": true,
+      "after": "road_to_fernhold",
+      "objective": {
+        "type": "collect",
+        "item": "ember_page",
+        "count": 8
+      },
+      "text": "Find the eight lost pages of Brother Aldwyn's Ember Chronicle, scattered across the land. ({progress}/{count})",
+      "offer": [
+        "Before the temples fell, a monk named Aldwyn wrote down everything the Ember priests knew. When the last temple burned, his apprentices ran with the pages and scattered.",
+        "Pages turn up in odd places: old camps, ruins, places nobody goes. They glow faintly, the old ink was mixed with ember ash. Bring me all eight and I will make you something worth the walk."
+      ],
+      "progress": [
+        "Eight pages. Look near ruins and old camps, and in places nobody has any reason to go. Your journal will keep what you have read."
+      ],
+      "complete": [
+        "All eight. Aldwyn's own hand, and the ash still warm in the ink. I have waited forty years to read this whole.",
+        "Here. I wove a few threads of the ash into this circlet. It will keep your thoughts clear, and your spells sharp."
+      ],
+      "reward": {
+        "xp": 500,
+        "gold": 150,
+        "items": {
+          "chronicle_circlet": 1
+        }
+      }
+    },
+    "the_barrow_king": {
+      "title": "The Barrow King",
+      "giver": "fenn",
+      "side": true,
+      "after": "troll_king",
+      "objective": {
+        "type": "kill",
+        "enemy": "barrow_king",
+        "count": 1
+      },
+      "text": "Put Odric, the Barrow King, to rest in the Old Barrow north of the watchtower. ({progress}/{count})",
+      "marker": {
+        "places": [
+          "barrow"
+        ],
+        "enemy": "barrow_king"
+      },
+      "offer": [
+        "You did for Grukk, so maybe you'll believe this one. North of the old watchtower there's a barrow, a hill with a door in it. King Odric was buried there, with his guard around him.",
+        "My grandfather swore the door was sealed. Last spring a shepherd saw it standing open, and torches lit inside. Nobody lit them. Go and see, if you've the stomach for it."
+      ],
+      "progress": [
+        "The barrow is north of the old watchtower, east of here. Take the road to the tower and keep going. Bring a torch. No, bring two."
+      ],
+      "complete": [
+        "Odric's crown! So it was him. Keep it, it's yours by right of the sword now. And here, for the walk. I'll drink to you tonight."
+      ],
+      "reward": {
+        "xp": 450,
+        "gold": 160
+      }
     }
   }
 }

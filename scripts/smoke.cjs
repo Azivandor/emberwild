@@ -45,6 +45,12 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
       await page.keyboard.press(asking ? 'Escape' : 'KeyE'); // Escape picks "Goodbye"
     }
   };
+  const closeDialogs = async () => { for (let i = 0; i < 12 && await g(() => !!window.__game.state.dialog); i++) await page.keyboard.press('KeyE'); };
+  const pick = async label => { // click through to the end of a conversation, then pick the choice starting with label
+    for (let i = 0; i < 10 && await g(() => { const d = window.__game.state.dialog; return !!d && d.i < d.lines.length - 1; }); i++) await page.keyboard.press('KeyE');
+    await g(l => { const G = window.__game, d = G.state.dialog; G.choose(d.choices.findIndex(c => c.label.startsWith(l))); }, label);
+    await page.waitForTimeout(100);
+  };
   const kill = (type, n) => g(([t, n]) => { let k = 0; for (const e of window.__game.enemies) if (e.type === t && !e.dead && k < n) { e.takeDamage(99999, false); k++; } }, [type, n]);
 
   try {
@@ -141,12 +147,65 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
     check(await g(() => (window.__game.state.dialog?.choices ?? []).map(c => c.label).join('|')).then(l => l.includes('Do you need help?') && l.includes('Any work')), 'Captain Rowan offers two side quests');
     await page.keyboard.press('Escape');
 
+
+    // --- Treasure: chests, lore pages, the Ember Chronicle ---
+    await g(() => { const G = window.__game; G.state.indoors = null; G.player.pos.set(47, G.heightAt(47, -15), -15); });
+    await page.waitForTimeout(600);
+    const gold0 = await g(() => window.__game.state.gold);
+    check((await page.textContent('#prompt')).includes('open the chest'), 'the prompt offers to open a chest');
+    await page.keyboard.press('KeyE'); await page.waitForTimeout(400);
+    check(await g(() => window.__game.state.found.includes('ashvale_mill')) && await g(() => window.__game.state.gold) > gold0, 'opening a chest gives gold and marks it found');
+    check(await g(() => window.__game.treasureAt(window.__game.player.pos)) === null, 'an opened chest cannot be opened twice');
+    await g(() => window.__game.talkTo('iselde')); await pick('Are you looking'); await pick('I will do it');
+    check(await quest('ember_chronicle') === 'active', 'Iselde offers the Ember Chronicle side quest');
+    await g(() => { const G = window.__game; G.player.pos.set(-5, G.heightAt(-5, -25), -25); });
+    await page.waitForTimeout(600);
+    await page.keyboard.press('KeyE'); await page.waitForTimeout(400);
+    check(await g(() => { const s = window.__game.state; return s.found.includes('page_1') && !!s.dialog && s.quests.ember_chronicle.progress === 1; }), 'reading a lore page shows it and counts for the quest');
+    await shot('15-page');
+    await closeDialogs();
+    for (let i = 2; i <= 8; i++) { await g(id => window.__game.openTreasure(id), 'page_' + i); await closeDialogs(); }
+    check(await quest('ember_chronicle') === 'ready', 'all eight pages complete the Chronicle');
+    await talkAll('iselde');
+    check(await quest('ember_chronicle') === 'done' && await g(() => window.__game.state.inventory.chronicle_circlet) === 1, 'Iselde rewards the circlet');
+    await page.keyboard.press('KeyL'); await page.waitForTimeout(300);
+    check((await page.textContent('#journalList')).includes('8 of 8 pages'), 'the journal keeps the pages read');
+    await page.keyboard.press('Escape');
+
+    // --- The Old Barrow: a dungeon with fighting indoors ---
+    await g(() => window.__game.talkTo('fenn')); await pick('Heard any old'); await pick('I will do it');
+    check(await quest('the_barrow_king') === 'active', 'Old Fenn offers the Barrow King');
+    await g(() => { const G = window.__game, o = G.rooms.barrow.outside; G.player.pos.set(o.x, G.heightAt(o.x, o.z), o.z); });
+    await page.waitForTimeout(600);
+    await page.keyboard.press('KeyE'); await page.waitForTimeout(1000);
+    check(await g(() => window.__game.state.indoors) === 'barrow', 'the barrow door leads into the dungeon');
+    const sk = () => g(() => { const G = window.__game, e = G.enemies.filter(e => e.room?.id === 'barrow' && e.type === 'skeleton' && !e.dead).sort((a, b) => a.pos.distanceTo(G.player.pos) - b.pos.distanceTo(G.player.pos))[0]; return e ? e.hp : -1; });
+    const skHp0 = await sk();
+    await page.waitForFunction(() => window.__game.enemies.some(e => e.room?.id === 'barrow' && !e.dead && e.pos.distanceTo(window.__game.player.pos) < 3), null, { timeout: 20000 }).catch(() => {});
+    for (let i = 0; i < 8; i++) {
+      await g(() => { const G = window.__game, e = G.enemies.filter(e => e.room?.id === 'barrow' && !e.dead).sort((a, b) => a.pos.distanceTo(G.player.pos) - b.pos.distanceTo(G.player.pos))[0]; if (e) G.player.facing = Math.atan2(e.pos.x - G.player.pos.x, e.pos.z - G.player.pos.z); G.state.hp = 9999; });
+      await page.keyboard.press('KeyJ'); await page.waitForTimeout(450);
+    }
+    await page.waitForFunction(() => window.__game.enemies.some(e => e.room?.id === 'barrow' && (e.dead || e.hp < e.def.hp)), null, { timeout: 15000 }).catch(() => {});
+    check(await g(() => window.__game.enemies.some(e => e.room?.id === 'barrow' && (e.dead || e.hp < e.def.hp))), `fighting works inside the barrow (${skHp0})`);
+    check(await g(() => window.__game.enemies.filter(e => e.room?.id === 'barrow').every(e => Math.abs(e.pos.x - window.__game.rooms.barrow.ox) < 14 && Math.abs(e.pos.z - window.__game.rooms.barrow.oz) < 16)), 'barrow enemies stay inside its walls');
+    await shot('16-barrow');
+    await g(() => { window.__game.state.hp = 9999; });
+    await kill('barrow_king', 1); await page.waitForTimeout(300);
+    check(await quest('the_barrow_king') === 'ready' && await g(() => window.__game.state.killedUniques.includes('odric')), 'the Barrow King falls');
+    check(await g(() => window.__game.rollLoot('barrow_king').includes('barrow_crown')), 'the Barrow King always drops his crown');
+    await g(() => window.__game.openTreasure('barrow_crypt'));
+    await g(() => { window.__game.state.indoors = null; });
+    await talkAll('fenn');
+    check(await quest('the_barrow_king') === 'done', 'Old Fenn takes the news of the Barrow King');
+
     // --- Save and reload ---
     await g(() => window.__game.writeSave());
     await page.reload(); await waitReady();
     await page.click('#btnContinue'); await page.waitForTimeout(300);
     check(await quest('troll_king') === 'done', 'progress survives a reload');
     check(await g(() => window.__game.enemies.find(e => e.unique === 'grukk').dead), 'killed boss stays dead after reload');
+    check(await g(() => ['ashvale_mill', 'page_8', 'barrow_crypt'].every(id => window.__game.state.found.includes(id))), 'opened chests and read pages survive a reload');
     await page.waitForTimeout(500);
     await shot('4-end');
 
@@ -167,6 +226,13 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
     await page.reload(); await waitReady();
     await page.click('#btnContinue'); await page.waitForTimeout(500);
     check(await quest('road_to_fernhold') === 'active' && await g(() => window.__game.state.discovered.join()) === 'village,ruins', 'v5 save after Grukk continues with the road to Fernhold');
+
+
+    // --- A v6 save gets an empty treasure list ---
+    await g(() => localStorage.setItem('emberwild-save', JSON.stringify({ version: 6, level: 5, xp: 0, gold: 10, inventory: {}, quests: { call_for_aid: { status: 'done', progress: 0 } }, killedUniques: [], name: 'Six', race: 'human', cls: 'warrior', attrs: { str: 0, dex: 0, int: 0, vit: 0 }, attrPoints: 0, equipped: { weapon: 'iron_sword' }, spells: ['fireball'], spellBar: ['fireball', null, null, null], discovered: ['village'] })));
+    await page.reload(); await waitReady();
+    await page.click('#btnContinue'); await page.waitForTimeout(500);
+    check(await g(() => Array.isArray(window.__game.state.found) && window.__game.state.found.length === 0 && window.__game.treasureAt({ x: 49, z: -15 })?.id === 'ashvale_mill'), 'v6 save loads with every chest still closed');
 
     // --- Old v2 save becomes a warrior with points to spend ---
     await g(() => localStorage.setItem('emberwild-save', JSON.stringify({ version: 2, level: 4, xp: 0, gold: 10, inventory: { potion: 1 }, quests: { call_for_aid: { status: 'done', progress: 0 }, goblin_trouble: { status: 'active', progress: 2 } }, killedUniques: [] })));

@@ -3,6 +3,7 @@ import { cooldowns } from '../game/spells';
 import { activeBoss } from '../game/enemies';
 import { nearestNpc } from '../game/npcs';
 import { doorAt } from '../world/interiors';
+import { treasureAt } from '../game/treasure';
 import { player } from '../game/player';
 import { trackedQuest } from '../game/quests';
 import { CLASSES, RACES } from '../data';
@@ -61,8 +62,9 @@ export function updateHUD(dt: number): void {
 
   const free = !player.dead && !state.dialog;
   const npc = free ? nearestNpc(player.pos) : null;
-  const door = free && !npc ? doorAt(player.pos) : null;
-  const action = npc ? `talk to ${npc.def.name}` : door ? (door.exit ? 'go outside' : `enter ${door.room.name}`) : '';
+  const loot = free && !npc ? treasureAt(player.pos) : null;
+  const door = free && !npc && !loot ? doorAt(player.pos) : null;
+  const action = npc ? `talk to ${npc.def.name}` : loot ? (loot.kind === 'chest' ? 'open the chest' : 'read the page') : door ? (door.exit ? 'go outside' : `enter ${door.room.name}`) : '';
   const prompt = $('prompt');
   prompt.classList.toggle('hidden', !action);
   if (action && prompt.dataset.text !== action) {

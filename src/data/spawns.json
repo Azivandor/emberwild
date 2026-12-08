@@ -1,29 +1,196 @@
 [
-  { "enemy": "goblin", "place": "campA", "count": 4, "radius": 4.5 },
-  { "enemy": "goblin", "place": "campB", "count": 4, "radius": 4.5 },
-  { "enemy": "wolf", "place": "den", "count": 5, "radius": 5 },
-  { "enemy": "wolf", "x": -40, "z": -95 },
-  { "enemy": "wolf", "x": -130, "z": -30 },
-  { "enemy": "goblin", "x": 54, "z": 62 },
-  { "enemy": "goblin", "x": -62, "z": 66 },
-  { "enemy": "skeleton", "place": "ruins", "dx": -22, "dz": 18, "count": 3, "radius": 2.5 },
-  { "enemy": "troll", "place": "ruins", "dz": -3, "unique": "grukk" },
-  { "enemy": "skeleton", "place": "watchtower", "count": 4, "radius": 5 },
-  { "enemy": "goblin", "place": "campC", "count": 4, "radius": 4.5 },
-  { "enemy": "wolf", "place": "northDen", "count": 5, "radius": 5 },
-  { "enemy": "wolf", "x": 120, "z": -250 },
-  { "enemy": "wolf", "x": 250, "z": -150 },
-  { "enemy": "wolf", "x": -280, "z": -60 },
-  { "enemy": "wolf", "x": -300, "z": 60 },
-  { "enemy": "goblin", "x": 150, "z": 120 },
-  { "enemy": "shade", "x": -120, "z": 260, "count": 3, "radius": 6 },
-  { "enemy": "shade", "x": -40, "z": 280, "count": 3, "radius": 6 },
-  { "enemy": "shade", "x": -100, "z": 360, "count": 2, "radius": 5 },
-  { "enemy": "shade", "x": 0, "z": 330, "count": 2, "radius": 5 },
-  { "enemy": "shade", "x": -20, "z": 245, "count": 2, "radius": 5 },
-  { "enemy": "sporeling", "x": -140, "z": 340, "count": 3, "radius": 6 },
-  { "enemy": "sporeling", "x": -70, "z": 235, "count": 2, "radius": 5 },
-  { "enemy": "sporeling", "x": 25, "z": 295, "count": 2, "radius": 5 },
-  { "enemy": "imp", "place": "cinderCamp", "count": 5, "radius": 4.5 },
-  { "enemy": "hollow", "place": "shrine", "dz": 4, "unique": "hollow" }
+  {
+    "enemy": "goblin",
+    "place": "campA",
+    "count": 4,
+    "radius": 4.5
+  },
+  {
+    "enemy": "goblin",
+    "place": "campB",
+    "count": 4,
+    "radius": 4.5
+  },
+  {
+    "enemy": "wolf",
+    "place": "den",
+    "count": 5,
+    "radius": 5
+  },
+  {
+    "enemy": "wolf",
+    "x": -40,
+    "z": -95
+  },
+  {
+    "enemy": "wolf",
+    "x": -130,
+    "z": -30
+  },
+  {
+    "enemy": "goblin",
+    "x": 54,
+    "z": 62
+  },
+  {
+    "enemy": "goblin",
+    "x": -62,
+    "z": 66
+  },
+  {
+    "enemy": "skeleton",
+    "place": "ruins",
+    "dx": -22,
+    "dz": 18,
+    "count": 3,
+    "radius": 2.5
+  },
+  {
+    "enemy": "troll",
+    "place": "ruins",
+    "dz": -3,
+    "unique": "grukk"
+  },
+  {
+    "enemy": "skeleton",
+    "place": "watchtower",
+    "count": 4,
+    "radius": 5
+  },
+  {
+    "enemy": "goblin",
+    "place": "campC",
+    "count": 4,
+    "radius": 4.5
+  },
+  {
+    "enemy": "wolf",
+    "place": "northDen",
+    "count": 5,
+    "radius": 5
+  },
+  {
+    "enemy": "wolf",
+    "x": 120,
+    "z": -250
+  },
+  {
+    "enemy": "wolf",
+    "x": 250,
+    "z": -150
+  },
+  {
+    "enemy": "wolf",
+    "x": -280,
+    "z": -60
+  },
+  {
+    "enemy": "wolf",
+    "x": -300,
+    "z": 60
+  },
+  {
+    "enemy": "goblin",
+    "x": 150,
+    "z": 120
+  },
+  {
+    "enemy": "shade",
+    "x": -120,
+    "z": 260,
+    "count": 3,
+    "radius": 6
+  },
+  {
+    "enemy": "shade",
+    "x": -40,
+    "z": 280,
+    "count": 3,
+    "radius": 6
+  },
+  {
+    "enemy": "shade",
+    "x": -100,
+    "z": 360,
+    "count": 2,
+    "radius": 5
+  },
+  {
+    "enemy": "shade",
+    "x": 0,
+    "z": 330,
+    "count": 2,
+    "radius": 5
+  },
+  {
+    "enemy": "shade",
+    "x": -20,
+    "z": 245,
+    "count": 2,
+    "radius": 5
+  },
+  {
+    "enemy": "sporeling",
+    "x": -140,
+    "z": 340,
+    "count": 3,
+    "radius": 6
+  },
+  {
+    "enemy": "sporeling",
+    "x": -70,
+    "z": 235,
+    "count": 2,
+    "radius": 5
+  },
+  {
+    "enemy": "sporeling",
+    "x": 25,
+    "z": 295,
+    "count": 2,
+    "radius": 5
+  },
+  {
+    "enemy": "imp",
+    "place": "cinderCamp",
+    "count": 5,
+    "radius": 4.5
+  },
+  {
+    "enemy": "hollow",
+    "place": "shrine",
+    "dz": 4,
+    "unique": "hollow"
+  },
+  {
+    "enemy": "skeleton",
+    "room": "barrow",
+    "x": 7,
+    "z": 6,
+    "count": 2,
+    "radius": 1.5
+  },
+  {
+    "enemy": "skeleton",
+    "room": "barrow",
+    "x": -8,
+    "z": 7,
+    "count": 2,
+    "radius": 1.5
+  },
+  {
+    "enemy": "barrow_guard",
+    "room": "barrow",
+    "x": -2,
+    "z": -2,
+    "count": 3,
+    "radius": 3
+  },
+  {
+    "enemy": "barrow_king",
+    "room": "barrow",
+    "x": 4,
+    "z": -11,
+    "unique": "odric"
+  }
 ]

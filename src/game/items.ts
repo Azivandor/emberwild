@@ -6,7 +6,7 @@ import { prop } from '../engine/assets';
 import { box } from '../engine/materials';
 import { scene } from '../engine/renderer';
 import { floatText, toast } from '../ui/dom';
-import { heightAt } from '../world/terrain';
+import { groundUnder } from '../world/interiors';
 import { spawnBurst } from './effects';
 import { player, playerAction } from './player';
 import { writeSave } from './save';
@@ -78,7 +78,7 @@ function pickupModel(item: string): THREE.Group {
 
 export function spawnPickup(item: string, x: number, z: number): void {
   const g = pickupModel(item);
-  g.position.set(x, heightAt(x, z) + 0.5, z);
+  g.position.set(x, groundUnder(x, z) + 0.5, z);
   scene.add(g);
   pickups.push({ item, g, x, z, t: Math.random() * 6 });
 }
@@ -86,7 +86,7 @@ export function spawnPickup(item: string, x: number, z: number): void {
 export function updatePickups(dt: number): void {
   for (let i = pickups.length - 1; i >= 0; i--) {
     const p = pickups[i]; p.t += dt;
-    p.g.position.y = heightAt(p.x, p.z) + 0.5 + Math.sin(p.t * 3) * 0.12;
+    p.g.position.y = groundUnder(p.x, p.z) + 0.5 + Math.sin(p.t * 3) * 0.12;
     p.g.rotation.y += dt * (ITEMS[p.item].type === 'consumable' ? 2 : 0.6);
     if (!player.dead && Math.hypot(player.pos.x - p.x, player.pos.z - p.z) < 1.4) {
       scene.remove(p.g); pickups.splice(i, 1);

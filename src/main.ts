@@ -35,7 +35,8 @@ import { fastTravel, initWorldMap, openMap, updateDiscovery } from './ui/worldma
 import { applyRegionLook } from './world/regions';
 import { initWorld, loadedChunkCount, updateChunks, windTime } from './world/chunks';
 import { buildStructures, updateStructures } from './world/structures';
-import { applyIndoorLighting, buildInteriors, doorAt, mapPos, rooms, useDoor } from './world/interiors';
+import { applyIndoorLighting, buildInteriors, doorAt, mapPos, rooms, torchAt, useDoor } from './world/interiors';
+import { initTreasure, openTreasure, syncTreasure, treasureAt, updateTreasure } from './game/treasure';
 import { heightAt } from './world/terrain';
 import { preloadModels } from './engine/assets';
 import { modelFiles } from './models/characters';
@@ -52,6 +53,7 @@ async function boot(): Promise<void> {
   buildInteriors();
   initPlayer();
   initNpcs();
+  initTreasure();
   spawnEnemies();
   initQuests();
   initInput();
@@ -77,12 +79,14 @@ function startGame(fromSave: boolean): void {
   } else {
     clearSave(); startNewGameQuests();
     state.discovered = ['village'];
+    state.found = [];
     state.name = chosenName();
   }
   closeCreate();
   state.indoors = null;
   player.pos.set(SPAWN_POINT.x, heightAt(SPAWN_POINT.x, SPAWN_POINT.z), SPAWN_POINT.z);
   rebuildPlayer();
+  syncTreasure();
   for (const e of enemies) if (e.unique && state.killedUniques.includes(e.unique)) e.despawn();
   state.hp = maxHp(); state.mp = maxMp(); state.started = true;
   cam.yaw = 0; cam.pitch = 0.35;
@@ -115,6 +119,7 @@ function loop(): void {
     updateProjectiles(dt);
     updateSpells(dt);
     updatePickups(dt);
+    updateTreasure(dt, state.time);
     chunkTimer += dt;
     if (chunkTimer > 0.25) { chunkTimer = 0; const m = mapPos(player.pos); updateChunks(m.x, m.z, 1); updateDiscovery(); }
     saveTimer += dt;
@@ -125,6 +130,7 @@ function loop(): void {
   windTime.value = state.time;
   updateLighting(state.paused ? 0 : dt, state.time);
   { const m = mapPos(player.pos); applyRegionLook(m.x, m.z, dt); }
+  torchAt.copy(player.pos);
   applyIndoorLighting();
   updateWater(state.time, lightDir, sun, hemi);
   updateCamera(dt);
@@ -140,4 +146,4 @@ boot().catch(err => {
 
 // Hooks for automated tests (scripts/smoke.cjs). Not used by the game itself.
 declare global { interface Window { __game: unknown } }
-window.__game = { get ready() { return ready; }, cam, day, state, openBag, closeBag, renderBag, equip, rebuildPlayer, rollLoot, currentWeapon, cast, cooldowns, player, enemies, heightAt, startGame, keys, talkTo, doorAt, useDoor, rooms, openShop, openJournal, openMap, fastTravel, choose, writeSave, loadSave, SAVE_VERSION, loadedChunkCount };
+window.__game = { get ready() { return ready; }, cam, day, state, openBag, closeBag, renderBag, equip, rebuildPlayer, rollLoot, currentWeapon, cast, cooldowns, player, enemies, heightAt, startGame, keys, talkTo, doorAt, useDoor, rooms, openShop, openJournal, openMap, fastTravel, treasureAt, openTreasure, choose, writeSave, loadSave, SAVE_VERSION, loadedChunkCount };

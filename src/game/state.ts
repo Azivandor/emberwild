@@ -33,6 +33,8 @@ export const state = {
   killedUniques: [] as string[],
   /** Places the player has been near (shown on the world map; towns among them can be travelled to). */
   discovered: [] as string[],
+  /** Chests opened and pages read. */
+  found: [] as string[],
   dialog: null as DialogState | null,
   /** Interior the player is in (see world/interiors.ts), or null outdoors. Not saved. */
   indoors: null as string | null,

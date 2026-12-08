@@ -9,7 +9,8 @@ import { Character } from '../models/characters';
 import { createHealthBar } from '../ui/labels';
 import { floatText, toast } from '../ui/dom';
 import { resolveCollisions } from '../world/collision';
-import { heightAt, WATER } from '../world/terrain';
+import { WATER } from '../world/terrain';
+import { clampInRoom, groundUnder, roomAt, roomPos, type Room } from '../world/interiors';
 import { spawnBurst } from './effects';
 import { rollLoot, spawnPickup } from './items';
 import { hurtPlayer, player } from './player';
@@ -64,12 +65,15 @@ export class Enemy {
   freezeT = 0;
   stunT = 0;
   private ice: THREE.Mesh | null = null;
+  /** The dungeon room this enemy lives in, if any: it never leaves it. */
+  readonly room: Room | null;
 
   constructor(readonly type: string, x: number, z: number, readonly unique?: string) {
     const def = ENEMIES[type];
     if (!def) throw new Error(`Unknown enemy "${type}"`);
     this.def = def;
-    this.home = new THREE.Vector3(x, heightAt(x, z), z);
+    this.home = new THREE.Vector3(x, groundUnder(x, z), z);
+    this.room = roomAt(x, z);
     this.pos = this.home.clone();
     this.char = new Character(def.model);
     scene.add(this.char.root);
@@ -113,7 +117,7 @@ export class Enemy {
     const dx = this.pos.x - from.x, dz = this.pos.z - from.z, d = Math.hypot(dx, dz) || 1;
     const k = this.def.boss ? 0.2 : 1;
     const nx = this.pos.x + (dx / d) * dist * k, nz = this.pos.z + (dz / d) * dist * k;
-    if (heightAt(nx, nz) > WATER - 0.4) { this.pos.x = nx; this.pos.z = nz; }
+    if (groundUnder(nx, nz) > WATER - 0.4) { this.pos.x = nx; this.pos.z = nz; }
   }
 
   private showIce(on: boolean): void {
@@ -166,7 +170,7 @@ export class Enemy {
       if (this.deadT < 3.5) c.update(dt);
       if (this.deadT > 3) c.root.position.y -= dt * 0.8;
       if (this.deadT > 5) c.root.visible = false;
-      if (d.respawn && !this.unique && this.deadT > d.respawn && player.pos.distanceTo(this.home) > 35) this.reset();
+      if (d.respawn && !this.unique && this.deadT > d.respawn && player.pos.distanceTo(this.home) > 35 && state.indoors !== this.room?.id) this.reset();
       return;
     }
     const dx = player.pos.x - this.pos.x, dz = player.pos.z - this.pos.z, dist = Math.hypot(dx, dz);
@@ -177,8 +181,8 @@ export class Enemy {
     this.showIce(this.freezeT > 0);
     if (this.freezeT > 0 || this.stunT > 0) {
       this.freezeT = Math.max(0, this.freezeT - dt); this.stunT = Math.max(0, this.stunT - dt);
-      resolveCollisions(this.pos, d.radius);
-      this.pos.y = heightAt(this.pos.x, this.pos.z);
+      resolveCollisions(this.pos, d.radius, !this.room);
+      this.pos.y = groundUnder(this.pos.x, this.pos.z);
       c.root.position.copy(this.pos);
       if (this.freezeT <= 0) { c.play('hit'); c.update(dt * 0.5); }
       this.pop = Math.max(0, this.pop - dt); c.squash(this.pop * 1.2);
@@ -237,7 +241,7 @@ export class Enemy {
     speed *= slow;
     if (speed > 0) {
       const nx = this.pos.x + mx * speed * dt, nz = this.pos.z + mz * speed * dt;
-      if (heightAt(nx, nz) > WATER - 0.4) { this.pos.x = nx; this.pos.z = nz; }
+      if (groundUnder(nx, nz) > WATER - 0.4) { this.pos.x = nx; this.pos.z = nz; }
     }
     for (const e of enemies) {
       if (e === this || e.dead) continue;
@@ -246,8 +250,9 @@ export class Enemy {
     }
     const pr = d.radius + 0.5;
     if (!player.dead && dist < pr && dist > 0.001) { this.pos.x -= (dx / dist) * (pr - dist); this.pos.z -= (dz / dist) * (pr - dist); }
-    resolveCollisions(this.pos, d.radius);
-    this.pos.y = heightAt(this.pos.x, this.pos.z);
+    resolveCollisions(this.pos, d.radius, !this.room);
+    if (this.room) clampInRoom(this.pos, this.room, d.radius + 0.4);
+    this.pos.y = groundUnder(this.pos.x, this.pos.z);
 
     this.animate(dt * slow, speed);
   }
@@ -278,7 +283,7 @@ export class Enemy {
     }
     if (this.slamT < 0) return;
     this.slamT += dt;
-    slamRing.position.set(this.pos.x, heightAt(this.pos.x, this.pos.z) + 0.15, this.pos.z);
+    slamRing.position.set(this.pos.x, groundUnder(this.pos.x, this.pos.z) + 0.15, this.pos.z);
     slamRing.material.opacity = 0.25 + 0.35 * Math.abs(Math.sin(this.slamT * 12));
     slamRing.scale.setScalar(0.2 + Math.min(1, this.slamT / SLAM_WINDUP) * 0.8);
     if (this.slamT >= SLAM_WINDUP && !this.slamHit) {
@@ -286,7 +291,7 @@ export class Enemy {
       SFX.slam(); state.shake = 0.6;
       spawnBurst(this.pos.clone().setY(this.pos.y + 0.3), 0xc9b48a, SLAM_R, 0.5);
       const pd = Math.hypot(player.pos.x - this.pos.x, player.pos.z - this.pos.z);
-      if (pd < SLAM_R && player.pos.y - heightAt(player.pos.x, player.pos.z) < 0.6) hurtPlayer(rint(26, 34));
+      if (pd < SLAM_R && player.pos.y - groundUnder(player.pos.x, player.pos.z) < 0.6) hurtPlayer(rint(26, 34));
     }
     if (this.slamT >= 1.6) { this.slamT = -1; this.slamCd = rnd(6, 8); slamRing.visible = false; }
   }
@@ -294,8 +299,9 @@ export class Enemy {
 
 export function spawnEnemies(): void {
   for (const s of SPAWNS) {
-    const base = s.place ? PLACES[s.place] : { x: 0, z: 0 };
-    const cx = (s.x ?? base.x) + (s.dx ?? 0), cz = (s.z ?? base.z) + (s.dz ?? 0);
+    // in a room, x and z are relative to the room's centre
+    const base = s.room ? roomPos(s.room, 0, 0) : s.place ? PLACES[s.place] : { x: 0, z: 0 };
+    const cx = (s.room ? base.x + (s.x ?? 0) : s.x ?? base.x) + (s.dx ?? 0), cz = (s.room ? base.z + (s.z ?? 0) : s.z ?? base.z) + (s.dz ?? 0);
     const n = s.count ?? 1, r = s.radius ?? 0;
     for (let i = 0; i < n; i++) {
       const a = (i / n) * Math.PI * 2 + 0.3;

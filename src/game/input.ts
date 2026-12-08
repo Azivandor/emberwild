@@ -13,6 +13,7 @@ import { keys } from './keys';
 import { nearestNpc } from './npcs';
 import { player } from './player';
 import { talkTo } from './quests';
+import { openTreasure, treasureAt } from './treasure';
 import { doorAt, useDoor } from '../world/interiors';
 import { state } from './state';
 import { bagOpen, closeBag, toggleBag } from '../ui/bag';
@@ -21,6 +22,8 @@ function tryTalk() {
   if (player.dead) return;
   const n = nearestNpc(player.pos);
   if (n) { talkTo(n.id); return; }
+  const t = treasureAt(player.pos);
+  if (t) { openTreasure(t.id); return; }
   const door = doorAt(player.pos);
   if (door) useDoor(door, player, (yaw, inside) => { cam.yaw = yaw; cam.pitch = inside ? 0.6 : 0.35; });
 }

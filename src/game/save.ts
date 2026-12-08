@@ -8,7 +8,7 @@ import { POINTS_PER_LEVEL, state, type QuestProgress } from './state';
  *   2. add a migration from the previous version to MIGRATIONS
  * Old saves are then upgraded step by step when loaded, so players never lose progress.
  */
-export const SAVE_VERSION = 6;
+export const SAVE_VERSION = 7;
 const KEY = 'emberwild-save';
 const LEGACY_KEY = 'emberwild-save-v1'; // the v0.1 prototype stored saves here, without a version field
 
@@ -29,6 +29,8 @@ export interface SaveData {
   spells: string[];
   spellBar: (string | null)[];
   discovered: string[];
+  /** Chests opened and pages read (treasure.json ids). */
+  found: string[];
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -77,6 +79,8 @@ const MIGRATIONS: Record<number, (s: AnySave) => AnySave> = {
     if (quests.troll_king?.status === 'done' && !quests.road_to_fernhold) quests.road_to_fernhold = { status: 'active', progress: 0 };
     return { ...s, version: 6, quests, discovered };
   },
+  // v7 added treasure: chests and lore pages found
+  6: s => ({ ...s, version: 7, found: [] }),
 };
 
 function migrate(s: AnySave): SaveData {
@@ -107,7 +111,7 @@ export function writeSave(): void {
     version: SAVE_VERSION, level: state.level, xp: state.xp, gold: state.gold,
     inventory: state.inventory, quests: state.quests, killedUniques: state.killedUniques,
     name: state.name, race: state.race, cls: state.cls, attrs: state.attrs, attrPoints: state.attrPoints, equipped: state.equipped,
-    spells: state.spells, spellBar: state.spellBar, discovered: state.discovered,
+    spells: state.spells, spellBar: state.spellBar, discovered: state.discovered, found: state.found,
   };
   try {
     localStorage.setItem(KEY, JSON.stringify(data));
@@ -124,6 +128,6 @@ export function applySave(s: SaveData): void {
     level: s.level, xp: s.xp, gold: s.gold,
     inventory: { ...s.inventory }, quests: structuredClone(s.quests), killedUniques: [...s.killedUniques],
     name: s.name, race: s.race, cls: s.cls, attrs: { ...s.attrs }, attrPoints: s.attrPoints, equipped: { ...s.equipped },
-    spells: [...s.spells], spellBar: [...s.spellBar], buffs: {}, discovered: [...s.discovered],
+    spells: [...s.spells], spellBar: [...s.spellBar], buffs: {}, discovered: [...s.discovered], found: [...s.found],
   });
 }

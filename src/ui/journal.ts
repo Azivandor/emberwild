@@ -1,7 +1,8 @@
-import { QUESTS } from '../data';
+import { QUESTS, TREASURE } from '../data';
 import { npcById } from '../game/npcs';
 import { questLine } from '../game/quests';
 import { state } from '../game/state';
+import { foundPages } from '../game/treasure';
 import { $ } from './dom';
 
 /** The quest journal (L): every quest taken, active ones first, with what to do next. The world pauses while it is open. */
@@ -47,6 +48,20 @@ export function renderJournal(): void {
   };
   section('Active', open.sort((a, b) => Number(!!QUESTS.quests[b].main) - Number(!!QUESTS.quests[a].main)), false);
   section('Completed', done, true);
+
+  // Lore: pages of the Ember Chronicle found so far, each opens to its text; and how many chests were opened.
+  const pages = foundPages(), allPages = Object.keys(TREASURE.pages).length;
+  const chests = Object.keys(TREASURE.chests), opened = chests.filter(id => state.found.includes(id)).length;
+  list.append(el('h4', '', `Lore: the Ember Chronicle (${pages.length} of ${allPages} pages)`));
+  if (!pages.length) list.append(el('div', 'itype', 'No pages yet. Look for a lectern with a glowing page on it.'));
+  for (const id of pages) {
+    const p = TREASURE.pages[id];
+    const d = el('details', 'jq lore') as HTMLDetailsElement;
+    d.append(el('summary', 'jt', p.title));
+    for (const line of p.text) d.append(el('p', 'jx', line));
+    list.append(d);
+  }
+  list.append(el('div', 'itype jchests', `Chests opened: ${opened} of ${chests.length}. Some are hidden far from any road.`));
 }
 
 export function initJournal(): void {

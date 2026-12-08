@@ -19,7 +19,7 @@ import type { Choice } from './dialog';
  * Data-driven quests (see data/quests.json). Each quest has one objective:
  *   talk: speak to an NPC; completes immediately when you do
  *   kill: defeat N enemies of a type, then return to the giver
- *   collect: kills of an enemy type sometimes yield a quest item; bring N to the giver
+ *   collect: kills of an enemy type sometimes yield a quest item (or, with no enemy, items found in the world); bring N to the giver
  * Main quests start from `start` or a previous quest's `next`. Side quests (`side`) are offered from the giver's
  * dialogue menu, once their `after` quest is done.
  * Finishing a quest grants its reward and starts its `next` quest, whose `offer` lines are said in the same conversation.
@@ -67,11 +67,22 @@ function syncCollect(id: string): void {
   p.status = p.progress >= o.count ? 'ready' : 'active';
 }
 
+/** An item was found outside combat (a lore page): update collect quests that want it. */
+export function itemFound(item: string): void {
+  for (const [id, p] of entries()) {
+    const o = quest(id).objective;
+    if (o.type !== 'collect' || o.item !== item || p.status !== 'active') continue;
+    syncCollect(id);
+    if (state.quests[id].status === 'ready') { SFX.quest(); toast('Objective complete', `Return to ${npcById(quest(id).giver).def.name}.`); }
+    events.emit('questChanged', { id });
+  }
+}
+
 export function initQuests(): void {
   events.on('enemyKilled', ({ enemy }) => {
     for (const [id, p] of entries()) {
       const o = quest(id).objective;
-      if (o.type === 'collect' && p.status === 'active' && o.enemy === enemy && Math.random() < o.chance) {
+      if (o.type === 'collect' && p.status === 'active' && o.enemy === enemy && Math.random() < (o.chance ?? 1)) {
         addItem(o.item);
         syncCollect(id);
         SFX.pickup();

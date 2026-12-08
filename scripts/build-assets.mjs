@@ -123,7 +123,11 @@ await propPack([
     'pillar', 'table_long', 'table_long_tablecloth_decorated_A', 'table_medium', 'table_medium_tablecloth', 'table_small_decorated_A', 'chair', 'stool',
     'barrel_large', 'barrel_small_stack', 'keg', 'keg_decorated', 'shelf_large', 'shelves', 'shelf_small_candles', 'candle_lit', 'candle_triple',
     'torch_mounted', 'banner_patternA_red', 'banner_shield_red', 'banner_thin_yellow', 'sword_shield', 'chest', 'chest_gold', 'coin_stack_medium',
-    'plate_food_A', 'plate_stack', 'bottle_A_labeled_green', 'bottle_B_brown', 'box_stacked', 'crates_stacked', 'trunk_medium_A', 'bed_decorated', 'stairs_wood']
+    'plate_food_A', 'plate_stack', 'bottle_A_labeled_green', 'bottle_B_brown', 'box_stacked', 'crates_stacked', 'trunk_medium_A', 'bed_decorated', 'stairs_wood',
+    // the barrow (a dungeon) and treasure
+    'floor_dirt_large', 'floor_tile_large_rocks', 'wall_broken', 'wall_cracked', 'wall_arched', 'wall_gated', 'column', 'pillar_decorated',
+    'rubble_large', 'rubble_half', 'torch_lit', 'sword_shield_broken', 'coin_stack_large', 'table_long_broken', 'candle_melted', 'bed_floor',
+    'barrel_small', 'trunk_large_A', 'keyring_hanging', 'banner_patternC_green', 'floor_tile_big_spikes']
     .map(n => [n, [`${SRC.dun}/${n}.gltf.glb`, `${SRC.dun}/${n}.glb`].find(f => fs.existsSync(f)) ?? `${SRC.dun}/${n}.gltf.glb`]),
   ...['rug_rectangle_A', 'rug_oval_A', 'shelf_B_large_decorated', 'cabinet_medium_decorated', 'armchair', 'bed_single_A', 'book_set',
     'table_medium_long', 'chair_A_wood', 'pictureframe_large_A'].map(n => [n, `${SRC.furn}/${n}.gltf`]),

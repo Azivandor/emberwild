@@ -16,7 +16,7 @@ A large open-world fantasy RPG that runs in the browser. The long-term goal incl
 - Building
 - Good-looking stylized graphics (polished indie quality, not photorealism)
 
-## Current state (v0.8)
+## Current state (v0.9)
 
 One region with a village (Ashvale), two goblin camps, a wolf den and ruins with a boss (Grukk, the Troll King).
 A four-step main quest from Elder Maren. Sword attack, fireball, potions, XP and levels, gold, death and respawn,
@@ -58,6 +58,14 @@ after Grukk for four more quests and ends there. Also new: an old watchtower to 
 tinted gear (Hollowsteel, Gloomweave, Fernhold kit) and the world map (M, or click the minimap): places appear once
 discovered, and known towns can be travelled to with a click. The minimap now follows the player. You wake in the
 nearest known town when you die. Trees and walls between the camera and the player dissolve.
+
+Phase 5 is complete (v0.9). Fifteen treasure chests (common, rare and gold epic ones; three hidden far from any road)
+and eight pages of the Ember Chronicle on stone lecterns are spread across the world (`src/data/treasure.json`,
+`src/game/treasure.ts`); press E to open or read. Iselde's side quest asks for all eight pages, and the journal keeps
+the pages read and counts the chests. The Old Barrow, north of the watchtower, is the first dungeon: a dark, torch-lit
+interior with four chambers where fighting is allowed (rooms with `combat`), skeletons, barrow guards and Odric, the
+Barrow King, behind them (Old Fenn's side quest). The Whispering Stones in the far south-east are a secret place.
+Saves are version 7 (adds `found`).
 
 Phase 1 (foundation) is done: TypeScript modules, content in JSON data files, chunk streaming, versioned saves,
 and an automated smoke test.
@@ -127,8 +135,9 @@ Each phase should leave the game playable.
 
 ### Phase 5: Exploration
 
-- Treasure chests, collectibles, hidden areas and secrets
-- Dungeons
+- [x] Treasure chests (15, three hidden) and collectible lore pages (the Ember Chronicle, with a side quest)
+- [x] Hidden places: the Whispering Stones, chests on the far peaks
+- [x] A first dungeon, the Old Barrow, with enemies indoors and a boss
 
 ### Phase 6: Crafting, then building
 

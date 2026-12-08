@@ -218,3 +218,8 @@ button.ghost { background: rgba(0,0,0,.3); color: #e8dcc2; border-color: rgba(21
 #worldmapCanvas { display: block; width: min(76vh, 88vw); height: min(76vh, 88vw); border-radius: 6px; border: 2px solid #6b5432; filter: sepia(.25) saturate(.9); }
 #worldmapHint { margin-top: 6px; text-align: center; }
 #worldmapClose { font: 13px system-ui, sans-serif; padding: 6px 12px; cursor: pointer; }
+#journalList details.lore summary { cursor: pointer; list-style: none; }
+#journalList details.lore summary::before { content: '▸ '; color: #d6b46a; }
+#journalList details.lore[open] summary::before { content: '▾ '; }
+#journalList details.lore p { margin: 6px 0 0; font-style: italic; }
+#journalList .jchests { margin-top: 12px; }

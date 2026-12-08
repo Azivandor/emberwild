@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { SFX } from '../audio/sfx';
 import { rnd } from '../core/math';
 import { scene } from '../engine/renderer';
-import { heightAt } from '../world/terrain';
+import { currentRoom, groundUnder } from '../world/interiors';
 import { cam } from './camera';
 import { spawnBurst } from './effects';
 import { nearestEnemy, enemies, type Enemy } from './enemies';
@@ -27,7 +27,7 @@ export function aimFrom(start: THREE.Vector3, range: number): THREE.Vector3 {
 }
 
 export function startAttack(): void {
-  if (state.indoors) return; // no fighting indoors
+  if (state.indoors && !currentRoom()?.combat) return; // no fighting in shops and inns
   if (player.dead || state.dialog || state.paused || player.attackT >= 0 || player.castT >= 0) return;
   const { kind } = currentWeapon();
   player.attackT = 0; player.attackHit = false;
@@ -133,7 +133,7 @@ export function updateProjectiles(dt: number): void {
     s.life -= dt;
     p.addScaledVector(s.vel, dt);
     if (s.kind !== 'bolt' && s.kind !== 'frost') { s.m.rotation.x += dt * 8; s.m.rotation.y += dt * 6; }
-    let done = s.life <= 0 || p.y < heightAt(p.x, p.z) + 0.1;
+    let done = s.life <= 0 || p.y < groundUnder(p.x, p.z) + 0.1;
     let hit: Enemy | null = null;
     if (!done) for (const e of enemies) {
       if (!e.dead && e.chest(c).distanceTo(p) < e.def.radius + 0.6 + (e.def.boss ? 0.8 : 0)) { hit = e; done = true; break; }

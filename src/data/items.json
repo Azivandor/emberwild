@@ -102,5 +102,10 @@
     "desc": "The rekindled flame of the last Ember shrine." },
 
   "cold_ember": { "name": "Cold ember", "type": "quest", "icon": "🧊", "value": 0, "desc": "A coal that burns blue and gives no heat. Iselde wants three." },
-  "spore_sample": { "name": "Glowing spores", "type": "quest", "icon": "🍄", "value": 0, "desc": "A pouch of violet spores. Captain Rowan wants five." }
+  "spore_sample": { "name": "Glowing spores", "type": "quest", "icon": "🍄", "value": 0, "desc": "A pouch of violet spores. Captain Rowan wants five." },
+  "barrow_crown": { "name": "Crown of the Old Watch", "type": "head", "icon": "👑", "armor": 8, "bonus": { "str": 2, "vit": 3 }, "rarity": "epic", "value": 500,
+    "model": { "file": "kaykit/Knight.glb", "node": "Knight_Helmet", "tint": "#ffd36a" }, "desc": "Captain Morrow's helm, gilded by his grieving men." },
+  "chronicle_circlet": { "name": "Aldwyn's circlet", "type": "head", "icon": "🎩", "armor": 4, "bonus": { "int": 4, "vit": 1 }, "spellPower": 0.15, "rarity": "epic", "value": 450,
+    "model": { "file": "kaykit/Mage.glb", "node": "Mage_Hat", "tint": "#ffd9a0" }, "desc": "Worn by the keeper of the Ember Chronicle." },
+  "ember_page": { "name": "Ember Chronicle page", "type": "quest", "icon": "📜", "value": 0, "desc": "A page in a careful old hand. Iselde would want to see these." }
 }
