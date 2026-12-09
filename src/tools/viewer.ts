@@ -36,7 +36,8 @@ async function main() {
     const g = await loader.loadAsync('models/kaykit/Skeleton_Minion.glb');
     g.scene.scale.setScalar(0.85); items.push({ name: 'Skeleton (scale)', obj: g.scene });
     for (const [key, m] of Object.entries(modelsJson as Record<string, { proc?: string; params?: Record<string, string | number> }>)) {
-      if (!m.proc) continue;
+      const focus = new URLSearchParams(location.search).get('focus'); // show just this one, close up
+      if (!m.proc || (focus && focus !== key)) continue;
       const c = buildCreature(m.proc, m.params);
       const mx = new THREE.AnimationMixer(c.model), clip = c.clips.find(k => k.name === anim) ?? c.clips[0];
       mx.clipAction(clip).play(); mixers.push(mx);
@@ -56,12 +57,16 @@ async function main() {
     const box = new THREE.Box3().setFromObject(obj), size = box.getSize(new THREE.Vector3());
     sizes[name] = [size.x, size.y, size.z].map(v => +v.toFixed(2));
     const x = (i % cols - (cols - 1) / 2) * gap, z = Math.floor(i / cols) * gap;
-    obj.position.set(x, 0, z); if (set === 'creatures') obj.rotation.y = 0.55; scene.add(obj);
+    obj.position.set(x, 0, z); if (set === 'creatures') obj.rotation.y = Number(new URLSearchParams(location.search).get('yaw') ?? 0.55); scene.add(obj);
     const l = font(name); l.position.set(x, -0.1, z + 1.3); l.rotation.x = -1; scene.add(l);
   });
   const rows = Math.ceil(items.length / cols);
   camera.position.set(0, cols * gap * 0.7, rows * gap + cols * gap * 0.6); camera.lookAt(0, 0, rows * gap / 2 - 1);
-  if (set === 'creatures') camera.position.set(0, 3.2, 10.5), camera.lookAt(0, 1.1, 0);
+  if (set === 'creatures') {
+    const close = items.length <= 2, h = close ? Math.max(...items.map(i => new THREE.Box3().setFromObject(i.obj).getSize(new THREE.Vector3()).y)) : 3;
+    if (close) camera.position.set(1.8, h * 0.9 + 0.6, h * 1.9 + 3), camera.lookAt(1.8, h * 0.45, 0);
+    else camera.position.set(0, 3.2, 10.5), camera.lookAt(0, 1.1, 0);
+  }
   const clock = new THREE.Clock();
   const loop = () => { requestAnimationFrame(loop); const dt = clock.getDelta(); for (const m of mixers) m.update(dt); renderer.render(scene, camera); };
   loop();
