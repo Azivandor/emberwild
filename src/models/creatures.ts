@@ -123,7 +123,17 @@ function golem(P: CreatureParams): Creature {
   add(torso, rock(0.42, 2), dark, [0, 0.12, 0], [1.25, 0.8, 1]);            // waist
   add(torso, new THREE.SphereGeometry(0.38, 6, 4), moss, [0.55, 1.42, -0.15], [1, 0.3, 0.9]);
   add(torso, new THREE.SphereGeometry(0.32, 6, 4), moss, [-0.35, 1.38, -0.4], [1.2, 0.3, 1]);
+  // a glowing crystal heart set in the chest, with a few chips of crystal breaking through the stone around it
+  add(torso, new THREE.OctahedronGeometry(0.3), eye, [0, 0.92, 0.62], [1, 1.3, 0.75]);
+  add(torso, rock(0.22, 31), dark, [0, 0.55, 0.6], [1.6, 0.6, 0.7]);  // stone ledge under the heart
+  for (const [p, r, h] of [[[0.42, 1.1, 0.5], [0.6, 0, -0.9], 0.26], [[-0.45, 0.75, 0.52], [0.5, 0, 1.0], 0.22], [[0.38, 0.55, 0.55], [0.9, 0, -0.5], 0.2], [[-0.3, 1.2, 0.5], [0.4, 0, 0.7], 0.18]] as [V3, V3, number][]) {
+    add(torso, new THREE.ConeGeometry(h * 0.3, h, 5), crystal, p, [1, 1, 1], r);
+  }
+  const light = mat(col(P.body, 0x7d8088).multiplyScalar(1.18));
+  add(torso, rock(0.3, 21), light, [0.35, 1.35, 0.35], [1.3, 0.5, 0.9]);   // lighter slabs across the chest
+  add(torso, rock(0.28, 23), light, [-0.4, 1.3, 0.38], [1.2, 0.5, 0.9]);
   const head = joint(torso, 'head', [0, 1.38, 0.5]);
+  add(head, new THREE.SphereGeometry(0.22, 6, 4), moss, [-0.08, 0.38, -0.05], [1.3, 0.3, 1.1]);
   add(head, rock(0.4, 9), stone, [0, 0.12, 0], [1.1, 0.85, 1]);
   add(head, new THREE.BoxGeometry(0.62, 0.14, 0.22), dark, [0, 0.26, 0.26], [1, 1, 1], [0.25, 0, 0]); // brow
   for (const s of [1, -1]) add(head, new THREE.OctahedronGeometry(0.09), eye, [0.15 * s, 0.13, 0.34]);
@@ -141,6 +151,8 @@ function golem(P: CreatureParams): Creature {
     const fore = joint(arm, s > 0 ? 'foreL' : 'foreR', [0, -0.88, 0], [-0.15, 0, -0.1 * s]);
     add(fore, rock(0.3, 15 + s), stone, [0, -0.3, 0], [1, 1.4, 1]);
     add(fore, rock(0.5, 17 + s, 1), stone, [0, -0.82, 0.06], [1.05, 0.95, 1.1]);
+    add(fore, new THREE.SphereGeometry(0.22, 6, 4), moss, [0.05 * s, -0.12, -0.12], [1.1, 0.35, 1.2], [0.3, 0, 0]);
+    add(fore, new THREE.ConeGeometry(0.09, 0.32, 5), crystal, [0.25 * s, -0.75, -0.25], [1, 1, 1], [-0.6, 0, -1.1 * s]);
   }
 
   const swing = (T: number, a: number) => (t: number) => Math.sin((t / T) * TAU) * a;
@@ -196,16 +208,17 @@ function beetle(P: CreatureParams): Creature {
   const leg = mat(col(P.legs, 0x4a3a2c));
   const rig = joint(model, 'rig');
   const body = joint(rig, 'body', [0, 0.78, 0]);
-  add(body, new THREE.SphereGeometry(0.72, 10, 7), under, [0, -0.05, -0.35], [0.95, 0.65, 1.25]);
+  const top = joint(body, 'shell'); // everything but the legs, so it can rock while the feet stay put
+  add(top, new THREE.SphereGeometry(0.72, 10, 7), under, [0, -0.05, -0.35], [0.95, 0.65, 1.25]);
   for (const s of [1, -1]) { // the two wing cases, split down the middle
-    add(body, new THREE.SphereGeometry(0.74, 10, 7, s > 0 ? 0 : Math.PI, Math.PI, 0, Math.PI * 0.62), shell, [0.03 * s, 0.02, -0.38], [0.98, 0.75, 1.3], [0, -Math.PI / 2, 0]);
+    add(top, new THREE.SphereGeometry(0.74, 10, 7, s > 0 ? 0 : Math.PI, Math.PI, 0, Math.PI * 0.62), shell, [0.03 * s, 0.02, -0.38], [0.98, 0.75, 1.3], [0, -Math.PI / 2, 0]);
   }
-  add(body, new THREE.SphereGeometry(0.5, 9, 6), shell, [0, 0.08, 0.52], [1, 0.75, 0.75]); // thorax
-  const head = joint(body, 'head', [0, 0.02, 0.9]);
+  add(top, new THREE.SphereGeometry(0.5, 9, 6), shell, [0, 0.08, 0.52], [1, 0.75, 0.75]); // thorax
+  const head = joint(top, 'head', [0, 0.02, 0.9]);
   add(head, new THREE.SphereGeometry(0.33, 8, 6), under, [0, 0, 0.1], [1.05, 0.8, 1]);
   rod(head, [0, 0.12, 0.25], [0, 0.55, 0.62], 0.13, 0.08, horn);   // the great horn, curving up
   rod(head, [0, 0.55, 0.62], [0, 0.95, 0.6], 0.08, 0.015, horn);
-  rod(body, [0, 0.5, 0.45], [0, 0.75, 0.95], 0.09, 0.015, horn);   // second horn from the thorax
+  rod(top, [0, 0.5, 0.45], [0, 0.75, 0.95], 0.09, 0.015, horn);   // second horn from the thorax
   for (const s of [1, -1]) {
     add(head, new THREE.SphereGeometry(0.07, 6, 4), eye, [0.22 * s, 0.1, 0.3]);
     const mand = joint(head, s > 0 ? 'mandL' : 'mandR', [0.16 * s, -0.1, 0.36]);
@@ -218,11 +231,14 @@ function beetle(P: CreatureParams): Creature {
   [0.55, 0.15, -0.3].forEach((z, i) => {
     for (const s of [1, -1]) {
       const name = `leg${s > 0 ? 'L' : 'R'}${i}`; legNames.push(name);
-      const hip = joint(body, name, [0.38 * s, -0.12, z], [0, (i - 1) * -0.35 * s, 0]);
-      rod(hip, [0, 0, 0], [0.68 * s, 0.32, 0], 0.11, 0.09, leg);
-      add(hip, new THREE.SphereGeometry(0.1, 6, 4), leg, [0.68 * s, 0.32, 0]);
-      const knee = joint(hip, name + 'k', [0.68 * s, 0.32, 0]);
-      rod(knee, [0, 0, 0], [0.38 * s, -0.98, 0], 0.09, 0.03, leg);
+      const hip = joint(body, name, [0.38 * s, -0.12, z], [0, (i - 1) * -0.6 * s, 0]);
+      rod(hip, [0, 0, 0], [0.55 * s, 0.4, 0], 0.11, 0.09, leg);            // thigh, up to a raised knee
+      add(hip, new THREE.SphereGeometry(0.105, 6, 4), leg, [0.55 * s, 0.4, 0]);
+      const knee = joint(hip, name + 'k', [0.55 * s, 0.4, 0]);
+      rod(knee, [0, 0, 0], [0.55 * s, -0.86, 0], 0.09, 0.05, leg);           // shin, out and down
+      add(knee, new THREE.SphereGeometry(0.06, 5, 4), leg, [0.55 * s, -0.86, 0]);
+      rod(knee, [0.55 * s, -0.86, 0], [0.78 * s, -1.0, 0], 0.05, 0.02, leg); // foot, resting on the ground
+      add(knee, new THREE.ConeGeometry(0.035, 0.14, 4), horn, [0.45 * s, -0.55, 0], [1, 1, 1], [0, 0, 0.9 * s]); // spur
     }
   });
 
@@ -236,6 +252,12 @@ function beetle(P: CreatureParams): Creature {
     m.body = { r: t => [0, Math.sin((t / T) * TAU) * 0.05, Math.sin((t / T) * TAU * 2) * 0.03], p: t => [0, Math.abs(Math.sin((t / T) * TAU)) * 0.04, 0] };
     return m;
   };
+  /** Body lunges forward by d(t) metres while the feet stay put: each leg turns back to match. */
+  const lunge = (d: (t: number) => number): Motion => {
+    const m: Motion = { body: { p: t => [0, 0, d(t)] } };
+    for (const name of legNames) { const s = name[3] === 'L' ? 1 : -1, reach = 1 - Number(name[4]) * 0.1; m[name] = { r: t => [0, s * d(t) / reach, 0] }; }
+    return m;
+  };
   const mand = (close: (t: number) => number): Motion => ({ mandL: { r: t => [0, -close(t), 0] }, mandR: { r: t => [0, close(t), 0] } });
   const clips = [
     makeClip(model, 'idle', 2, {
@@ -246,14 +268,15 @@ function beetle(P: CreatureParams): Creature {
     makeClip(model, 'walk', 0.7, gait(0.7, 0.32)),
     makeClip(model, 'run', 0.42, gait(0.42, 0.42)),
     makeClip(model, 'attack', 0.9, { // horn toss
-      body: { p: t => [0, 0, keys([[0, 0], [0.35, -0.2], [0.55, 0.45], [0.9, 0]])(t)], r: t => [keys([[0, 0], [0.35, 0.15], [0.55, -0.15], [0.9, 0]])(t), 0, 0] },
+      ...lunge(keys([[0, 0], [0.35, -0.15], [0.55, 0.3], [0.9, 0]])),
+      shell: { r: t => [keys([[0, 0], [0.35, 0.12], [0.55, -0.12], [0.9, 0]])(t), 0, 0] },
       head: { r: t => [keys([[0, 0], [0.35, 0.45], [0.55, -0.6], [0.9, 0]])(t), 0, 0] },
     }),
     makeClip(model, 'attack2', 0.8, { // bite
-      body: { p: t => [0, 0, keys([[0, 0], [0.3, 0.4], [0.8, 0]])(t)] },
+      ...lunge(keys([[0, 0], [0.3, 0.3], [0.8, 0]])),
       ...mand(keys([[0, -0.4], [0.25, -0.5], [0.35, 0.45], [0.8, 0]])),
     }),
-    makeClip(model, 'hit', 0.45, { body: { p: t => [0, 0, keys([[0, 0], [0.1, -0.2], [0.45, 0]])(t)], r: t => [keys([[0, 0], [0.1, -0.15], [0.45, 0]])(t), 0, 0] } }),
+    makeClip(model, 'hit', 0.45, { ...lunge(keys([[0, 0], [0.1, -0.15], [0.45, 0]])), shell: { r: t => [keys([[0, 0], [0.1, -0.15], [0.45, 0]])(t), 0, 0] } }),
     makeClip(model, 'death', 1.8, {
       rig: { r: t => [0, 0, keys([[0, 0], [0.25, -0.2], [0.9, Math.PI]])(t)], p: t => [0, keys([[0, 0], [0.45, 1.2], [0.9, 1.5]])(t), 0] },
       ...Object.fromEntries(legNames.map(n => [n + 'k', { r: (t: number) => [0, 0, keys([[0, 0], [1.2, (n[3] === 'L' ? 1 : -1) * -0.9]])(t)] as V3 }])),
