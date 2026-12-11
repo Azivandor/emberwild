@@ -34,7 +34,8 @@
       "tome_frost_bolt",
       "tome_thunderclap",
       "timber",
-      "stone"
+      "stone",
+      "fishing_rod"
     ]
   },
   "fernhold": {
@@ -54,7 +55,17 @@
       "mystic_cowl",
       "tome_frost_nova",
       "tome_flame_wave",
-      "tome_chain_lightning"
+      "tome_chain_lightning",
+      "fishing_rod"
+    ]
+  },
+  "angler": {
+    "name": "Tamsin's Tackle",
+    "greeting": "Rods, and the odd tip for free. The fish do the rest.",
+    "stock": [
+      "fishing_rod",
+      "grilled_silverfin",
+      "potion"
     ]
   }
 }

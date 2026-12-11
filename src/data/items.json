@@ -135,5 +135,18 @@
   "heartstone_amulet": { "name": "Heartstone amulet", "type": "trinket", "icon": "📿", "armor": 3, "bonus": { "vit": 3, "str": 1 }, "rarity": "epic", "value": 300, "desc": "A golem's heart, still beating slowly." },
 
   "timber": { "name": "Timber", "type": "material", "icon": "🪵", "value": 3, "desc": "Sawn logs. For building (B)." },
-  "stone": { "name": "Building stone", "type": "material", "icon": "🧱", "value": 3, "desc": "Squared blocks of stone. For building (B)." }
+  "stone": { "name": "Building stone", "type": "material", "icon": "🧱", "value": 3, "desc": "Squared blocks of stone. For building (B)." },
+
+  "fishing_rod": { "name": "Fishing rod", "type": "tool", "icon": "🎣", "value": 25, "desc": "Stand at the edge of a lake and press E to cast." },
+  "silverfin": { "name": "Silverfin", "type": "material", "icon": "🐟", "value": 4, "desc": "A common lake fish. Good grilled." },
+  "reed_pike": { "name": "Reed pike", "type": "material", "icon": "🐟", "value": 9, "rarity": "uncommon", "desc": "A long, toothy fish of deep water." },
+  "glowgill": { "name": "Glowgill", "type": "material", "icon": "🐠", "value": 14, "rarity": "uncommon", "desc": "Its gills glow faintly blue. Only bites at night." },
+  "gloom_eel": { "name": "Gloom eel", "type": "material", "icon": "🐍", "value": 16, "rarity": "rare", "desc": "A slippery black eel from the Gloomwood's waters." },
+  "ember_koi": { "name": "Ember koi", "type": "material", "icon": "🐡", "value": 120, "rarity": "epic", "desc": "A fish with scales like coals. Anglers tell stories about these. Collectors pay well." },
+  "old_boot": { "name": "Old boot", "type": "material", "icon": "🥾", "value": 1, "desc": "Not a fish." },
+  "grilled_silverfin": { "name": "Grilled silverfin", "type": "consumable", "food": true, "icon": "🍢", "heal": 45, "value": 8, "desc": "Restores 45 health." },
+  "pike_steak": { "name": "Pike steak", "type": "consumable", "food": true, "icon": "🍖", "heal": 90, "value": 18, "desc": "Restores 90 health." },
+  "glowgill_soup": { "name": "Glowgill soup", "type": "consumable", "food": true, "icon": "🥣", "mana": 90, "value": 26, "desc": "Restores 90 mana." },
+  "eel_skewer": { "name": "Eel skewer", "type": "consumable", "food": true, "icon": "🍡", "heal": 80, "mana": 40, "value": 30, "desc": "Restores 80 health and 40 mana." },
+  "anglers_stew": { "name": "Angler's stew", "type": "consumable", "food": true, "icon": "🍲", "heal": 150, "value": 24, "desc": "Restores 150 health." }
 }

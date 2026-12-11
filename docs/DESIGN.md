@@ -16,7 +16,7 @@ A large open-world fantasy RPG that runs in the browser. The long-term goal incl
 - Building
 - Good-looking stylized graphics (polished indie quality, not photorealism)
 
-## Current state (v0.12)
+## Current state (v0.13)
 
 One region with a village (Ashvale), two goblin camps, a wolf den and ruins with a boss (Grukk, the Troll King).
 A four-step main quest from Elder Maren. Sword attack, fireball, potions, XP and levels, gold, death and respawn,
@@ -92,7 +92,15 @@ A graphics pass (v0.12): `src/engine/postfx.ts` draws the scene into a multisamp
 half-resolution bloom (bright things glow, stronger at night), then tone mapping, a colour grade and a vignette.
 A Low setting on the title screen (saved as `emberwild-gfx` in localStorage) renders straight to the screen at pixel
 ratio 1 with smaller, harder shadows. The ground gets world-space colour blotches in its shader (`chunks.ts`); the
-water has swells, wave lines and sky reflection; `src/engine/motes.ts` drifts pollen by day and fireflies at night.
+water has swells, wave lines and sky reflection; `src/engine/motes.ts` shows fireflies at night (daytime pollen was removed in v0.13).
+
+Side activities started with fishing (v0.13, `src/game/fishing.ts`, `src/data/fishing.json`). With a fishing rod (an item
+of type `tool`) the player faces a lake from the shore and presses E: the float lands in the water, a fish bites after a
+few seconds (press E within the window to hook it), then a marker slides along a reel bar and E must land it in the green
+zone, whose width and speed depend on the fish. Which fish can bite depends on deep water, night and the Gloomwood.
+Fish are materials; they are cooked into food (consumables with `food: true`) at the `cooking` station: a built campfire,
+Tilda's kitchen, or Tamsin the Angler on the lake north of Ashvale, who sells rods and gives the side quest "A Line in
+the Water". Nothing new is saved beyond bag items.
 
 Phase 1 (foundation) is done: TypeScript modules, content in JSON data files, chunk streaming, versioned saves,
 and an automated smoke test.
@@ -139,7 +147,7 @@ Each phase should leave the game playable.
 - [x] Stylised water (depth colour, shore foam, glints), cartoon sky with clouds and stars, 12-minute day/night cycle (`src/engine/sky.ts`, `src/world/water.ts`)
 - [x] Scenery dissolves near the camera (`nearFade` in `src/engine/materials.ts`)
 - [ ] Textured terrain
-- [ ] Post-processing (bloom, ambient occlusion where affordable)
+- [x] Post-processing: bloom, colour grade, vignette, with a High/Low switch (v0.12; ambient occlusion not yet)
 
 ### Phase 3: Core RPG systems
 
@@ -170,6 +178,11 @@ Each phase should leave the game playable.
 
 - [x] Resource gathering and crafting recipes (herbs, ore, crystals, monster parts; alchemy and smithing)
 - [x] Building, scoped first to a player camp or house with snapping pieces (v0.11; later: storage chests, more piece styles, stairs and upper floors)
+
+### Phase 7: Side activities
+
+- [x] Fishing and cooking (v0.13)
+- [ ] More activities (ideas: a fish collection log, horse riding, card or dice game at the tavern, archery contest)
 
 ## Known risks
 

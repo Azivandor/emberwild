@@ -245,15 +245,15 @@ export function removePiece(b: Built): boolean {
 
 // ---- Beds and workbenches ----
 /** A bed or workbench within reach. */
-export function usableAt(p: { x: number; z: number }): { kind: 'bed' | 'workbench'; b: Built } | null {
+export function usableAt(p: { x: number; z: number }): { kind: 'bed' | 'workbench' | 'campfire'; b: Built } | null {
   if (state.indoors) return null;
   let best: Built | null = null, bd = 2.4;
   for (const b of state.builds) {
-    if (b.p !== 'bed' && b.p !== 'workbench') continue;
+    if (b.p !== 'bed' && b.p !== 'workbench' && b.p !== 'campfire') continue;
     const d = Math.hypot(p.x - b.x, p.z - b.z);
     if (d < bd) { bd = d; best = b; }
   }
-  return best ? { kind: best.p as 'bed' | 'workbench', b: best } : null;
+  return best ? { kind: best.p as 'bed' | 'workbench' | 'campfire', b: best } : null;
 }
 
 const inDanger = () => enemies.some(e => !e.dead && e.state === 'chase');

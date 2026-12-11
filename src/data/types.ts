@@ -81,7 +81,9 @@ export type Rarity = 'common' | 'uncommon' | 'rare' | 'epic';
 
 export interface ItemDef {
   name: string;
-  type: 'consumable' | 'tome' | 'quest' | 'material' | EquipSlot;
+  type: 'consumable' | 'tome' | 'quest' | 'material' | 'tool' | EquipSlot;
+  /** Consumables that are meals rather than potions. */
+  food?: boolean;
   /** Tomes: the spell they teach. */
   spell?: string;
   icon: string;
@@ -131,6 +133,27 @@ export interface ClassDef {
 /** Crafting (recipes.json): stations are opened from NPC menus; each recipe makes one of an item. */
 export interface RecipeDef { station: string; needs: Record<string, number>; gold?: number; count?: number }
 export interface RecipeFile { stations: Record<string, { name: string; greeting: string }>; recipes: Record<string, RecipeDef> }
+
+/** Fishing (fishing.json): how long bites take, and which fish bite where. */
+export interface FishDef {
+  /** Chance relative to the other fish that can bite here. */
+  weight: number;
+  /** Width of the green zone on the reel bar (0–1) and how fast the marker moves. */
+  zone: number;
+  speed: number;
+  /** Only in deep water, only at night, only in the Gloomwood. */
+  deep?: boolean;
+  night?: boolean;
+  gloom?: boolean;
+}
+export interface FishingFile {
+  /** Seconds before a bite: [min, max]. */
+  wait: [number, number];
+  /** Seconds to press E once the float dips. */
+  window: number;
+  /** Keyed by the item caught. */
+  fish: Record<string, FishDef>;
+}
 
 /** Gathering nodes in the wild (gathering.json): herbs, ore veins and crystals. */
 export interface NodeDef { item: string; verb: string; look: 'herb' | 'ore' | 'crystal' | 'log' | 'boulder'; color: string; count: [number, number] }

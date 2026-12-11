@@ -22,19 +22,21 @@ export function useItem(id: string): boolean {
   if (!def || def.type !== 'consumable' || player.dead || state.dialog) return false;
   if (itemCount(id) <= 0) { SFX.nope(); toast('', `No ${def.name.toLowerCase()}s left.`, 1); return false; }
   const at = player.pos.clone().setY(player.pos.y + 2.4);
+  if (!def.heal && !def.mana) return false;
+  const needHp = !!def.heal && state.hp < maxHp(), needMp = !!def.mana && state.mp < maxMp();
+  if (!needHp && !needMp) { toast('', def.heal ? 'Already at full health.' : 'Already at full mana.', 1); return false; }
   if (def.heal) {
-    if (state.hp >= maxHp()) { toast('', 'Already at full health.', 1); return false; }
     const heal = Math.min(maxHp() - state.hp, def.heal);
     state.hp += heal;
-    floatText(at, '+' + heal, 'heal');
+    if (heal > 0) floatText(at, '+' + heal, 'heal');
     spawnBurst(player.pos.clone().setY(player.pos.y + 1), 0x7dff8c, 1.6, 0.4);
-  } else if (def.mana) {
-    if (state.mp >= maxMp()) { toast('', 'Already at full mana.', 1); return false; }
+  }
+  if (def.mana) {
     const n = Math.min(maxMp() - state.mp, def.mana);
     state.mp += n;
-    floatText(at, '+' + Math.round(n) + ' mana', 'mana');
+    if (n > 0) floatText(at.clone().setY(at.y + (def.heal ? 0.5 : 0)), '+' + Math.round(n) + ' mana', 'mana');
     spawnBurst(player.pos.clone().setY(player.pos.y + 1), 0x6fa8ff, 1.6, 0.4);
-  } else return false;
+  }
   removeItem(id);
   SFX.potion();
   playerAction('use', 0.7);

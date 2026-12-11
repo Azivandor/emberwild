@@ -279,3 +279,10 @@ button.ghost { background: rgba(0,0,0,.3); color: #e8dcc2; border-color: rgba(21
 #journalList details.lore p { margin: 6px 0 0; font-style: italic; }
 #journalList .jchests { margin-top: 12px; }
 #title .links { display: flex; gap: 14px; justify-content: center; }
+#fishbar { position: absolute; bottom: 190px; left: 50%; transform: translateX(-50%); width: 320px; padding: 10px 14px 12px; background: rgba(28,20,12,.82); border: 2px solid #8a6a3a; border-radius: 8px; text-align: center; font: 14px system-ui, sans-serif; color: #f2e6cc; }
+#fishbar .ftitle { font: bold 16px Georgia, serif; color: #f3d36b; margin-bottom: 8px; }
+#fishbar .ftrack { position: relative; height: 18px; background: #3a2c1c; border: 1px solid #000; border-radius: 9px; overflow: hidden; }
+#fishbar .fzone { position: absolute; top: 0; bottom: 0; background: linear-gradient(#7fd36a, #3f9a3a); }
+#fishbar .fmark { position: absolute; top: -2px; bottom: -2px; width: 4px; margin-left: -2px; background: #fff; box-shadow: 0 0 6px #fff; }
+#fishbar .fhint { margin-top: 6px; font-size: 12px; opacity: .85; }
+#fishbar .fhint b { color: #f3d36b; }

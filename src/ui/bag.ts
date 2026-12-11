@@ -1,5 +1,5 @@
 import { SFX } from '../audio/sfx';
-import { CLASSES, ITEMS, RACES, SPELLS } from '../data';
+import { CLASSES, ITEMS, RACES, RECIPES, SPELLS } from '../data';
 import { assignSpell, learnSpell, SCHOOL_COLOR, SCHOOL_NAME, spellDamage, spellHeal } from '../game/spells';
 import { removeItem } from '../game/state';
 import type { Attr, EquipSlot, ItemDef } from '../data/types';
@@ -49,7 +49,8 @@ const el = (tag: string, cls = '', text = '') => { const e = document.createElem
 export function typeLine(it: ItemDef): string {
   if (it.type === 'weapon') return `${KIND_NAME[it.kind!]} weapon · ${WEAPON_KINDS[it.kind!].attr.toUpperCase()}`;
   if (it.type === 'tome') { const sp = SPELLS[it.spell!]; return `Tome · teaches ${SCHOOL_NAME[sp.school]} magic`; }
-  return ({ consumable: 'Potion', quest: 'Quest item', material: 'Crafting material', offhand: 'Off hand', head: 'Helmet', armor: 'Armour', trinket: 'Trinket' } as Record<string, string>)[it.type] ?? it.type;
+  if (it.type === 'consumable' && it.food) return 'Food';
+  return ({ consumable: 'Potion', tool: 'Tool', quest: 'Quest item', material: 'Crafting material', offhand: 'Off hand', head: 'Helmet', armor: 'Armour', trinket: 'Trinket' } as Record<string, string>)[it.type] ?? it.type;
 }
 
 export function statLines(it: ItemDef, compare?: ItemDef): HTMLElement[] {
@@ -136,13 +137,16 @@ export function renderBag(): void {
   const it = ITEMS[selected];
   const name = el('div', 'iname', it.name); name.style.color = RARITY_COLOR[rarityOf(selected)];
   info.append(name, el('div', 'itype', `${rarityOf(selected)} · ${typeLine(it)}`));
-  const worn = it.type !== 'consumable' && it.type !== 'tome' && it.type !== 'quest' && it.type !== 'material' ? state.equipped[it.type] : undefined;
+  const worn = it.type !== 'consumable' && it.type !== 'tome' && it.type !== 'quest' && it.type !== 'material' && it.type !== 'tool' ? state.equipped[it.type] : undefined;
   info.append(...statLines(it, worn ? ITEMS[worn] : undefined));
   if (worn) info.append(el('div', 'itype', `Instead of: ${ITEMS[worn].name}`));
-  const b = el('button', '', it.type === 'consumable' ? 'Use' : it.type === 'tome' ? 'Read' : 'Equip') as HTMLButtonElement;
+  const b = el('button', '', it.type === 'consumable' ? (it.food ? 'Eat' : 'Use') : it.type === 'tome' ? 'Read' : 'Equip') as HTMLButtonElement;
   b.id = 'itemAct';
   b.onclick = () => act(selected!);
-  if (it.type === 'material') info.append(el('div', 'itype', 'Used for crafting. Brann smiths; Ada and Iselde brew potions.'));
+  if (it.type === 'material') {
+    const cook = Object.values(RECIPES.recipes).some(r => r.station === 'cooking' && r.needs[selected!]);
+    info.append(el('div', 'itype', cook ? 'Cook it at a campfire, in Tilda\'s kitchen or at Tamsin\'s by the lake.' : 'Used for crafting. Brann smiths; Ada and Iselde brew potions.'));
+  } else if (it.type === 'tool') info.append(el('div', 'itype', it.desc ?? ''));
   else if (it.type !== 'quest') info.append(b);
 }
 

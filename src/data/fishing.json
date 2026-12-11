@@ -1,0 +1,12 @@
+{
+  "wait": [3, 9],
+  "window": 1.6,
+  "fish": {
+    "silverfin": { "weight": 60, "zone": 0.34, "speed": 0.9 },
+    "old_boot":  { "weight": 8,  "zone": 0.5,  "speed": 0.6 },
+    "reed_pike": { "weight": 30, "zone": 0.24, "speed": 1.3, "deep": true },
+    "glowgill":  { "weight": 30, "zone": 0.24, "speed": 1.2, "night": true },
+    "gloom_eel": { "weight": 45, "zone": 0.2,  "speed": 1.5, "gloom": true },
+    "ember_koi": { "weight": 3,  "zone": 0.13, "speed": 1.9, "night": true }
+  }
+}

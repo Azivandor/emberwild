@@ -509,6 +509,35 @@
         "gold": 160
       }
     },
+    "line_in_the_water": {
+      "title": "A Line in the Water",
+      "giver": "tamsin",
+      "side": true,
+      "objective": {
+        "type": "collect",
+        "item": "silverfin",
+        "count": 3
+      },
+      "text": "Catch three silverfin for Tamsin, at the lake north of Ashvale. You need a fishing rod. ({progress}/{count})",
+      "offer": [
+        "My back's seized up, and I promised the Ember Tankard a basket of silverfin by tonight.",
+        "Catch me three? You'll need a rod: I'll sell you one cheap. Ask me if you don't know how it's done."
+      ],
+      "progress": [
+        "Three silverfin. Face the water, press E to cast, and E again when the float dips."
+      ],
+      "complete": [
+        "Look at those! You've got the knack.",
+        "Here, have a bowl of my stew. And if you ever see a fish that glows like an ember... come and tell me first."
+      ],
+      "reward": {
+        "xp": 80,
+        "gold": 30,
+        "items": {
+          "anglers_stew": 1
+        }
+      }
+    },
     "herbs_for_ada": {
       "title": "Herbs for Ada",
       "giver": "ada",

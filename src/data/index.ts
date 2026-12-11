@@ -14,8 +14,9 @@ import roadsJson from './roads.json';
 import treasureJson from './treasure.json';
 import recipesJson from './recipes.json';
 import gatheringJson from './gathering.json';
+import fishingJson from './fishing.json';
 import buildingJson from './building.json';
-import type { SpellDef, ClassDef, EnemyDef, GatheringFile, ItemDef, PieceDef, LootTable, RecipeFile, ModelDef, NpcDef, PlaceDef, QuestFile, RaceDef, RoadDef, ShopDef, SpawnDef, TreasureFile } from './types';
+import type { SpellDef, ClassDef, EnemyDef, FishingFile, GatheringFile, ItemDef, PieceDef, LootTable, RecipeFile, ModelDef, NpcDef, PlaceDef, QuestFile, RaceDef, RoadDef, ShopDef, SpawnDef, TreasureFile } from './types';
 
 export const PLACES = placesJson as Record<string, PlaceDef>;
 export const ENEMIES = enemiesJson as unknown as Record<string, EnemyDef>;
@@ -33,6 +34,7 @@ export const ROADS = roadsJson as RoadDef[];
 export const TREASURE = treasureJson as unknown as TreasureFile;
 export const RECIPES = recipesJson as unknown as RecipeFile;
 export const GATHERING = gatheringJson as unknown as GatheringFile;
+export const FISHING = fishingJson as unknown as FishingFile;
 export const PIECES = (buildingJson as unknown as { pieces: Record<string, PieceDef> }).pieces;
 
 /** Model files that hold equipment meshes (all are preloaded). */
@@ -97,6 +99,7 @@ export function validateData(): void {
     if (!RECIPES.stations[r.station]) errors.push(`recipes.${id}: unknown station "${r.station}"`);
     for (const it of Object.keys(r.needs)) if (!ITEMS[it]) errors.push(`recipes.${id}: needs unknown item "${it}"`);
   }
+  for (const id of Object.keys(FISHING.fish)) if (!ITEMS[id]) errors.push(`fishing: unknown fish item "${id}"`);
   for (const [id, n] of Object.entries(GATHERING.nodes)) if (!ITEMS[n.item]) errors.push(`gathering.${id}: unknown item "${n.item}"`);
   for (const [id, p] of Object.entries(PIECES)) for (const it of Object.keys(p.cost)) if (!ITEMS[it]) errors.push(`building.${id}: costs unknown item "${it}"`);
   if (errors.length) throw new Error('Content errors:\n' + errors.join('\n'));

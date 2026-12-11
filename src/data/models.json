@@ -181,6 +181,20 @@
       "Throwable"
     ]
   },
+  "npc_angler": {
+    "file": "kaykit/Rogue_Hooded.glb",
+    "clips": "kaykit/anims.glb",
+    "profile": "kaykit",
+    "scale": 0.9,
+    "tint": "#9fc0cf",
+    "hide": [
+      "Knife_Offhand",
+      "1H_Crossbow",
+      "2H_Crossbow",
+      "Knife",
+      "Throwable"
+    ]
+  },
   "shade": {
     "file": "quaternius/Ghost.glb",
     "profile": "flyer",

@@ -102,6 +102,10 @@
         "rest": 10
       },
       {
+        "label": "Can I use your kitchen?",
+        "craft": "cooking"
+      },
+      {
         "label": "Heard any rumours?",
         "say": [
           "Travellers say the old ruins in the northeast were a temple once. Some say there's more under the stones than skeletons.",
@@ -322,6 +326,47 @@
         "say": [
           "Shades are quick but fragile. Fire makes them scream. Sporelings are slow, so don't stand still next to one.",
           "If you need to get home fast, the map's your friend. Once you know a town, you can find your way back in a blink. Press M."
+        ]
+      }
+    ]
+  },
+  "tamsin": {
+    "name": "Tamsin the Angler",
+    "model": "npc_angler",
+    "x": -17,
+    "z": -65,
+    "facing": -2.36,
+    "idle": [
+      "Shh. You'll scare them. ...No, that's fine, they weren't biting anyway."
+    ],
+    "menu": [
+      {
+        "label": "Could you use a hand?",
+        "quest": "line_in_the_water"
+      },
+      {
+        "label": "Show me your tackle",
+        "shop": "angler"
+      },
+      {
+        "label": "Can I cook my catch here?",
+        "craft": "cooking"
+      },
+      {
+        "label": "How do I fish?",
+        "say": [
+          "Get yourself a rod. I sell them, so does Hollis. Then stand at the water's edge, face the lake and press E to cast.",
+          "Watch the float. When it dips and splashes, press E straight away to hook the fish. Too slow and it's gone.",
+          "Then the hard part: a marker slides along your line. Press E again while it's in the green, and the fish is yours."
+        ]
+      },
+      {
+        "label": "Any tips?",
+        "say": [
+          "Silverfin bite anywhere. Reed pike like it deep: cast where the water's dark.",
+          "Glowgill only come up at night. Their gills shine like little lanterns.",
+          "There are eels in the Gloomwood's black pools. Slippery things, and the green's small.",
+          "And the ember koi... red-gold, glowing like a coal. My gran swore she caught one, on a night with no moon. Nobody's seen one since."
         ]
       }
     ]

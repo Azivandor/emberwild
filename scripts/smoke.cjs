@@ -278,6 +278,68 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
     check(await g(() => window.__game.state.hp === window.__game.state.hp && window.__game.state.hp > 5), 'sleeping in your bed heals you');
     check(await g(() => { const G = window.__game; G.openCraft('workbench'); const ok = document.querySelectorAll('#craftList .shoprow').length > 10; return ok; }), 'your workbench can make every recipe');
     await page.keyboard.press('Escape'); await page.waitForTimeout(200);
+    await g(([i, j]) => { const G = window.__game; G.placePiece({ p: 'campfire', x: i * 4 + 9, z: j * 4 + 6, r: 0 }); G.player.pos.set(i * 4 + 10, G.groundAt(i * 4 + 10, j * 4 + 6.5), j * 4 + 6.5); }, [site.i, site.j]);
+    await page.waitForTimeout(400);
+    check((await page.textContent('#prompt')).includes('cook at your campfire'), 'the prompt offers to cook at your campfire');
+    await page.keyboard.press('KeyE'); await page.waitForTimeout(200);
+    check(await page.isVisible('#craft') && (await page.textContent('#craftName')) === 'Cooking', 'your campfire opens the cooking window');
+    await page.keyboard.press('Escape'); await page.waitForTimeout(200);
+
+    // --- Fishing and cooking ---
+    const toShore = () => g(() => { const G = window.__game; G.state.indoors = null; G.player.pos.set(-18.5, G.heightAt(-18.5, -68), -68); G.player.facing = -2.36; G.player.lastHurt = -99; });
+    await g(() => { delete window.__game.state.inventory.fishing_rod; delete window.__game.state.inventory.silverfin; });
+    await toShore(); await page.waitForTimeout(600);
+    check(await g(() => !window.__game.fishSpot(window.__game.player.pos, window.__game.player.facing)), 'you cannot fish without a rod');
+    await g(() => window.__game.talkTo('tamsin')); await pick('Could you use'); await pick('I will do it'); await closeDialogs();
+    check(await quest('line_in_the_water') === 'active', 'Tamsin offers the fishing side quest');
+    await g(() => { window.__game.state.gold = 100; window.__game.talkTo('tamsin'); }); await pick('Show me your tackle');
+    check(await page.isVisible('#shop'), "Tamsin's tackle opens her shop");
+    await page.dblclick('#buy_fishing_rod'); await page.keyboard.press('Escape'); await page.waitForTimeout(200);
+    check(await g(() => window.__game.state.inventory.fishing_rod === 1 && window.__game.state.gold < 100), 'you can buy a fishing rod');
+    await toShore(); await page.waitForTimeout(500);
+    check((await page.textContent('#prompt')).includes('cast your line'), 'facing the lake with a rod offers to cast');
+    await page.keyboard.press('KeyE');
+    await page.waitForFunction(() => window.__game.fishing.phase === 'wait', null, { timeout: 20000 }).catch(() => {});
+    check(await g(() => window.__game.fishing.on && window.__game.fishing.phase === 'wait'), 'casting puts the float in the water');
+    // a bite left too long gets away, and the line stays in for another
+    await g(() => { window.__game.fishing.wait = 0; });
+    await page.waitForFunction(() => window.__game.fishing.phase === 'bite', null, { timeout: 20000 }).catch(() => {});
+    check(await g(() => !!window.__game.fishing.fish), 'a fish bites');
+    await page.waitForFunction(() => window.__game.fishing.phase === 'wait', null, { timeout: 30000 }).catch(() => {});
+    check(await g(() => window.__game.fishing.on && window.__game.fishing.phase === 'wait'), 'too slow, and the fish gets away (the line stays in)');
+    const landOne = async (hit = true) => {
+      await g(() => { window.__game.fishing.wait = 0; });
+      await page.waitForFunction(() => window.__game.fishing.phase === 'bite', null, { timeout: 20000 });
+      await g(() => { window.__game.fishing.fish = 'silverfin'; });
+      await page.keyboard.press('KeyE'); await page.waitForTimeout(150);
+      await g(h => { const f = window.__game.fishing; f.marker = h ? f.zoneAt + f.zone / 2 : (f.zoneAt > 0.5 ? 0.02 : 0.98); f.dir = 0; }, hit);
+      await page.keyboard.press('KeyE'); await page.waitForTimeout(150);
+    };
+    await landOne(false);
+    check(await g(() => !window.__game.fishing.on && !window.__game.state.inventory.silverfin), 'missing the green zone loses the fish');
+    for (let i = 0; i < 3; i++) {
+      await toShore(); await page.waitForTimeout(150);
+      await page.keyboard.press('KeyE');
+      await page.waitForFunction(() => window.__game.fishing.phase === 'wait', null, { timeout: 20000 });
+      await landOne(true);
+    }
+    check(await g(() => window.__game.state.inventory.silverfin === 3 && !window.__game.fishing.on), 'reeling in on the green lands the fish');
+    check(await quest('line_in_the_water') === 'ready', 'three silverfin complete the fishing quest');
+    await shot('19-fishing');
+    await page.keyboard.press('KeyE');
+    await page.waitForFunction(() => window.__game.fishing.phase === 'wait', null, { timeout: 20000 });
+    await g(() => { window.__game.keys.KeyW = true; }); await page.waitForTimeout(800); await g(() => { window.__game.keys.KeyW = false; });
+    check(await g(() => !window.__game.fishing.on), 'walking away reels the line in');
+    check(await g(() => { const G = window.__game;
+      const c = id => { let n = 0; for (let k = 0; k < 400; k++) if (G.pickFish(G.player.pos) === id) n++; return n; };
+      return c('gloom_eel') === 0; }), 'gloom eels do not bite outside the Gloomwood');
+    await talkAll('tamsin');
+    check(await quest('line_in_the_water') === 'done' && await g(() => window.__game.state.inventory.anglers_stew === 1), 'Tamsin takes the fish and gives a stew');
+    await g(() => { const G = window.__game; G.state.inventory.silverfin = 1; G.talkTo('tamsin'); }); await pick('Can I cook');
+    check((await page.textContent('#craftName')) === 'Cooking', 'Tamsin lets you cook');
+    check(await g(() => window.__game.craft('grilled_silverfin') && window.__game.state.inventory.grilled_silverfin === 1 && !window.__game.state.inventory.silverfin), 'grilling a silverfin');
+    await page.keyboard.press('Escape'); await page.waitForTimeout(200);
+    check(await g(() => { const G = window.__game; G.state.hp = 10; return G.useItem('anglers_stew') && G.state.hp > 100 && !G.state.inventory.anglers_stew; }), 'eating the stew heals you');
 
     // --- Save and reload ---
     await g(() => window.__game.writeSave());
@@ -286,7 +348,7 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
     check(await quest('troll_king') === 'done', 'progress survives a reload');
     check(await g(() => window.__game.enemies.find(e => e.unique === 'grukk').dead), 'killed boss stays dead after reload');
     check(await g(() => ['ashvale_mill', 'page_8', 'barrow_crypt'].every(id => window.__game.state.found.includes(id))), 'opened chests and read pages survive a reload');
-    check(await g(() => window.__game.state.builds.length === 7 && !!window.__game.homePoint() && !!window.__game.usableAt(window.__game.homePoint())), 'what you built survives a reload');
+    check(await g(() => window.__game.state.builds.length === 8 && !!window.__game.homePoint() && !!window.__game.usableAt(window.__game.homePoint())), 'what you built survives a reload');
     await page.waitForTimeout(500);
     await shot('4-end');
 
@@ -359,8 +421,13 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
     await page.waitForTimeout(500);
     // aim straight at the nearest camp goblin (they wander)
     await g(() => { const G = window.__game, p = G.player.pos; G.enemies.filter(e => e.type === 'goblin' && Math.hypot(e.home.x + 86, e.home.z - 82) < 8).forEach(e => e.reset()); const gob = G.enemies.filter(e => e.type === 'goblin' && !e.dead).sort((a, b) => a.pos.distanceTo(p) - b.pos.distanceTo(p))[0]; G.cam.yaw = Math.atan2(-(gob.pos.x - p.x), -(gob.pos.z - p.z)); });
-    await page.keyboard.press('Digit2');
-    await page.waitForFunction(() => window.__game.enemies.some(e => e.type === 'goblin' && e.slowT > 0), null, { timeout: 6000 }).catch(() => {});
+    // goblins wander, so re-aim and try again a couple of times if the bolt misses
+    for (let tries = 0; tries < 3 && !(await g(() => window.__game.enemies.some(e => e.type === 'goblin' && e.slowT > 0))); tries++) {
+      await g(() => { const G = window.__game, p = G.player.pos; G.state.mp = 999; for (const k in G.cooldowns) G.cooldowns[k] = 0;
+        const gob = G.enemies.filter(e => e.type === 'goblin' && !e.dead).sort((a, b) => a.pos.distanceTo(p) - b.pos.distanceTo(p))[0]; G.cam.yaw = Math.atan2(-(gob.pos.x - p.x), -(gob.pos.z - p.z)); });
+      await page.keyboard.press('Digit2');
+      await page.waitForFunction(() => window.__game.enemies.some(e => e.type === 'goblin' && e.slowT > 0), null, { timeout: 6000 }).catch(() => {});
+    }
     check(await g(() => window.__game.enemies.some(e => e.type === 'goblin' && e.slowT > 0)), 'frost bolt slows a goblin');
     await g(() => { const G = window.__game; G.state.mp = 999; });
     await page.waitForTimeout(1000); // let the angry goblins bunch up

@@ -5,7 +5,8 @@ import { nearestNpc } from '../game/npcs';
 import { doorAt } from '../world/interiors';
 import { treasureAt } from '../game/treasure';
 import { nodeAt } from '../game/gathering';
-import { usableAt } from '../game/building';
+import { build, usableAt } from '../game/building';
+import { fishing, fishSpot } from '../game/fishing';
 import { player } from '../game/player';
 import { trackedQuest } from '../game/quests';
 import { CLASSES, ITEMS, RACES } from '../data';
@@ -68,7 +69,8 @@ export function updateHUD(dt: number): void {
   const own = free && !npc && !loot ? usableAt(player.pos) : null;
   const node = free && !npc && !loot && !own ? nodeAt(player.pos) : null;
   const door = free && !npc && !loot && !own && !node ? doorAt(player.pos) : null;
-  const action = npc ? `talk to ${npc.def.name}` : loot ? (loot.kind === 'chest' ? 'open the chest' : 'read the page') : own ? (own.kind === 'bed' ? 'sleep in your bed' : 'use your workbench') : node ? `${node.def.verb} ${ITEMS[node.def.item].name.toLowerCase()}` : door ? (door.exit ? 'go outside' : `enter ${door.room.name}`) : '';
+  const fish = free && !npc && !loot && !own && !node && !door && !fishing.on && !build.on ? fishSpot(player.pos, player.facing) : null;
+  const action = npc ? `talk to ${npc.def.name}` : loot ? (loot.kind === 'chest' ? 'open the chest' : 'read the page') : own ? (own.kind === 'bed' ? 'sleep in your bed' : own.kind === 'campfire' ? 'cook at your campfire' : 'use your workbench') : node ? `${node.def.verb} ${ITEMS[node.def.item].name.toLowerCase()}` : door ? (door.exit ? 'go outside' : `enter ${door.room.name}`) : fish ? 'cast your line' : fishing.on && fishing.phase === 'bite' ? 'hook the fish!' : '';
   const prompt = $('prompt');
   prompt.classList.toggle('hidden', !action);
   if (action && prompt.dataset.text !== action) {

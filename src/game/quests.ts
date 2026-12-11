@@ -49,7 +49,7 @@ function completeQuest(id: string): void {
   if (r) {
     state.gold += r.gold ?? 0;
     for (const [item, n] of Object.entries(r.items ?? {})) addItem(item, n);
-    const parts = [r.xp && `+${r.xp} XP`, r.gold && `+${r.gold} gold`, ...Object.entries(r.items ?? {}).map(([i, n]) => `+${n} ${i}${n > 1 ? 's' : ''}`)].filter(Boolean);
+    const parts = [r.xp && `+${r.xp} XP`, r.gold && `+${r.gold} gold`, ...Object.entries(r.items ?? {}).map(([i, n]) => `+${n} ${ITEMS[i]?.name ?? i}`)].filter(Boolean);
     SFX.quest();
     toast('Quest complete!', parts.join(' · '), 3.2);
     if (r.xp) gainXp(r.xp);

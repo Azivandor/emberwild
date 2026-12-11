@@ -1,5 +1,52 @@
 [
   {
+    "version": "0.13",
+    "title": "Gone Fishing",
+    "intro": "You can now fish in the lakes and cook what you catch.",
+    "sections": [
+      {
+        "heading": "How to fish",
+        "items": [
+          "Buy a **fishing rod** from Tamsin the Angler at the lake just north of Ashvale. Hollis and Wren sell them too.",
+          "Stand at the water's edge, face the lake and press **E** to cast.",
+          "Watch the float. When it dips and splashes, press **E** quickly to hook the fish.",
+          "A marker slides along a bar. Press **E** (or click) while it is in the **green** to land the fish. Miss, and it slips away.",
+          "Walking off, jumping or getting hit reels your line in."
+        ]
+      },
+      {
+        "heading": "What's biting",
+        "items": [
+          "**Silverfin**: anywhere. **Reed pike**: in deep, dark water.",
+          "**Glowgill**: only at night.",
+          "**Gloom eels**: in the Gloomwood's black pools.",
+          "**Ember koi**: a legend. Some say they bite on dark nights. Collectors pay a fortune.",
+          "And sometimes an old boot."
+        ]
+      },
+      {
+        "heading": "Cooking",
+        "items": [
+          "Cook fish at a **campfire you built**, in **Tilda's kitchen** at the Ember Tankard, or at **Tamsin's** by the lake.",
+          "Grilled silverfin, pike steak, glowgill soup (mana), eel skewers (health and mana) and Angler's stew (lots of health).",
+          "Eat food from your bag, like a potion."
+        ]
+      },
+      {
+        "heading": "New side quest",
+        "items": [
+          "**A Line in the Water**: Tamsin needs three silverfin for the tavern."
+        ]
+      },
+      {
+        "heading": "Also",
+        "items": [
+          "Removed the pale specks that floated in the air by day. The fireflies at night stay."
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.12",
     "title": "New Goblins and Prettier World",
     "intro": "The goblins have a whole new look, and the world got a graphics upgrade.",

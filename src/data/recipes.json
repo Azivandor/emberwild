@@ -2,6 +2,7 @@
   "stations": {
     "alchemy": { "name": "Alchemy", "greeting": "Herbs from the meadows, a little patience, and a clean pot." },
     "workbench": { "name": "Your workbench", "greeting": "Your own tools and your own bench: everything you know how to make." },
+    "cooking": { "name": "Cooking", "greeting": "A fire, a pan, and whatever you pulled out of the water." },
     "smithing": { "name": "Smithing", "greeting": "Bring me the stuff and I'll put it on the anvil. Small fee for the coal." }
   },
   "recipes": {
@@ -18,6 +19,12 @@
     "chitin_mail":       { "station": "smithing", "needs": { "beetle_chitin": 6, "iron_ore": 3 }, "gold": 30 },
     "crystal_blade":     { "station": "smithing", "needs": { "crystal_shard": 3, "iron_ore": 3 }, "gold": 40 },
     "shardglass_staff":  { "station": "smithing", "needs": { "crystal_shard": 4, "moonpetal": 2 }, "gold": 40 },
-    "heartstone_amulet": { "station": "smithing", "needs": { "golem_heart": 1, "crystal_shard": 2 }, "gold": 60 }
+    "heartstone_amulet": { "station": "smithing", "needs": { "golem_heart": 1, "crystal_shard": 2 }, "gold": 60 },
+
+    "grilled_silverfin": { "station": "cooking",  "needs": { "silverfin": 1 } },
+    "pike_steak":        { "station": "cooking",  "needs": { "reed_pike": 1 } },
+    "glowgill_soup":     { "station": "cooking",  "needs": { "glowgill": 1, "moonpetal": 1 } },
+    "eel_skewer":        { "station": "cooking",  "needs": { "gloom_eel": 1, "redcap": 1 } },
+    "anglers_stew":      { "station": "cooking",  "needs": { "silverfin": 2, "reed_pike": 1, "redcap": 1 } }
   }
 }

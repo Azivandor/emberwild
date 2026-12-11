@@ -8,6 +8,7 @@ import { advanceDialog, choose } from './dialog';
 import { closeShop, shopOpen } from '../ui/shop';
 import { closeCraft, craftOpen } from '../ui/craft';
 import { gather, nodeAt } from './gathering';
+import { fishAction, fishing, fishSpot, startFishing } from './fishing';
 import { build, placeTarget, removeTarget, rotatePiece, selectPiece, sleep, toggleBuild, usableAt } from './building';
 import { openCraft } from '../ui/craft';
 import { closeJournal, journalOpen, openJournal } from '../ui/journal';
@@ -29,10 +30,11 @@ function tryTalk() {
   const t = treasureAt(player.pos);
   if (t) { openTreasure(t.id); return; }
   const u = usableAt(player.pos);
-  if (u) { if (u.kind === 'bed') sleep(); else openCraft('workbench'); return; }
+  if (u) { if (u.kind === 'bed') sleep(); else openCraft(u.kind === 'campfire' ? 'cooking' : 'workbench'); return; }
   const g = nodeAt(player.pos);
   if (g) { gather(g.id); return; }
   const door = doorAt(player.pos);
+  if (!door && fishSpot(player.pos, player.facing)) { startFishing(); return; }
   if (door) useDoor(door, player, (yaw, inside) => { cam.yaw = yaw; cam.pitch = inside ? 0.6 : 0.35; });
 }
 
@@ -70,7 +72,7 @@ export function initInput(): void {
     if (digit >= 0) castSlot(digit);
     if (e.code === 'KeyR') useItem('potion');
     if (e.code === 'KeyF') useItem('mana_potion');
-    if (e.code === 'KeyE') tryTalk();
+    if (e.code === 'KeyE') { if (fishing.on) fishAction(); else tryTalk(); }
   });
   addEventListener('keyup', e => { keys[e.code] = false; });
   addEventListener('blur', () => { for (const k in keys) keys[k] = false; cam.drag = false; });
@@ -86,7 +88,7 @@ export function initInput(): void {
         // Pointer lock can be refused (for example inside some iframes); right-drag still works then.
         try { const p = canvas.requestPointerLock() as unknown as Promise<void> | undefined; p?.catch?.(() => {}); } catch { /* refused */ }
       }
-      if (build.on) placeTarget(); else startAttack();
+      if (build.on) placeTarget(); else if (fishing.on && fishing.phase !== 'wait') fishAction(); else startAttack();
     } else if (e.button === 2) {
       if (locked) castSlot(0); else cam.drag = true;
     }

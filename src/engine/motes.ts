@@ -3,7 +3,7 @@ import { scene } from './renderer';
 import { groundAt } from '../world/interiors';
 
 /**
- * Little specks of life around the player: drifting pollen in daylight, blinking fireflies at night.
+ * Blinking fireflies around the player at night (nothing by day; they fade in at dusk).
  * One small point cloud that wraps around the player, so it costs almost nothing.
  */
 const N = 160, BOX = 36, HALF_BOX = BOX / 2;
@@ -21,8 +21,8 @@ void main() {
   vec4 mv = modelViewMatrix * vec4(p, 1.0);
   gl_Position = projectionMatrix * mv;
   float blink = 0.3 + 0.7 * smoothstep(-0.2, 1.0, sin(uTime * (1.2 + s * 1.5) + s * 60.0));
-  vGlow = mix(0.6, blink, uNight);
-  float size = mix(0.07, 0.2, uNight);
+  vGlow = blink;
+  float size = 0.2;
   gl_PointSize = min(size * uScale / -mv.z, 14.0);
   vGlow *= smoothstep(1.5, 4.0, -mv.z); // none right in front of the camera
 }`;
@@ -33,10 +33,8 @@ varying float vGlow;
 void main() {
   vec2 d = gl_PointCoord - 0.5;
   float a = 1.0 - smoothstep(0.1, 0.5, length(d));
-  vec3 day = vec3(1.0, 0.95, 0.75);
-  vec3 fly = vec3(2.6, 3.4, 0.9);          // brighter than white, so the glow picks it up
-  vec3 col = mix(day, fly, uNight) * vGlow;
-  gl_FragColor = vec4(col, a * vGlow * uFade * mix(0.55, 1.0, uNight));
+  vec3 col = vec3(2.6, 3.4, 0.9) * vGlow;   // brighter than white, so the glow picks it up
+  gl_FragColor = vec4(col, a * vGlow * uFade * uNight);
 }`;
 
 const uniforms = { uTime: { value: 0 }, uNight: { value: 0 }, uScale: { value: 600 }, uFade: { value: 1 } };
@@ -65,7 +63,7 @@ export function updateMotes(dt: number, time: number, at: THREE.Vector3, night: 
     for (let i = 0; i < N; i++) seed[i] = Math.random();
     geo.attributes.aSeed.needsUpdate = true;
   }
-  points.visible = !indoors;
+  points.visible = !indoors && uniforms.uNight.value > 0.02;
   if (indoors) { placed = false; return; }
   if (!placed) { for (let i = 0; i < N; i++) place(i, at.x, at.z); placed = true; geo.attributes.position.needsUpdate = true; }
   // specks that fall too far behind wrap round to the far side, so the cloud follows the player
