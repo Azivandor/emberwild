@@ -15,7 +15,7 @@ The owner is not a programmer: explain changes in plain language, and keep the g
 - `src/engine/assets.ts`: loads `public/models/*.glb` once at start-up (behind the loading bar) and hands out copies: `cloneModel`, `prop`, `propParts` (for instancing), `propSize`.
 - `src/models/characters.ts`: `Character`, an animated model with `play('walk' | 'attack' | ...)`. Animation names per model family are in `PROFILES`. KayKit hero faces are softened at load time by `src/models/faces.ts`. `src/data/models.json` lists each model: file, scale, tint, glow, see-through `opacity` (ghosts), hidden parts, things attached to bones. Profiles: `kaykit`, `quaternius`, `animal`, `flyer` (Quaternius flying monsters), `creature` (monsters built in code by `src/models/creatures.ts`).
 - `src/game/`: player, enemies, combat, items and pickups, treasure (chests and lore pages), gathering (herbs, ore, crystals, logs, boulders), building (player-built pieces and build mode), quests, NPCs, dialogue, progression, camera, input, state, saves.
-- `src/ui/`: DOM helpers, HUD, floating labels, character creation (`create.ts`), bag and character panel (`bag.ts`), shop window (`shop.ts`), crafting window (`craft.ts`), quest journal (`journal.ts`), the minimap around the player (`minimap.ts`) and the world map with discovery and fast travel (`worldmap.ts`); both draw from one picture of the world made at start-up (`mapimage.ts`).
+- `src/ui/`: DOM helpers, HUD, floating labels, character creation (`create.ts`), bag and character panel (`bag.ts`), shop window (`shop.ts`), crafting window (`craft.ts`), update log (`updates.ts`), quest journal (`journal.ts`), the minimap around the player (`minimap.ts`) and the world map with discovery and fast travel (`worldmap.ts`); both draw from one picture of the world made at start-up (`mapimage.ts`).
 - `scripts/smoke.cjs`: automated playthrough. `scripts/deploy.py`: uploads `dist/` to Hugging Face.
 
 ## Adding content
@@ -53,6 +53,10 @@ The owner is not a programmer: explain changes in plain language, and keep the g
 ## Testing
 
 `npm run build && npm run smoke` must pass before committing gameplay changes. The smoke test uses the preinstalled Playwright and headless Chromium with SwiftShader. Headless WebGL runs at about 8 fps and game time is capped per frame, so in-game timers run about 2.5 times slower than real time there; frame rate there says nothing about real hardware. Set `SMOKE_SHOTS=<dir>` to save screenshots, then look at them.
+
+## Update log
+
+Players see what changed in an update log on the title screen (`src/ui/updates.ts`, styled as a wooden log). It opens by itself once per new update. Before deploying a release, add an entry at the top of `src/data/updates.json` (`version`, `title`, `intro`, `sections` with `heading` and `items`; `**bold**` works) written for players, in plain words, and bump `package.json` to match. Leave out developer details (branches, tests).
 
 ## Deploy
 

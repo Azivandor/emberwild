@@ -1,0 +1,36 @@
+[
+  {
+    "version": "0.11",
+    "title": "Build Your Own Home",
+    "intro": "You can now build your own house.",
+    "sections": [
+      {
+        "heading": "How to build",
+        "items": [
+          "Press **B** anywhere outdoors, away from towns and landmarks.",
+          "A see-through copy of the piece appears in front of you and snaps to a grid. Green means it fits; red means it doesn't, and the bar tells you why.",
+          "Click to build it. **R** turns it, **X** takes a piece down and gives back its materials, and **B** leaves build mode.",
+          "Pick a piece with keys 1–0 or by clicking it in the bar."
+        ]
+      },
+      {
+        "heading": "The 10 pieces",
+        "items": [
+          "**Floor:** wooden planks on a stone base. You walk on top of it, even on sloping ground.",
+          "**Walls:** a stone wall, a doorway with its door swung open, and a wall with a window.",
+          "**Roof:** sloped, with a ridge you can turn with R. It must sit next to a wall or another roof. When you step inside, the roofs nearby disappear so you can see in.",
+          "**Fence, campfire and torch:** fires light up the area at night.",
+          "**Bed:** sleep in it to heal fully and wake at dawn. After you die, you wake beside it instead of in a town. It shows on the world map as \"Your camp\", and you can click that to travel home.",
+          "**Workbench:** makes every recipe in the game, with no gold fee."
+        ]
+      },
+      {
+        "heading": "Materials",
+        "items": [
+          "**Timber** comes from fallen logs and **stone** from boulders. Both are new things to gather in the wild, picked up with E like herbs.",
+          "Hollis also sells both."
+        ]
+      }
+    ]
+  }
+]

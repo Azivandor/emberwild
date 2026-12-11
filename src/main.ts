@@ -27,6 +27,7 @@ import { $, toast } from './ui/dom';
 import { updateHUD } from './ui/hud';
 import { initShop, openShop } from './ui/shop';
 import { craft, initCraft, openCraft } from './ui/craft';
+import { closeUpdates, initUpdates, openUpdates, updatesOpen } from './ui/updates';
 import { gather, nearestNode, nodeAt, resetGathering, updateGathering } from './game/gathering';
 import { build, buildTarget, canPlace, homePoint, initBuilding, placePiece, rebuildAll, removePiece, selectPiece, sleep, toggleBuild, updateBuilding, usableAt } from './game/building';
 import { initJournal, openJournal } from './ui/journal';
@@ -62,6 +63,7 @@ async function boot(): Promise<void> {
   initInput();
   initShop();
   initCraft();
+  initUpdates();
   initBuilding();
   initJournal();
   drawWorldImage();
@@ -157,4 +159,4 @@ boot().catch(err => {
 
 // Hooks for automated tests (scripts/smoke.cjs). Not used by the game itself.
 declare global { interface Window { __game: unknown } }
-window.__game = { get ready() { return ready; }, cam, day, state, openBag, closeBag, renderBag, equip, rebuildPlayer, rollLoot, currentWeapon, cast, cooldowns, player, enemies, heightAt, startGame, keys, talkTo, doorAt, useDoor, rooms, openShop, openJournal, openMap, fastTravel, treasureAt, openTreasure, nodeAt, nearestNode, gather, openCraft, craft, build, buildTarget, canPlace, placePiece, removePiece, selectPiece, toggleBuild, usableAt, sleep, homePoint, groundAt, choose, writeSave, loadSave, SAVE_VERSION, loadedChunkCount };
+window.__game = { get ready() { return ready; }, cam, day, state, openBag, closeBag, renderBag, equip, rebuildPlayer, rollLoot, currentWeapon, cast, cooldowns, player, enemies, heightAt, startGame, keys, talkTo, doorAt, useDoor, rooms, openShop, openJournal, openMap, fastTravel, treasureAt, openTreasure, nodeAt, nearestNode, gather, openCraft, craft, openUpdates, closeUpdates, updatesOpen, build, buildTarget, canPlace, placePiece, removePiece, selectPiece, toggleBuild, usableAt, sleep, homePoint, groundAt, choose, writeSave, loadSave, SAVE_VERSION, loadedChunkCount };

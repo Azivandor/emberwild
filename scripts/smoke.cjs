@@ -58,6 +58,13 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
     await page.goto(url);
     await page.evaluate(() => localStorage.setItem('emberwild-save-v1', JSON.stringify({ level: 3, xp: 10, gold: 50, potions: 4, stage: 2, progress: 3, ready: false })));
     await page.reload(); await waitReady();
+    // --- Update log: opens by itself the first time, closes with Esc, stays closed after that ---
+    check(await page.isVisible('#updates') && (await page.textContent('#updNum')).startsWith('Update '), 'the update log opens by itself for a new update');
+    await page.keyboard.press('Escape'); await page.waitForTimeout(200);
+    check(!(await page.isVisible('#updates')), 'Esc closes the update log');
+    await page.click('#btnUpdates'); await page.waitForTimeout(200);
+    check(await page.isVisible('#updates'), 'the title screen button opens the update log');
+    await page.click('#updClose'); await page.waitForTimeout(200);
     check(await page.isVisible('#btnContinue'), 'Continue button shows for a prototype save');
     await page.click('#btnContinue'); await page.waitForTimeout(300);
     check(await quest('hungry_wood') === 'active' && await quest('goblin_trouble') === 'done', 'prototype save migrated to quest ids');
@@ -345,7 +352,8 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
     await page.waitForTimeout(500);
     // aim straight at the nearest camp goblin (they wander)
     await g(() => { const G = window.__game, p = G.player.pos; G.enemies.filter(e => e.type === 'goblin' && Math.hypot(e.home.x + 86, e.home.z - 82) < 8).forEach(e => e.reset()); const gob = G.enemies.filter(e => e.type === 'goblin' && !e.dead).sort((a, b) => a.pos.distanceTo(p) - b.pos.distanceTo(p))[0]; G.cam.yaw = Math.atan2(-(gob.pos.x - p.x), -(gob.pos.z - p.z)); });
-    await page.keyboard.press('Digit2'); await page.waitForTimeout(1200);
+    await page.keyboard.press('Digit2');
+    await page.waitForFunction(() => window.__game.enemies.some(e => e.type === 'goblin' && e.slowT > 0), null, { timeout: 6000 }).catch(() => {});
     check(await g(() => window.__game.enemies.some(e => e.type === 'goblin' && e.slowT > 0)), 'frost bolt slows a goblin');
     await g(() => { const G = window.__game; G.state.mp = 999; });
     await page.waitForTimeout(1000); // let the angry goblins bunch up

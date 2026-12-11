@@ -141,6 +141,21 @@
 
 <div id="death" class="hidden"><h2>You have fallen</h2><p>The embers of Ashvale call you back&hellip;</p></div>
 
+<div id="updates" class="hidden">
+  <div class="logwrap">
+    <div class="logend left"></div>
+    <div class="logbody">
+      <div class="loghead"><span id="updNum"></span><span id="updTitle"></span></div>
+      <div id="updBody"></div>
+      <div class="logfoot">
+        <button id="updOlder">&larr; Older</button><span id="updPage"></span><button id="updNewer">Newer &rarr;</button>
+        <button id="updClose">Close (Esc)</button>
+      </div>
+    </div>
+    <div class="logend right"></div>
+  </div>
+</div>
+
 <div id="title">
   <div class="card">
     <h1>Emberwild</h1>
@@ -150,13 +165,14 @@
       <button id="btnContinue" class="hidden">Continue</button>
       <button id="btnNew">New Journey</button>
     </div>
+    <button id="btnUpdates" class="linkbtn">Update log</button>
     <table class="controls">
       <tr><td>WASD</td><td>Move</td><td>Shift</td><td>Sprint</td></tr>
       <tr><td>Mouse</td><td>Look (click to lock)</td><td>Space</td><td>Jump</td></tr>
       <tr><td>LMB / J</td><td>Attack</td><td>1-4 / Q</td><td>Spells</td></tr>
-      <tr><td>R / F</td><td>Health / mana potion</td><td>E</td><td>Talk, open doors</td></tr>
+      <tr><td>R / F</td><td>Health / mana potion</td><td>E</td><td>Talk, open, gather</td></tr>
       <tr><td>I / C</td><td>Bag, character</td><td>L</td><td>Quest journal</td></tr>
-      <tr><td>M</td><td>World map, travel</td><td></td><td></td></tr>
+      <tr><td>M</td><td>World map, travel</td><td>B</td><td>Build</td></tr>
     </table>
     <p class="tip">Tip: jump to dodge the Troll King's ground slam.</p>
   </div>
