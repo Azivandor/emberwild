@@ -10,7 +10,7 @@ The owner is not a programmer: explain changes in plain language, and keep the g
 - `src/main.ts`: start-up order and the game loop. Exposes `window.__game` for tests.
 - `src/data/*.json`: all game content. `src/data/types.ts` describes each file; `validateData()` in `src/data/index.ts` checks references at start-up.
 - `src/core/`: math and noise helpers, typed event bus (`events.emit('enemyKilled', ...)`).
-- `src/engine/`: renderer, scene, camera, lights, shared materials.
+- `src/engine/`: renderer, scene, camera, lights, shared materials, post-processing and the High/Low graphics setting (`postfx.ts`; draw frames with `renderFrame()`), pollen and fireflies (`motes.ts`).
 - `src/world/`: terrain height function (840 m square world, roads from `roads.json`, `gloomAt()` for regions), chunk streaming (terrain, trees, rocks per 70 m chunk), collision grid, hand-built structures per place `kind`, `regions.ts` (the Gloomwood's light, fog and wisps), and `interiors.ts`: rooms you can enter, built far outside the map. `state.indoors` is the current room; use `groundAt()` and `mapPos()` instead of `heightAt()` / `player.pos` where the code must also work indoors.
 - `src/engine/assets.ts`: loads `public/models/*.glb` once at start-up (behind the loading bar) and hands out copies: `cloneModel`, `prop`, `propParts` (for instancing), `propSize`.
 - `src/models/characters.ts`: `Character`, an animated model with `play('walk' | 'attack' | ...)`. Animation names per model family are in `PROFILES`. KayKit hero faces are softened at load time by `src/models/faces.ts`. `src/data/models.json` lists each model: file, scale, tint, glow, see-through `opacity` (ghosts), hidden parts, things attached to bones. Profiles: `kaykit`, `quaternius`, `animal`, `flyer` (Quaternius flying monsters), `creature` (monsters built in code by `src/models/creatures.ts`).
@@ -21,7 +21,7 @@ The owner is not a programmer: explain changes in plain language, and keep the g
 ## Adding content
 
 - New enemy type: add to `enemies.json` (its `model` must be a key in `models.json`), then place it in `spawns.json`. Set `height` to the model's height in metres.
-- New monster built in code (no model file): add an entry to `models.json` with `"proc"` (a body plan in `src/models/creatures.ts`: `golem`, `beetle`, `slime`), `"profile": "creature"`, `"scale": 1` and `"params"` (colours; see each plan). A new body plan is a function there that builds named parts from simple shapes and writes its clips (idle, walk, run, attack, attack2, hit, death, optionally slam) as functions of time. Check them in the viewer: `/viewer.html?set=creatures&anim=walk` (add `&t=0.4` to freeze a moment).
+- New monster built in code (no model file): add an entry to `models.json` with `"proc"` (a body plan in `src/models/creatures.ts`: `golem`, `beetle`, `slime`, `goblin`), `"profile": "creature"`, `"scale": 1` and `"params"` (colours; see each plan). A new body plan is a function there that builds named parts from simple shapes and writes its clips (idle, walk, run, attack, attack2, hit, death, optionally slam) as functions of time. Check them in the viewer: `/viewer.html?set=creatures&anim=walk` (add `&t=0.4` to freeze a moment).
 - New model: put the source pack outside the repo, add it to `scripts/build-assets.mjs`, run `node scripts/build-assets.mjs`, then add it to `models.json`. Check scale and animations in the dev-only viewer: `npm run dev`, then `/viewer.html?set=chars` or `?set=props`. Record the source in `docs/CREDITS.md`.
 - New building or prop: add its name to the props list in `scripts/build-assets.mjs`, rebuild, and place it with `place()` / `building()` in `src/world/structures.ts`. KayKit props are tiny: buildings use scale 8, small props about 4.
 - New quest: add to `quests.json` with a `giver` NPC; chain it with `next`, or add it to `start`. Objectives: `talk`, `kill`, or `collect` (kills of an enemy type sometimes yield a `quest`-type item; with no `enemy`, the items are found in the world, like lore pages). A side quest sets `side: true` (and optionally `after`) and is offered from a `menu` option `{ "label", "quest" }` of its giver in `npcs.json`.
@@ -65,5 +65,6 @@ The game is hosted on the Hugging Face Static Space `Azivandor/emberwild` (https
 ## Conventions
 
 - Original content only: no names, characters or art from existing games.
+- Shaders: never write `smoothstep(a, b, x)` with `a > b` (undefined in GLSL; some GPUs draw nothing). Use `1.0 - smoothstep(b, a, x)`.
 - Third-party assets must be CC0 or similarly permissive; record each source and license in `docs/CREDITS.md`.
 - Work on a branch; merge to `main` when the user approves.

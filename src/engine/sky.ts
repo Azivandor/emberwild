@@ -39,7 +39,7 @@ void main() {
   if (uNight > 0.01 && h > 0.0) {
     vec2 sp = d.xz / (h + 0.3) * 90.0;
     float s = hash(floor(sp));
-    float star = step(0.985, s) * smoothstep(0.45, 0.0, length(fract(sp) - 0.5));
+    float star = step(0.985, s) * (1.0 - smoothstep(0.0, 0.45, length(fract(sp) - 0.5)));
     col += vec3(star) * uNight * smoothstep(0.0, 0.25, h);
   }
 

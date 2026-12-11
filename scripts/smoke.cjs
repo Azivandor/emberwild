@@ -65,6 +65,13 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
     await page.click('#btnUpdates'); await page.waitForTimeout(200);
     check(await page.isVisible('#updates'), 'the title screen button opens the update log');
     await page.click('#updClose'); await page.waitForTimeout(200);
+    // --- Graphics switch: Low draws without effects, High brings them back, and the choice is remembered ---
+    await page.click('#btnGfx'); await page.waitForTimeout(600);
+    check((await page.textContent('#btnGfx')).includes('Low') && await g(() => localStorage.getItem('emberwild-gfx')) === 'low', 'graphics can be switched to Low');
+    await page.click('#btnGfx'); await page.waitForTimeout(600);
+    check((await page.textContent('#btnGfx')).includes('High') && await g(() => localStorage.getItem('emberwild-gfx')) === 'high', 'graphics can be switched back to High');
+    // The rest runs on Low: the glow costs a lot in the software renderer used here, and game timers follow frame rate.
+    await page.click('#btnGfx'); await page.waitForTimeout(300);
     check(await page.isVisible('#btnContinue'), 'Continue button shows for a prototype save');
     await page.click('#btnContinue'); await page.waitForTimeout(300);
     check(await quest('hungry_wood') === 'active' && await quest('goblin_trouble') === 'done', 'prototype save migrated to quest ids');

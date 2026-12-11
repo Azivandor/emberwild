@@ -59,6 +59,26 @@ const PINES = ['tree_single_A', 'tree_single_B'];
 const ROCKS = ['rock_single_A', 'rock_single_B', 'rock_single_C', 'rock_single_D', 'rock_single_E'];
 const PINE_SCALE = 5.5, ROCK_SCALE = 7;
 const terrainMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 });
+// Break up large flat areas of one colour with soft world-space blotches and a fine grain.
+terrainMat.onBeforeCompile = sh => {
+  sh.vertexShader = 'varying vec3 vTerrWorld;\n' + sh.vertexShader.replace('#include <worldpos_vertex>',
+    '#include <worldpos_vertex>\n  vTerrWorld = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+  sh.fragmentShader = `varying vec3 vTerrWorld;
+float tHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float tNoise(vec2 p) {
+  vec2 i = floor(p), f = fract(p);
+  vec2 u = f * f * (3.0 - 2.0 * f);
+  return mix(mix(tHash(i), tHash(i + vec2(1, 0)), u.x), mix(tHash(i + vec2(0, 1)), tHash(i + vec2(1, 1)), u.x), u.y);
+}
+` + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+  {
+    vec2 w = vTerrWorld.xz;
+    float big = tNoise(w * 0.045) * 0.6 + tNoise(w * 0.11) * 0.4;
+    float fine = tNoise(w * 0.9) * 0.5 + tNoise(w * 2.3) * 0.5;
+    diffuseColor.rgb *= 0.84 + big * 0.26 + (fine - 0.5) * 0.12;
+    diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.08, 1.02, 0.86), smoothstep(0.55, 0.8, big)); // dry, yellower patches
+  }`);
+};
 
 const faded = new Map<number, THREE.Material>();
 /** Scatter material that dissolves near the camera (its own copy, so other users of M() are unaffected). */

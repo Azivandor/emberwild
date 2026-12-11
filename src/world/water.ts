@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { skyUniforms } from '../engine/sky';
 import { HALF, WATER, WORLD, heightAt } from './terrain';
 
 /**
@@ -35,7 +36,7 @@ const FRAG = /* glsl */ `
 #include <fog_pars_fragment>
 uniform sampler2D uDepth;
 uniform float uHalf, uWorld, uMaxDepth, uTime;
-uniform vec3 uSunDir, uSunCol, uAmbient;
+uniform vec3 uSunDir, uSunCol, uAmbient, uSkyTop, uSkyHorizon;
 varying vec3 vWorld;
 
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -54,7 +55,11 @@ void main() {
   vec2 p = vWorld.xz * 0.35;
   float n1 = noise(p + vec2(uTime * 0.35, uTime * 0.2));
   float n2 = noise(p * 1.9 - vec2(uTime * 0.25, -uTime * 0.3));
-  vec3 nrm = normalize(vec3((n1 - 0.5) * 0.5 + (n2 - 0.5) * 0.3, 1.0, (n2 - 0.5) * 0.5 - (n1 - 0.5) * 0.3));
+  vec3 nrm = normalize(vec3((n1 - 0.5) * 0.9 + (n2 - 0.5) * 0.5, 1.0, (n2 - 0.5) * 0.9 - (n1 - 0.5) * 0.5));
+  // broad, slow swells and thin bright wave lines on top of them
+  float swell = noise(vWorld.xz * 0.06 + vec2(uTime * 0.05, uTime * 0.03));
+  float lines = noise(vWorld.xz * vec2(0.18, 0.5) + vec2(uTime * 0.12, swell * 2.0));
+  float crest = (1.0 - smoothstep(0.0, 0.06, abs(lines - 0.5))) * smoothstep(0.35, 0.75, swell);
 
   // colours are linear (the renderer converts to screen colours at the end)
   vec3 shallow = vec3(0.05, 0.42, 0.40), deep = vec3(0.008, 0.07, 0.26);
@@ -62,14 +67,20 @@ void main() {
   vec3 col = mix(shallow, deep, dk);
 
   vec3 viewDir = normalize(cameraPosition - vWorld);
-  float fres = pow(1.0 - max(dot(viewDir, vec3(0.0, 1.0, 0.0)), 0.0), 3.0);
-  col = mix(col, vec3(0.45, 0.65, 0.9), fres * 0.3);
+  // reflect the sky: more at grazing angles, broken up by the ripples
+  float fres = pow(1.0 - max(dot(viewDir, nrm), 0.0), 4.0);
+  vec3 skyRef = mix(uSkyHorizon, uSkyTop, 0.45);
+  col = mix(col, skyRef * 0.8, clamp(0.04 + fres * 0.55, 0.0, 0.6));
+  // slow cloud shadows drifting over the surface
+  col *= 0.82 + 0.3 * swell;
+  col = mix(col, (uAmbient + uSunCol * 0.5) * 0.75, crest * 0.35 * (1.0 - fres));
   col *= uAmbient + uSunCol * max(uSunDir.y, 0.0) * 0.35;
 
   // sun glints
   vec3 h = normalize(uSunDir + viewDir);
-  float spec = pow(max(dot(nrm, h), 0.0), 220.0);
-  col += uSunCol * spec * 1.5;
+  float spec = pow(max(dot(nrm, h), 0.0), 260.0);
+  float sparkle = step(0.82, noise(vWorld.xz * 2.5 + uTime * 0.8)) * pow(max(dot(nrm, h), 0.0), 40.0);
+  col += uSunCol * (spec * 2.5 + sparkle * 1.2) * step(0.0, uSunDir.y);
 
   // foam along the shore, wobbling with the waves
   float edge = depth + (n1 - 0.5) * 0.25 + sin(uTime * 1.6 + (vWorld.x + vWorld.z) * 0.15) * 0.05;
@@ -95,6 +106,8 @@ export const waterUniforms = {
   uSunDir: { value: new THREE.Vector3(0, 1, 0) },
   uSunCol: { value: new THREE.Color(1, 1, 1) },
   uAmbient: { value: new THREE.Color(1, 1, 1) },
+  uSkyTop: skyUniforms.uTop,
+  uSkyHorizon: skyUniforms.uHorizon,
 };
 
 export function makeWater(): THREE.Mesh {

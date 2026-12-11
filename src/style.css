@@ -278,3 +278,4 @@ button.ghost { background: rgba(0,0,0,.3); color: #e8dcc2; border-color: rgba(21
 #journalList details.lore[open] summary::before { content: '▾ '; }
 #journalList details.lore p { margin: 6px 0 0; font-style: italic; }
 #journalList .jchests { margin-top: 12px; }
+#title .links { display: flex; gap: 14px; justify-content: center; }

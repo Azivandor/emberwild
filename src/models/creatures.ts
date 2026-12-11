@@ -335,7 +335,176 @@ function slime(P: CreatureParams): Creature {
   return { model, clips };
 }
 
-const PLANS: Record<string, (p: CreatureParams) => Creature> = { golem, beetle, slime };
+
+/**
+ * A goblin: short, hunched and wiry, with a big head, long ears, a hooked nose, tusks and yellow eyes,
+ * a ragged tunic and a crude weapon. About 1.5 m tall. Params: skin, cloth, leather, eyes, hair (omit for bald),
+ * weapon ("cleaver", "club" or "spear").
+ */
+function goblin(P: CreatureParams): Creature {
+  const model = new THREE.Group();
+  const smooth = (c: THREE.ColorRepresentation, o: THREE.MeshStandardMaterialParameters = {}) => mat(c, { flatShading: false, roughness: 0.75, ...o });
+  const skinC = col(P.skin, 0x86a046);
+  const skin = smooth(skinC), skinDark = smooth(skinC.clone().multiplyScalar(0.72)), skinInner = smooth(skinC.clone().lerp(new THREE.Color(0xc0705a), 0.45));
+  const cloth = mat(col(P.cloth, 0x7a5a3a)), leather = mat(col(P.leather, 0x4a3324)), iron = mat(0x8c9096, { metalness: 0.5, roughness: 0.45 });
+  const wood = mat(0x6b4a2e), bone = smooth(0xe8dcc0), dark = mat(0x1a1210), eye = glowMat(col(P.eyes, 0xffd23a), 1.6);
+  const sph = (r: number, w = 14, h = 10) => new THREE.SphereGeometry(r, w, h);
+
+  const rig = joint(model, 'rig');
+  const hips = joint(rig, 'hips', [0, 0.66, 0]);
+  // legs: thigh, knee, shin, big flat feet with toes
+  for (const s of [1, -1]) {
+    const L = s > 0 ? 'L' : 'R';
+    const leg = joint(hips, 'leg' + L, [0.13 * s, 0, 0], [-0.25, 0, 0.06 * s]);
+    rod(leg, [0, 0, 0], [0, -0.32, 0], 0.075, 0.055, skin, 8);
+    add(leg, sph(0.1, 10, 8), cloth, [0, -0.06, 0], [1.05, 1.1, 1.05]); // the tunic's ragged leg opening
+    const knee = joint(leg, 'knee' + L, [0, -0.32, 0], [0.45, 0, 0]);
+    add(knee, sph(0.06, 8, 6), skinDark);
+    rod(knee, [0, 0, 0], [0, -0.31, 0], 0.055, 0.045, skin, 8);
+    const foot = joint(knee, 'foot' + L, [0, -0.31, 0], [-0.2, 0, 0]);
+    add(foot, sph(0.08, 10, 8), skin, [0, -0.02, 0.07], [0.85, 0.5, 1.7]);
+    for (const t of [-1, 0, 1]) add(foot, new THREE.ConeGeometry(0.025, 0.07, 5), bone, [0.035 * t, -0.03, 0.2], [1, 1, 1], [Math.PI / 2, 0, 0]);
+  }
+  // torso: pot belly, narrow chest, tunic, belt with a pouch, a bone necklace
+  const torso = joint(hips, 'torso', [0, 0.02, 0], [0.5, 0, 0]);
+  add(torso, sph(0.2), skin, [0, 0.2, 0.03], [1.0, 1.0, 0.95]);
+  add(torso, sph(0.17), skin, [0, 0.4, 0], [1.15, 0.85, 0.8]);
+  const tunic = add(torso, new THREE.CylinderGeometry(0.19, 0.25, 0.42, 9, 1, true), cloth, [0, 0.12, 0.01], [1, 1, 0.92]);
+  (tunic.material as THREE.MeshStandardMaterial).side = THREE.DoubleSide;
+  for (let k = 0; k < 9; k++) { const a = (k / 9) * TAU; add(torso, new THREE.ConeGeometry(0.05, 0.11, 4), cloth, [Math.sin(a) * 0.23, -0.12, Math.cos(a) * 0.21], [1, 1, 0.5], [Math.PI, a, 0]); } // ragged hem
+  add(torso, new THREE.TorusGeometry(0.205, 0.03, 5, 14), leather, [0, 0.2, 0.02], [1, 1, 0.95], [Math.PI / 2, 0, 0]);
+  add(torso, new THREE.BoxGeometry(0.06, 0.06, 0.03), iron, [0, 0.2, 0.22]);
+  add(torso, new THREE.BoxGeometry(0.1, 0.12, 0.07), leather, [-0.17, 0.13, 0.1], [1, 1, 1], [0, -0.6, 0]);
+  add(torso, new THREE.TorusGeometry(0.15, 0.008, 4, 16, Math.PI), leather, [0, 0.5, 0.06], [1, 1, 1], [0.6, 0, Math.PI]);
+  for (const t of [-0.6, -0.2, 0.2, 0.6]) add(torso, new THREE.ConeGeometry(0.014, 0.06, 4), bone, [Math.sin(t) * 0.15, 0.5 - Math.cos(t) * 0.09, 0.06 + Math.cos(t) * 0.09], [1, 1, 1], [Math.PI + 0.4, 0, 0]);
+  // a leather pad on the left shoulder
+  add(torso, sph(0.11, 8, 6), leather, [-0.2, 0.52, 0], [1.1, 0.55, 1.1], [0, 0, 0.4]);
+
+  // head: big round skull, heavy brow, hooked nose, wide jaw with tusks, long ears, glowing eyes
+  const head = joint(torso, 'head', [0, 0.55, 0.1], [-0.65, 0, 0]);
+  add(head, sph(0.23, 16, 12), skin, [0, 0.19, -0.02], [1.05, 0.92, 1.0]);                   // skull
+  add(head, sph(0.17, 14, 10), skin, [0, 0.07, 0.08], [1.25, 0.78, 1.0]);                     // wide cheeks and jaw
+  add(head, sph(0.09, 12, 8), skinDark, [0, 0.03, 0.15], [1.55, 0.55, 0.9]);                  // jutting lower jaw
+  for (const s of [1, -1]) add(head, sph(0.07, 10, 6), skinDark, [0.08 * s, 0.24, 0.17], [1.2, 0.45, 0.8], [0, 0, 0.3 * s]); // heavy brows
+  add(head, new THREE.ConeGeometry(0.05, 0.22, 8), skinDark, [0, 0.13, 0.27], [1, 1, 0.85], [2.0, 0, 0]); // long hooked nose
+  add(head, sph(0.04, 8, 6), skinDark, [0, 0.07, 0.34]);                                          // its drooping tip
+  // a wide grin: dark mouth, a row of teeth, two tusks jutting up from the lower jaw
+  add(head, new THREE.BoxGeometry(0.24, 0.035, 0.04), dark, [0, 0.035, 0.205], [1, 1, 1], [0.1, 0, 0]);
+  for (let k = -2; k <= 2; k++) add(head, new THREE.BoxGeometry(0.022, 0.02, 0.012), bone, [k * 0.038, 0.047, 0.224]);
+  for (const s of [1, -1]) add(head, new THREE.ConeGeometry(0.022, 0.09, 5), bone, [0.1 * s, 0.05, 0.2], [1, 1, 1], [0.25, 0, -0.2 * s]);
+  for (const s of [1, -1]) {
+    add(head, sph(0.05, 12, 8), eye, [0.09 * s, 0.17, 0.175], [1.15, 0.85, 0.6]);
+    add(head, new THREE.BoxGeometry(0.014, 0.06, 0.012), dark, [0.09 * s, 0.17, 0.205]);
+    // long ears that stick out sideways and droop a little at the tips
+    const ear = joint(head, s > 0 ? 'earL' : 'earR', [0.2 * s, 0.17, -0.03], [0, -0.25 * s, -1.35 * s]);
+    add(ear, new THREE.ConeGeometry(0.1, 0.5, 4), skin, [0, 0.24, 0], [1, 1, 0.3]);
+    add(ear, new THREE.ConeGeometry(0.068, 0.36, 4), skinInner, [0, 0.2, 0.02], [1, 1, 0.25]);
+    if (s < 0) add(ear, new THREE.TorusGeometry(0.03, 0.008, 4, 8), iron, [0, 0.1, 0.035], [1, 1, 1], [0, Math.PI / 2, 0]); // an iron ring in one ear
+  }
+  if (P.hair) { // a scraggly tuft
+    const hair = mat(col(P.hair, 0x2a1d14));
+    for (const [x, z, a] of [[0, -0.02, 0], [0.05, -0.05, 0.35], [-0.05, -0.05, -0.35], [0, -0.1, -0.1]] as V3[]) add(head, new THREE.ConeGeometry(0.025, 0.16, 5), hair, [x, 0.4, z], [1, 1, 1], [-0.7, 0, a]);
+  }
+
+  // arms: long and thin, big hands with claws; the right hand holds the weapon
+  for (const s of [1, -1]) {
+    const L = s > 0 ? 'L' : 'R';
+    const arm = joint(torso, 'arm' + L, [0.23 * s, 0.46, 0], [0.2, 0, 0.22 * s]);
+    add(arm, sph(0.065, 8, 6), skin);
+    rod(arm, [0, 0, 0], [0, -0.28, 0], 0.05, 0.04, skin, 8);
+    const fore = joint(arm, 'fore' + L, [0, -0.28, 0], [-0.45, 0, 0]);
+    rod(fore, [0, 0, 0], [0, -0.27, 0], 0.042, 0.036, skin, 8);
+    add(fore, new THREE.CylinderGeometry(0.05, 0.048, 0.08, 7), leather, [0, -0.2, 0]); // a leather bracer
+    const hand = joint(fore, 'hand' + L, [0, -0.29, 0]);
+    add(hand, sph(0.065, 10, 8), skin, [0, -0.03, 0], [1, 1.1, 0.8]);
+    for (const t of [-1, 0, 1]) add(hand, new THREE.ConeGeometry(0.015, 0.07, 4), bone, [0.03 * t, -0.11, 0.03], [1, 1, 1], [Math.PI - 0.3, 0, 0]);
+    if (s < 0) {
+      // the weapon points forward out of the fist
+      const w = joint(hand, 'weapon', [0, -0.04, 0], [Math.PI / 2, 0, 0]);
+      const kind = P.weapon ?? 'cleaver';
+      if (kind === 'club') {
+        rod(w, [0, -0.1, 0], [0, 0.45, 0], 0.025, 0.06, wood, 7);
+        for (let k = 0; k < 6; k++) { const a = (k / 6) * TAU; add(w, new THREE.ConeGeometry(0.015, 0.06, 4), iron, [Math.cos(a) * 0.06, 0.38 + (k % 2) * 0.05, Math.sin(a) * 0.06], [1, 1, 1], [Math.sin(a) * 1.5, 0, -Math.cos(a) * 1.5]); }
+      } else if (kind === 'spear') {
+        rod(w, [0, -0.5, 0], [0, 0.75, 0], 0.02, 0.02, wood, 6);
+        add(w, new THREE.ConeGeometry(0.045, 0.2, 4), iron, [0, 0.85, 0], [1, 1, 0.4]);
+        add(w, new THREE.TorusGeometry(0.03, 0.01, 4, 8), leather, [0, 0.72, 0], [1, 1, 1], [Math.PI / 2, 0, 0]);
+      } else {
+        rod(w, [0, -0.08, 0], [0, 0.14, 0], 0.022, 0.022, leather, 6);
+        add(w, new THREE.BoxGeometry(0.2, 0.42, 0.02), iron, [0.07, 0.35, 0]);           // the blade, wider than the grip
+        add(w, new THREE.BoxGeometry(0.07, 0.1, 0.022), iron, [0.15, 0.56, 0], [1, 1, 1], [0, 0, 0.7]); // a hooked tip
+        add(w, new THREE.BoxGeometry(0.2, 0.03, 0.024), mat(0x5a5f66), [0.07, 0.16, 0]); // a dark spine
+        add(w, new THREE.CylinderGeometry(0.018, 0.018, 0.026, 6), dark, [0.09, 0.24, 0], [1, 1, 1], [Math.PI / 2, 0, 0]); // a hole in the blade
+      }
+    }
+  }
+
+  // ---- animation ----
+  const sin = (T: number, ph = 0) => (t: number) => Math.sin((t / T) * TAU + ph);
+  const gait = (T: number, a: number, lean: number): Motion => {
+    const s = sin(T), c = sin(T, Math.PI / 2);
+    const kneeBend = (ph: number) => (t: number) => Math.max(0, Math.sin((t / T) * TAU + ph)) * a * 1.6;
+    return {
+      legL: { r: t => [-s(t) * a, 0, 0] }, legR: { r: t => [s(t) * a, 0, 0] },
+      kneeL: { r: t => [kneeBend(0)(t), 0, 0] }, kneeR: { r: t => [kneeBend(Math.PI)(t), 0, 0] },
+      armL: { r: t => [s(t) * a * 0.8, 0, 0] }, armR: { r: t => [-s(t) * a * 0.5, 0, 0] },
+      foreL: { r: t => [-Math.max(0, s(t)) * 0.5, 0, 0] },
+      hips: { p: t => [0, -Math.abs(c(t)) * 0.05 * (a / 0.5), 0], r: t => [0, s(t) * 0.15, 0] },
+      torso: { r: t => [lean, -s(t) * 0.12, c(t) * 0.04] },
+      head: { r: t => [-lean * 0.8 + Math.abs(c(t)) * 0.06, s(t) * 0.1, 0] },
+      earL: { r: t => [0, 0, c(t) * 0.12] }, earR: { r: t => [0, 0, -c(t) * 0.12] },
+    };
+  };
+  const clips = [
+    makeClip(model, 'idle', 2.4, {
+      torso: { r: t => [sin(2.4)(t) * 0.04, 0, 0], s: t => { const k = 1 + sin(2.4)(t) * 0.02; return [k, k, k]; } },
+      hips: { p: t => [0, -Math.abs(sin(2.4)(t)) * 0.015, 0] },
+      head: { r: t => [0, keys([[0, 0], [0.5, 0.5], [1.1, 0.5], [1.5, -0.4], [2.0, -0.4], [2.4, 0]])(t), 0] },
+      earL: { r: t => [0, 0, keys([[0, 0], [1.6, 0], [1.7, 0.35], [1.85, 0], [2.4, 0]])(t)] },
+      earR: { r: t => [0, 0, -keys([[0, 0], [0.4, 0], [0.5, 0.3], [0.65, 0], [2.4, 0]])(t)] },
+      armR: { r: t => [sin(2.4, 1)(t) * 0.08, 0, 0] }, armL: { r: t => [-sin(2.4)(t) * 0.06, 0, 0] },
+      kneeL: { r: t => [Math.abs(sin(2.4)(t)) * 0.06, 0, 0] }, kneeR: { r: t => [Math.abs(sin(2.4)(t)) * 0.06, 0, 0] },
+    }),
+    makeClip(model, 'walk', 0.9, gait(0.9, 0.5, 0.08)),
+    makeClip(model, 'run', 0.56, gait(0.56, 0.8, 0.3)),
+    // overhead chop with the weapon hand: wind up (matches the 0.4 s windup), strike, recover
+    makeClip(model, 'attack', 0.95, {
+      armR: { r: t => [keys([[0, 0], [0.38, -3.3], [0.5, -1.0], [0.62, -0.7], [0.95, 0]])(t), 0, keys([[0, 0], [0.38, 0.25], [0.5, 0], [0.95, 0]])(t)] },
+      foreR: { r: t => [keys([[0, 0], [0.38, -1.2], [0.5, 0.2], [0.95, 0]])(t), 0, 0] },
+      torso: { r: t => [keys([[0, 0], [0.38, -0.3], [0.5, 0.35], [0.62, 0.3], [0.95, 0]])(t), keys([[0, 0], [0.38, 0.25], [0.5, -0.2], [0.95, 0]])(t), 0] },
+      head: { r: t => [keys([[0, 0], [0.38, 0.2], [0.5, -0.2], [0.95, 0]])(t), 0, 0] },
+      armL: { r: t => [keys([[0, 0], [0.38, -0.5], [0.5, 0.4], [0.95, 0]])(t), 0, 0] },
+      legL: { r: t => [keys([[0, 0], [0.38, 0], [0.5, -0.4], [0.75, -0.4], [0.95, 0]])(t), 0, 0] },
+      kneeR: { r: t => [keys([[0, 0], [0.5, 0.35], [0.75, 0.35], [0.95, 0]])(t), 0, 0] },
+      earL: { r: t => [0, 0, keys([[0, 0], [0.38, -0.3], [0.5, 0.3], [0.95, 0]])(t)] }, earR: { r: t => [0, 0, -keys([[0, 0], [0.38, -0.3], [0.5, 0.3], [0.95, 0]])(t)] },
+    }),
+    // a sideways claw swipe with the free hand
+    makeClip(model, 'attack2', 0.8, {
+      armL: { r: t => [keys([[0, 0], [0.3, -1.2], [0.45, -1.5], [0.8, 0]])(t), keys([[0, 0], [0.3, 0.6], [0.45, -0.7], [0.8, 0]])(t), keys([[0, 0], [0.3, 0.6], [0.45, -0.3], [0.8, 0]])(t)] },
+      torso: { r: t => [keys([[0, 0], [0.45, 0.3], [0.8, 0]])(t), keys([[0, 0], [0.3, 0.4], [0.45, -0.45], [0.8, 0]])(t), 0] },
+      hips: { p: t => [0, 0, keys([[0, 0], [0.45, 0.15], [0.8, 0]])(t)] },
+      head: { r: t => [0, keys([[0, 0], [0.3, -0.3], [0.45, 0.3], [0.8, 0]])(t), 0] },
+    }),
+    makeClip(model, 'hit', 0.45, {
+      torso: { r: t => [keys([[0, 0], [0.1, -0.4], [0.45, 0]])(t), 0, keys([[0, 0], [0.1, 0.15], [0.45, 0]])(t)] },
+      head: { r: t => [keys([[0, 0], [0.1, -0.35], [0.45, 0]])(t), 0, 0] },
+      earL: { r: t => [0, 0, keys([[0, 0], [0.1, 0.5], [0.45, 0]])(t)] }, earR: { r: t => [0, 0, -keys([[0, 0], [0.1, 0.5], [0.45, 0]])(t)] },
+      armL: { r: t => [keys([[0, 0], [0.1, -0.6], [0.45, 0]])(t), 0, 0] },
+    }),
+    // stagger, knees give way, fall on its back
+    makeClip(model, 'death', 1.7, {
+      rig: { r: t => [keys([[0, 0], [0.3, 0.15], [0.55, 0.05], [1.0, -1.5], [1.15, -1.4], [1.3, -1.48]])(t), 0, 0], p: t => [0, keys([[0, 0], [0.55, -0.2], [1.0, 0.12]])(t), 0] },
+      kneeL: { r: t => [keys([[0, 0], [0.55, 1.2], [1.0, 0.4]])(t), 0, 0] }, kneeR: { r: t => [keys([[0, 0], [0.55, 1.0], [1.0, 0.2]])(t), 0, 0] },
+      torso: { r: t => [keys([[0, 0], [0.3, 0.3], [1.0, -0.3]])(t), 0, 0] },
+      armL: { r: t => [keys([[0, 0], [1.0, -2.2]])(t), 0, keys([[0, 0], [1.0, 0.6]])(t)] }, armR: { r: t => [keys([[0, 0], [1.0, -2.0]])(t), 0, keys([[0, 0], [1.0, -0.5]])(t)] },
+      head: { r: t => [keys([[0, 0], [1.0, 0.3], [1.3, 0.5]])(t), 0, keys([[0, 0], [1.3, 0.4]])(t)] },
+      earL: { r: t => [0, 0, keys([[0, 0], [1.3, 0.5]])(t)] }, earR: { r: t => [0, 0, -keys([[0, 0], [1.3, 0.5]])(t)] },
+    }),
+  ];
+  return { model, clips };
+}
+
+const PLANS: Record<string, (p: CreatureParams) => Creature> = { golem, beetle, slime, goblin };
 export const creaturePlans = Object.keys(PLANS);
 
 export function buildCreature(plan: string, params: CreatureParams = {}): Creature {

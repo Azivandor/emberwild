@@ -1,5 +1,37 @@
 [
   {
+    "version": "0.12",
+    "title": "New Goblins and Prettier World",
+    "intro": "The goblins have a whole new look, and the world got a graphics upgrade.",
+    "sections": [
+      {
+        "heading": "Goblins",
+        "items": [
+          "Goblins are now small, hunched and sneaky, with long pointy ears, big hooked noses, tusks and yellow eyes that glow in the dark.",
+          "They wear ragged tunics and bone necklaces and swing rusty cleavers.",
+          "They have new moves: they look around and twitch their ears while waiting, scurry when they run, chop with an overhead swing and claw with their free hand."
+        ]
+      },
+      {
+        "heading": "Graphics",
+        "items": [
+          "Fires, spells, glowing eyes and the sun now give off a soft **glow**.",
+          "Colours are richer, and the edges of the screen are gently shaded.",
+          "Shadows are softer.",
+          "Lakes have slow swells and wave lines, reflect the sky and sparkle in the sun.",
+          "The ground has patches of darker and drier grass instead of one flat colour.",
+          "Pollen drifts in the air by day, and **fireflies** blink in the fields at night."
+        ]
+      },
+      {
+        "heading": "Slow computer?",
+        "items": [
+          "On the title screen, click **Graphics: High** to switch to **Low**. Low turns off the glow and soft shadows and draws at a lower resolution, so the game runs faster. Your choice is remembered."
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.11",
     "title": "Build Your Own Home",
     "intro": "You can now build your own house.",

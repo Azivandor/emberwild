@@ -16,7 +16,7 @@ A large open-world fantasy RPG that runs in the browser. The long-term goal incl
 - Building
 - Good-looking stylized graphics (polished indie quality, not photorealism)
 
-## Current state (v0.11)
+## Current state (v0.12)
 
 One region with a village (Ashvale), two goblin camps, a wolf den and ruins with a boss (Grukk, the Troll King).
 A four-step main quest from Elder Maren. Sword attack, fireball, potions, XP and levels, gold, death and respawn,
@@ -24,7 +24,7 @@ a minimap and saves in localStorage.
 
 Phase 2 (the look) is partly done. Characters and creatures are animated CC0 models: the player is a KayKit knight,
 Elder Maren a KayKit mage, goblins are Quaternius orcs, wolves Quaternius wolves, Grukk a tinted Quaternius yeti with
-a crown, and skeleton warriors guard the ruins. Ashvale is built from KayKit buildings (houses, tavern, blacksmith,
+a crown, and skeleton warriors guard the ruins. Goblins are built in code (`goblin` body plan in `src/models/creatures.ts`, v0.12). Ashvale is built from KayKit buildings (houses, tavern, blacksmith,
 market, well, windmill); camps, the den and the ruins use KayKit props; forests use KayKit pines and rocks, and wind-swayed
 instanced grass covers the hills. A 12-minute day/night cycle colours the sky, light and water; time of day is not saved.
 
@@ -87,6 +87,12 @@ reason if not); click to build, R to turn, X to take a piece down (materials com
 follow the nearest fires), a bed (sleep to heal; you wake beside it after a fall; "Your camp" on the world map, which you
 can travel to) and a workbench (makes every recipe, without fees). Timber comes from fallen logs and stone from boulders
 in the wild, or from Hollis. Built pieces are saved as a list (`state.builds`, save version 8) and rebuilt from it.
+
+A graphics pass (v0.12): `src/engine/postfx.ts` draws the scene into a multisampled off-screen picture, adds a
+half-resolution bloom (bright things glow, stronger at night), then tone mapping, a colour grade and a vignette.
+A Low setting on the title screen (saved as `emberwild-gfx` in localStorage) renders straight to the screen at pixel
+ratio 1 with smaller, harder shadows. The ground gets world-space colour blotches in its shader (`chunks.ts`); the
+water has swells, wave lines and sky reflection; `src/engine/motes.ts` drifts pollen by day and fireflies at night.
 
 Phase 1 (foundation) is done: TypeScript modules, content in JSON data files, chunk streaming, versioned saves,
 and an automated smoke test.

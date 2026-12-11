@@ -10,11 +10,7 @@
       "Spellbook_open"
     ]
   },
-  "goblin": {
-    "file": "quaternius/Orc.glb",
-    "profile": "quaternius",
-    "scale": 0.58
-  },
+  "goblin": { "proc": "goblin", "profile": "creature", "scale": 1, "params": { "skin": "#86a046", "cloth": "#7a5a3a", "leather": "#4a3324", "eyes": "#ffd23a", "hair": "#2a1d14", "weapon": "cleaver" } },
   "troll": {
     "file": "quaternius/Yeti.glb",
     "profile": "quaternius",

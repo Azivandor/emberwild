@@ -1,8 +1,10 @@
 import './style.css';
 import { initAudio } from './audio/sfx';
 import { validateData } from './data';
-import { camera, hemi, lightDir, renderer, scene, sun, updateLighting } from './engine/renderer';
+import { camera, hemi, lightDir, sun, updateLighting } from './engine/renderer';
 import { updateWater } from './world/water';
+import { initPostFX, quality, renderFrame, setQuality } from './engine/postfx';
+import { motes, updateMotes } from './engine/motes';
 import { day } from './engine/sky';
 import { updateSeeThrough } from './engine/materials';
 import { cam, updateCamera } from './game/camera';
@@ -49,6 +51,10 @@ import { CLASSES, ENEMIES, ITEM_FILES, NPCS, RACES } from './data';
 let ready = false;
 async function boot(): Promise<void> {
   validateData();
+  initPostFX();
+  const gfx = $('btnGfx'), showGfx = () => { gfx.textContent = `Graphics: ${quality === 'high' ? 'High' : 'Low (faster)'}`; };
+  showGfx();
+  gfx.addEventListener('click', () => { setQuality(quality === 'high' ? 'low' : 'high'); showGfx(); });
   const keysNeeded = [...Object.values(CLASSES).map(c => c.model), ...Object.values(ENEMIES).map(e => e.model), ...Object.values(NPCS).map(n => n.model)];
   const bar = $('loadingBar');
   await preloadModels([...new Set([...modelFiles(keysNeeded), ...ITEM_FILES]), 'props.glb'], f => { bar.style.width = `${Math.round(f * 100)}%`; });
@@ -149,7 +155,8 @@ function loop(): void {
   updateCamera(dt);
   seeTarget.copy(player.pos).setY(player.pos.y + 1.1);
   updateSeeThrough(camera, state.started ? seeTarget : null);
-  renderer.render(scene, camera);
+  updateMotes(dt, state.time, player.pos, day.night, !!state.indoors);
+  renderFrame(1 + day.night * 0.8);
   if (state.started) { updateHUD(dt); updateLabels(); drawMinimap(); }
 }
 boot().catch(err => {
@@ -159,4 +166,4 @@ boot().catch(err => {
 
 // Hooks for automated tests (scripts/smoke.cjs). Not used by the game itself.
 declare global { interface Window { __game: unknown } }
-window.__game = { get ready() { return ready; }, cam, day, state, openBag, closeBag, renderBag, equip, rebuildPlayer, rollLoot, currentWeapon, cast, cooldowns, player, enemies, heightAt, startGame, keys, talkTo, doorAt, useDoor, rooms, openShop, openJournal, openMap, fastTravel, treasureAt, openTreasure, nodeAt, nearestNode, gather, openCraft, craft, openUpdates, closeUpdates, updatesOpen, build, buildTarget, canPlace, placePiece, removePiece, selectPiece, toggleBuild, usableAt, sleep, homePoint, groundAt, choose, writeSave, loadSave, SAVE_VERSION, loadedChunkCount };
+window.__game = { get ready() { return ready; }, motes, cam, day, state, openBag, closeBag, renderBag, equip, rebuildPlayer, rollLoot, currentWeapon, cast, cooldowns, player, enemies, heightAt, startGame, keys, talkTo, doorAt, useDoor, rooms, openShop, openJournal, openMap, fastTravel, treasureAt, openTreasure, nodeAt, nearestNode, gather, openCraft, craft, openUpdates, closeUpdates, updatesOpen, build, buildTarget, canPlace, placePiece, removePiece, selectPiece, toggleBuild, usableAt, sleep, homePoint, groundAt, choose, writeSave, loadSave, SAVE_VERSION, loadedChunkCount };
