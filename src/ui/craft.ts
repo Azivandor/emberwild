@@ -18,12 +18,16 @@ let station: string | null = null;
 let picked: string | null = null;
 export const craftOpen = () => station !== null;
 
-const recipesOf = (st: string) => Object.entries(RECIPES.recipes).filter(([, r]) => r.station === st);
+/** A station's recipes; your own workbench can make every recipe. */
+const recipesOf = (st: string) => Object.entries(RECIPES.recipes).filter(([, r]) => st === 'workbench' || r.station === st);
+
+/** The gold fee for a recipe here: none at your own workbench. */
+const fee = (r: RecipeDef) => (station === 'workbench' ? 0 : r.gold ?? 0);
 
 /** Whether the bag holds everything a recipe needs, and gold for any fee. */
 export function canCraft(id: string): boolean {
   const r = RECIPES.recipes[id];
-  return !!r && state.gold >= (r.gold ?? 0) && Object.entries(r.needs).every(([it, n]) => itemCount(it) >= n);
+  return !!r && state.gold >= fee(r) && Object.entries(r.needs).every(([it, n]) => itemCount(it) >= n);
 }
 
 /** Make one of a recipe's item: use up its materials and fee. */
@@ -31,7 +35,7 @@ export function craft(id: string): boolean {
   if (!canCraft(id)) { SFX.nope(); return false; }
   const r = RECIPES.recipes[id];
   for (const [it, n] of Object.entries(r.needs)) removeItem(it, n);
-  state.gold -= r.gold ?? 0;
+  state.gold -= fee(r);
   addItem(id, r.count ?? 1);
   SFX.chest();
   playerAction('use', 0.7);
@@ -78,7 +82,7 @@ function needsList(r: RecipeDef): HTMLElement {
     const have = itemCount(it);
     box.append(el('div', have >= n ? 'have' : 'lack', `${ITEMS[it].icon} ${ITEMS[it].name}  ${Math.min(have, n)}/${n}`));
   }
-  if (r.gold) box.append(el('div', state.gold >= r.gold ? 'have' : 'lack', `🪙 ${r.gold} gold`));
+  if (fee(r)) box.append(el('div', state.gold >= fee(r) ? 'have' : 'lack', `🪙 ${fee(r)} gold`));
   return box;
 }
 

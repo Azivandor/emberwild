@@ -16,7 +16,7 @@ A large open-world fantasy RPG that runs in the browser. The long-term goal incl
 - Building
 - Good-looking stylized graphics (polished indie quality, not photorealism)
 
-## Current state (v0.10)
+## Current state (v0.11)
 
 One region with a village (Ashvale), two goblin camps, a wolf den and ruins with a boss (Grukk, the Troll King).
 A four-step main quest from Elder Maren. Sword attack, fireball, potions, XP and levels, gold, death and respawn,
@@ -78,6 +78,15 @@ monsters drop parts (chitin, slime gel, ember gel, the golem heartstone). Recipe
 crafting stations opened from NPC menus (`src/ui/craft.ts`): alchemy with Ada in Ashvale and Iselde in Fernhold
 (potions, including three new ones), smithing with Brann (iron, chitin and crystal gear). Ada's side quest teaches
 herb picking. Materials are ordinary bag items (type `material`), so saves did not change.
+
+Phase 6 part B, a first version of building, is done (v0.11). Press B outdoors (not in towns) for build mode: a
+see-through ghost of the chosen piece snaps to a 4 m world grid in front of the player (green if it fits, red with the
+reason if not); click to build, R to turn, X to take a piece down (materials come back). Pieces (`src/data/building.json`,
+`src/game/building.ts`): floors on a stone footing (you walk on them), stone walls, doorways, window walls, gabled roofs
+(need a wall or roof beside them; hidden while you stand under them), fences, campfires and torches (two shared lights
+follow the nearest fires), a bed (sleep to heal; you wake beside it after a fall; "Your camp" on the world map, which you
+can travel to) and a workbench (makes every recipe, without fees). Timber comes from fallen logs and stone from boulders
+in the wild, or from Hollis. Built pieces are saved as a list (`state.builds`, save version 8) and rebuilt from it.
 
 Phase 1 (foundation) is done: TypeScript modules, content in JSON data files, chunk streaming, versioned saves,
 and an automated smoke test.
@@ -154,7 +163,7 @@ Each phase should leave the game playable.
 ### Phase 6: Crafting, then building
 
 - [x] Resource gathering and crafting recipes (herbs, ore, crystals, monster parts; alchemy and smithing)
-- Building, scoped first to a player camp or house with snapping pieces
+- [x] Building, scoped first to a player camp or house with snapping pieces (v0.11; later: storage chests, more piece styles, stairs and upper floors)
 
 ## Known risks
 

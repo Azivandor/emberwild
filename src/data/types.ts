@@ -64,6 +64,9 @@ export interface NpcDef {
 }
 
 /** One dialogue choice: say more lines, open a shop, rest at the inn (cost in gold), offer a side quest, or open a crafting station. */
+/** Building (building.json): pieces snap to a 4 m grid: a whole cell (floor, roof), a cell's edge (walls, fences) or a 1 m spot (furniture). */
+export interface PieceDef { name: string; icon: string; slot: 'cell' | 'edge' | 'roof' | 'free'; cost: Record<string, number>; desc?: string }
+
 export interface MenuOption { label: string; say?: string[]; shop?: string; rest?: number; quest?: string; craft?: string }
 
 export interface ShopDef { name: string; greeting: string; stock: string[] }
@@ -130,7 +133,7 @@ export interface RecipeDef { station: string; needs: Record<string, number>; gol
 export interface RecipeFile { stations: Record<string, { name: string; greeting: string }>; recipes: Record<string, RecipeDef> }
 
 /** Gathering nodes in the wild (gathering.json): herbs, ore veins and crystals. */
-export interface NodeDef { item: string; verb: string; look: 'herb' | 'ore' | 'crystal'; color: string; count: [number, number] }
+export interface NodeDef { item: string; verb: string; look: 'herb' | 'ore' | 'crystal' | 'log' | 'boulder'; color: string; count: [number, number] }
 export interface GatheringFile { respawn: number; nodes: Record<string, NodeDef> }
 
 export interface LootTable {

@@ -232,6 +232,39 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
     check(await g(() => window.__game.rollLoot('beetle').includes('beetle_chitin') && window.__game.rollLoot('golem').includes('golem_heart')), 'beetles drop chitin and golems their heartstone');
     check(await g(() => { const G = window.__game; G.state.inventory.iron_ore = 1; return !G.equip('iron_ore'); }), 'materials cannot be equipped');
 
+    // --- Building: a small house with a bed ---
+    check(await g(() => !!window.__game.nearestNode('log', window.__game.player.pos) && !!window.__game.nearestNode('boulder', window.__game.player.pos)), 'fallen logs and boulders give timber and stone');
+    await g(() => { const G = window.__game; G.state.indoors = null; G.player.pos.set(0, G.heightAt(0, 0), 0); Object.assign(G.state.inventory, { timber: 40, stone: 40, redcap: 2, iron_ore: 2 }); });
+    check(await g(() => window.__game.canPlace({ p: 'floor', x: 0, z: 0, r: 0 }).why.includes('town')), 'you cannot build inside a town');
+    const site = await g(() => { const G = window.__game;
+      for (let r = 10; r < 40; r++) for (let a = 0; a < 6.28; a += 0.4) { const i = Math.floor((30 + Math.cos(a) * r * 4) / 4), j = Math.floor((40 + Math.sin(a) * r * 4) / 4);
+        if ([[0, 0], [1, 0]].every(([di, dj]) => G.canPlace({ p: 'floor', x: i + di, z: j + dj, r: 0 }).ok)) return { i, j }; } return null; });
+    check(!!site, 'there is open ground to build on');
+    await g(([i, j]) => { const G = window.__game; G.player.pos.set(i * 4 + 4, G.heightAt(i * 4 + 4, j * 4 + 8), j * 4 + 8); }, [site.i, site.j]);
+    await page.keyboard.press('KeyB'); await page.waitForTimeout(400);
+    check(await g(() => window.__game.build.on) && await page.isVisible('#buildbar') && !(await page.isVisible('#actions')), 'B opens build mode with the piece bar');
+    check(await g(() => !window.__game.canPlace({ p: 'roof', x: 500, z: 500, r: 0 }).ok), 'a roof needs something to stand on');
+    const t0 = await g(() => window.__game.state.inventory.timber);
+    check(await g(([i, j]) => { const G = window.__game; return G.placePiece({ p: 'floor', x: i, z: j, r: 0 }) && G.placePiece({ p: 'floor', x: i + 1, z: j, r: 0 })
+      && G.placePiece({ p: 'wall', x: i, z: j, r: 0 }) && G.placePiece({ p: 'doorway', x: i, z: j + 1, r: 0 }) && G.placePiece({ p: 'roof', x: i, z: j, r: 0 })
+      && G.placePiece({ p: 'bed', x: i * 4 + 2, z: j * 4 + 2, r: 0 }) && G.placePiece({ p: 'workbench', x: i * 4 + 6, z: j * 4 + 2, r: 0 }); }, [site.i, site.j]), 'floors, walls, a roof, a bed and a workbench can be built');
+    check(await g(() => window.__game.state.inventory.timber) === t0 - 2 - 2 - 1 - 4 - 4 - 4, 'building uses up timber');
+    check(await g(([i, j]) => { const G = window.__game, x = i * 4 + 5, z = j * 4 + 2; return G.groundAt(x, z) > G.heightAt(x, z); }, [site.i, site.j]), 'a floor raises the ground you walk on');
+    check(await g(([i, j]) => !window.__game.canPlace({ p: 'wall', x: i, z: j, r: 0 }).ok, [site.i, site.j]), 'two pieces cannot share a spot');
+    await g(([i, j]) => { const G = window.__game; G.placePiece({ p: 'fence', x: i + 3, z: j, r: 1 }); }, [site.i, site.j]);
+    const t1 = await g(() => window.__game.state.inventory.timber);
+    check(await g(([i, j]) => window.__game.removePiece({ p: 'fence', x: i + 3, z: j, r: 1 }), [site.i, site.j]) && await g(() => window.__game.state.inventory.timber) === t1 + 1, 'taking a piece down gives its materials back');
+    await shot('18-build');
+    await page.keyboard.press('KeyB'); await page.waitForTimeout(200);
+    check(!(await g(() => window.__game.build.on)) && await page.isVisible('#actions'), 'B again leaves build mode');
+    await g(([i, j]) => { const G = window.__game; G.player.pos.set(i * 4 + 2, G.groundAt(i * 4 + 2, j * 4 + 3.2), j * 4 + 3.2); G.state.hp = 5; }, [site.i, site.j]);
+    await page.waitForTimeout(400);
+    check((await page.textContent('#prompt')).includes('sleep in your bed'), 'the prompt offers to sleep in your bed');
+    await page.keyboard.press('KeyE'); await page.waitForTimeout(300);
+    check(await g(() => window.__game.state.hp === window.__game.state.hp && window.__game.state.hp > 5), 'sleeping in your bed heals you');
+    check(await g(() => { const G = window.__game; G.openCraft('workbench'); const ok = document.querySelectorAll('#craftList .shoprow').length > 10; return ok; }), 'your workbench can make every recipe');
+    await page.keyboard.press('Escape'); await page.waitForTimeout(200);
+
     // --- Save and reload ---
     await g(() => window.__game.writeSave());
     await page.reload(); await waitReady();
@@ -239,6 +272,7 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
     check(await quest('troll_king') === 'done', 'progress survives a reload');
     check(await g(() => window.__game.enemies.find(e => e.unique === 'grukk').dead), 'killed boss stays dead after reload');
     check(await g(() => ['ashvale_mill', 'page_8', 'barrow_crypt'].every(id => window.__game.state.found.includes(id))), 'opened chests and read pages survive a reload');
+    check(await g(() => window.__game.state.builds.length === 7 && !!window.__game.homePoint() && !!window.__game.usableAt(window.__game.homePoint())), 'what you built survives a reload');
     await page.waitForTimeout(500);
     await shot('4-end');
 
@@ -248,6 +282,7 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
     check(await g(() => window.__game.player.dead), 'player can die');
     await page.waitForFunction(() => !window.__game.player.dead, null, { timeout: 30000 }).catch(() => {});
     check(!(await g(() => window.__game.player.dead)), 'player respawns');
+    check(await g(() => { const G = window.__game, h = G.homePoint(); return Math.hypot(G.player.pos.x - h.x, G.player.pos.z - h.z) < 2; }), 'you wake beside your bed after a fall');
 
     // --- Chunk streaming ---
     await g(() => window.__game.player.pos.set(-170, 5, -170));
@@ -266,6 +301,7 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
     await page.reload(); await waitReady();
     await page.click('#btnContinue'); await page.waitForTimeout(500);
     check(await g(() => Array.isArray(window.__game.state.found) && window.__game.state.found.length === 0 && window.__game.treasureAt({ x: 49, z: -15 })?.id === 'ashvale_mill'), 'v6 save loads with every chest still closed');
+    check(await g(() => Array.isArray(window.__game.state.builds) && window.__game.state.builds.length === 0), 'an older save loads with nothing built');
 
     // --- Old v2 save becomes a warrior with points to spend ---
     await g(() => localStorage.setItem('emberwild-save', JSON.stringify({ version: 2, level: 4, xp: 0, gold: 10, inventory: { potion: 1 }, quests: { call_for_aid: { status: 'done', progress: 0 }, goblin_trouble: { status: 'active', progress: 2 } }, killedUniques: [] })));

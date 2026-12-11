@@ -42,6 +42,7 @@ export const SFX = {
   quest: () => [392, 523, 659].forEach((f, i) => tone(f, 0.35, 'triangle', 0.12, f, i * 0.14)),
   slam: () => { noise(0.7, 0.5, 120, 0.4); tone(60, 0.6, 'sine', 0.4, 25); },
   die: () => [330, 262, 196].forEach((f, i) => tone(f, 0.5, 'triangle', 0.12, f * 0.95, i * 0.22)),
+  build: () => { noise(0.14, 0.3, 320, 0.7); tone(98, 0.12, 'square', 0.07); },
   nope: () => tone(140, 0.12, 'square', 0.06),
   chest: () => { noise(0.25, 0.18, 400, 0.5); [523, 784, 1046, 1568].forEach((f, i) => tone(f, 0.25, 'triangle', 0.1, f, 0.15 + i * 0.07)); },
   page: () => { noise(0.3, 0.12, 3000, 0.4); tone(660, 0.4, 'sine', 0.08, 990, 0.1); },

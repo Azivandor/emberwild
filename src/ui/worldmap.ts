@@ -5,7 +5,8 @@ import { player } from '../game/player';
 import { questTarget } from '../game/quests';
 import { writeSave } from '../game/save';
 import { state } from '../game/state';
-import { mapPos, travelTo } from '../world/interiors';
+import { groundAt, mapPos, travelTo } from '../world/interiors';
+import { homePoint } from '../game/building';
 import { $, toast } from './dom';
 import { updateChunks } from '../world/chunks';
 import { MAP_RES, toImage, worldImage } from './mapimage';
@@ -42,6 +43,14 @@ export const arrivalPoint = (id: string) => ({ x: PLACES[id].x + 5, z: PLACES[id
 const inDanger = () => enemies.some(e => !e.dead && e.state === 'chase');
 
 export function fastTravel(id: string): boolean {
+  if (id === 'camp') {
+    const h = homePoint();
+    if (!h) return false;
+    if (inDanger()) { SFX.nope(); toast('', 'You cannot travel while enemies are chasing you.', 2.2); return false; }
+    closeMap();
+    travelTo(player, h.x, h.z, () => { updateChunks(h.x, h.z, 9); player.pos.y = groundAt(h.x, h.z); toast('', 'You arrive at your camp.', 2); });
+    return true;
+  }
   const p = PLACES[id];
   if (!p?.travel || !state.discovered.includes(id)) return false;
   if (inDanger()) { SFX.nope(); toast('', 'You cannot travel while enemies are chasing you.', 2.2); return false; }
@@ -93,6 +102,15 @@ export function drawMap(): void {
     c.lineWidth = 3; c.strokeStyle = 'rgba(255,245,220,.8)';
     c.strokeText(p.name, x, y - 11); c.fillStyle = '#2a1d0e'; c.fillText(p.name, x, y - 11);
   }
+  const home = homePoint();
+  if (home) {
+    const [hx, hy] = toImage(home.x, home.z);
+    c.fillStyle = '#c9783a'; c.strokeStyle = '#3a2a14'; c.lineWidth = 2;
+    c.beginPath(); c.moveTo(hx, hy - 9); c.lineTo(hx + 8, hy - 1); c.lineTo(hx + 6, hy - 1); c.lineTo(hx + 6, hy + 6); c.lineTo(hx - 6, hy + 6); c.lineTo(hx - 6, hy - 1); c.lineTo(hx - 8, hy - 1); c.closePath(); c.fill(); c.stroke();
+    c.font = 'bold 13px Georgia, serif'; c.lineWidth = 3; c.strokeStyle = 'rgba(255,245,220,.8)';
+    c.strokeText('Your camp', hx, hy - 13); c.fillStyle = '#2a1d0e'; c.fillText('Your camp', hx, hy - 13);
+    targets.push({ id: 'camp', x: hx, y: hy });
+  }
   const t = questTarget();
   if (t) {
     const [tx, ty] = toImage(t.x, t.z);
@@ -124,6 +142,6 @@ export function initWorldMap(): void {
     const x = (e.clientX - r.left) * k, y = (e.clientY - r.top) * k;
     const hit = targets.find(t => Math.hypot(t.x - x, t.y - y) < 16);
     canvas.style.cursor = hit ? 'pointer' : 'default';
-    $('worldmapHint').textContent = hit ? `Click to travel to ${PLACES[hit.id].name}` : 'Click a town to travel there.';
+    $('worldmapHint').textContent = hit ? `Click to travel to ${hit.id === 'camp' ? 'your camp' : PLACES[hit.id].name}` : 'Click a town to travel there.';
   });
 }

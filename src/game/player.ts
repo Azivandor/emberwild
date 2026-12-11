@@ -12,6 +12,7 @@ import { cam, PITCH_MAX, PITCH_MIN } from './camera';
 import { resolveAttack } from './combat';
 import { keys } from './keys';
 import { writeSave } from './save';
+import { homePoint } from './building';
 import { CLASSES, PLACES, RACES } from '../data';
 import { dressCharacter } from './equipment';
 import { damageTaken, maxHp, maxMp, state } from './state';
@@ -88,7 +89,7 @@ function respawn(): void {
   const lost = Math.floor(state.gold * 0.1);
   state.gold -= lost;
   state.hp = maxHp(); state.mp = maxMp();
-  // wake in the nearest town you know (Ashvale's fire, or another town's centre)
+  // wake beside your bed if you built one, else in the nearest town you know (Ashvale's fire, or another town's centre)
   const here = mapPos(player.pos);
   let best = SPAWN_POINT as { x: number; z: number }, bestD = Math.hypot(here.x - best.x, here.z - best.z);
   for (const id of state.discovered) {
@@ -97,8 +98,10 @@ function respawn(): void {
     const a = { x: p.x + 5, z: p.z + 9 }, d = Math.hypot(here.x - a.x, here.z - a.z);
     if (d < bestD) { best = a; bestD = d; }
   }
+  const home = homePoint();
+  if (home) best = home;
   state.indoors = null;
-  player.pos.set(best.x, heightAt(best.x, best.z), best.z);
+  player.pos.set(best.x, groundAt(best.x, best.z), best.z);
   updateChunks(best.x, best.z, 9);
   player.vy = 0;
   player.actionT = 0;

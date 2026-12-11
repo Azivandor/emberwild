@@ -1,0 +1,14 @@
+{
+  "pieces": {
+    "floor":     { "name": "Floor",        "icon": "🟫", "slot": "cell", "cost": { "timber": 2, "stone": 2 }, "desc": "Planks on a stone footing. Walls and furniture stand on it." },
+    "wall":      { "name": "Stone wall",   "icon": "🧱", "slot": "edge", "cost": { "stone": 4 } },
+    "doorway":   { "name": "Doorway",      "icon": "🚪", "slot": "edge", "cost": { "stone": 3, "timber": 1 } },
+    "window":    { "name": "Window wall",  "icon": "🪟", "slot": "edge", "cost": { "stone": 3, "timber": 1 } },
+    "roof":      { "name": "Roof",         "icon": "🛖", "slot": "roof", "cost": { "timber": 4 }, "desc": "Needs a wall or another roof beside it. R turns the ridge." },
+    "fence":     { "name": "Fence",        "icon": "🪵", "slot": "edge", "cost": { "timber": 1 } },
+    "campfire":  { "name": "Campfire",     "icon": "🔥", "slot": "free", "cost": { "stone": 2, "timber": 1 } },
+    "torch":     { "name": "Torch",        "icon": "🕯️", "slot": "free", "cost": { "timber": 1 } },
+    "bed":       { "name": "Bed",          "icon": "🛏️", "slot": "free", "cost": { "timber": 4, "redcap": 2 }, "desc": "Sleep to heal. You wake here after a fall." },
+    "workbench": { "name": "Workbench",    "icon": "🛠️", "slot": "free", "cost": { "timber": 4, "iron_ore": 2 }, "desc": "Craft anything you know, at home." }
+  }
+}

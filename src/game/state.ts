@@ -35,6 +35,8 @@ export const state = {
   discovered: [] as string[],
   /** Chests opened and pages read. */
   found: [] as string[],
+  /** Pieces the player has built (game/building.ts). */
+  builds: [] as { p: string; x: number; z: number; r: number }[],
   dialog: null as DialogState | null,
   /** Interior the player is in (see world/interiors.ts), or null outdoors. Not saved. */
   indoors: null as string | null,

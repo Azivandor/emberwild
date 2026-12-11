@@ -8,6 +8,8 @@ import { advanceDialog, choose } from './dialog';
 import { closeShop, shopOpen } from '../ui/shop';
 import { closeCraft, craftOpen } from '../ui/craft';
 import { gather, nodeAt } from './gathering';
+import { build, placeTarget, removeTarget, rotatePiece, selectPiece, sleep, toggleBuild, usableAt } from './building';
+import { openCraft } from '../ui/craft';
 import { closeJournal, journalOpen, openJournal } from '../ui/journal';
 import { closeMap, mapOpen, openMap } from '../ui/worldmap';
 import { useItem } from './items';
@@ -26,6 +28,8 @@ function tryTalk() {
   if (n) { talkTo(n.id); return; }
   const t = treasureAt(player.pos);
   if (t) { openTreasure(t.id); return; }
+  const u = usableAt(player.pos);
+  if (u) { if (u.kind === 'bed') sleep(); else openCraft('workbench'); return; }
   const g = nodeAt(player.pos);
   if (g) { gather(g.id); return; }
   const door = doorAt(player.pos);
@@ -53,6 +57,13 @@ export function initInput(): void {
       else if (['KeyE', 'Space', 'Enter'].includes(e.code)) advanceDialog();
       return;
     }
+    if (build.on) {
+      const d = ['Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5', 'Digit6', 'Digit7', 'Digit8', 'Digit9', 'Digit0'].indexOf(e.code);
+      if (d >= 0) { selectPiece(d); return; }
+      if (e.code === 'KeyR') { rotatePiece(); return; }
+      if (e.code === 'KeyX') { removeTarget(); return; }
+      if (e.code === 'KeyB' || e.code === 'Escape') { toggleBuild(false); return; }
+    } else if (e.code === 'KeyB') { toggleBuild(true); return; }
     if (e.code === 'KeyJ') startAttack();
     if (e.code === 'KeyQ') castSlot(0);
     const digit = ['Digit1', 'Digit2', 'Digit3', 'Digit4'].indexOf(e.code);
@@ -75,7 +86,7 @@ export function initInput(): void {
         // Pointer lock can be refused (for example inside some iframes); right-drag still works then.
         try { const p = canvas.requestPointerLock() as unknown as Promise<void> | undefined; p?.catch?.(() => {}); } catch { /* refused */ }
       }
-      startAttack();
+      if (build.on) placeTarget(); else startAttack();
     } else if (e.button === 2) {
       if (locked) castSlot(0); else cam.drag = true;
     }

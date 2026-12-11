@@ -12,7 +12,7 @@ import { writeSave } from './save';
 import { addItem, state } from './state';
 
 /**
- * Gathering: herbs, ore veins and crystals scattered over the wild (kinds in data/gathering.json).
+ * Gathering: herbs, ore veins, crystals, fallen logs and boulders scattered over the wild (kinds in data/gathering.json).
  * Nodes belong to world chunks: chunks.ts asks for a chunk's nodes when it builds it, and drops them with it.
  * Placement is seeded per chunk, so a node is always in the same spot. A picked node grows back after
  * GATHERING.respawn seconds; this is not saved (after loading, everything has grown back).
@@ -31,6 +31,10 @@ const stemGeo = new THREE.CylinderGeometry(0.015, 0.02, 0.5, 4).translate(0, 0.2
 const bloomGeo = new THREE.IcosahedronGeometry(0.13, 0);
 const rockGeo = new THREE.DodecahedronGeometry(0.6, 0);
 const lumpGeo = new THREE.OctahedronGeometry(0.16, 0);
+const logGeo = new THREE.CylinderGeometry(0.28, 0.32, 2.6, 7).rotateZ(Math.PI / 2);
+const ringGeo = new THREE.CircleGeometry(0.27, 7).rotateY(Math.PI / 2);
+const barkMat = new THREE.MeshStandardMaterial({ color: 0x5a3e26, roughness: 1, flatShading: true });
+const ringMat = new THREE.MeshStandardMaterial({ color: 0xc9a46a, roughness: 1 });
 const shardGeo = new THREE.ConeGeometry(0.16, 1, 5).translate(0, 0.5, 0);
 const leafMat = new THREE.MeshStandardMaterial({ color: 0x3f8a3a, roughness: 0.9, flatShading: true });
 const rockMat = new THREE.MeshStandardMaterial({ color: 0x77736c, roughness: 1, flatShading: true });
@@ -62,6 +66,15 @@ function nodeMesh(def: NodeDef, rng: () => number): THREE.Group {
     add(rockGeo, rockMat, 0, 0.25, 0, 1, 0, 0).scale.set(1.2, 0.8, 1);
     const ore = glowMat(def.color, 0.15, 0.6);
     for (let i = 0; i < 5; i++) { const a = rng() * 6.28; add(lumpGeo, ore, Math.cos(a) * 0.55, 0.2 + rng() * 0.4, Math.sin(a) * 0.5, 0.8 + rng() * 0.6, rng(), rng()); }
+  } else if (def.look === 'log') {
+    // a fallen, sawn log with a stump beside it
+    const log = add(logGeo, barkMat, 0, 0.27, 0, 1); log.rotation.set(0, rng() * 6.28, 0);
+    for (const s of [-1, 1]) { const r = new THREE.Mesh(ringGeo, ringMat); r.position.x = s * 1.31; r.rotation.y = s > 0 ? 0 : Math.PI; log.add(r); }
+    const stump = add(logGeo, barkMat, 0.9, 0.25, 0.9, 1, 0, Math.PI / 2); stump.scale.set(0.2, 1.1, 1.1);
+  } else if (def.look === 'boulder') {
+    add(rockGeo, glowMat(def.color, 0, 0), 0, 0.45, 0, 1.4).scale.set(1.5, 1.1, 1.3);
+    const chip = glowMat('#b8b3a6', 0, 0);
+    for (let i = 0; i < 4; i++) { const a = rng() * 6.28; add(lumpGeo, chip, Math.cos(a) * 1.1, 0.08, Math.sin(a) * 1.1, 1.2 + rng(), rng(), rng()); }
   } else {
     const glow = glowMat(def.color, 0.9);
     for (let i = 0; i < 4; i++) { const a = rng() * 6.28, d = i ? 0.25 : 0; add(shardGeo, glow, Math.cos(a) * d, -0.05, Math.sin(a) * d, i ? 0.7 + rng() * 0.4 : 1.3, (rng() - 0.5) * 0.8, (rng() - 0.5) * 0.8); }
@@ -76,10 +89,13 @@ function kindAt(x: number, z: number, h: number, rng: () => number): string | nu
   if (sf && Math.hypot(x - sf.x, z - sf.z) < 24) return rng() < 0.7 ? 'crystal' : 'iron';
   if (nearPlace(x, z, 1.05) || roadDist(x, z) < 3) return null;
   const slope = 1 - normalAt(x, z, new THREE.Vector3()).y, g = gloomAt(x, z);
-  if ((h > 9 || slope > 0.12) && rng() < 0.55) return 'iron';
-  if (g > 0.3 || h > 13) return rng() < 0.65 ? 'moonpetal' : 'redcap';
+  const roll = rng();
+  if (h > 9 || slope > 0.12) return roll < 0.4 ? 'iron' : roll < 0.7 ? 'boulder' : 'moonpetal';
   if (slope > 0.2) return null;
-  return rng() < 0.75 ? 'redcap' : 'moonpetal';
+  if (roll < 0.3) return 'log';
+  if (roll < 0.42) return 'boulder';
+  if (g > 0.3) return roll < 0.8 ? 'moonpetal' : 'redcap';
+  return roll < 0.82 ? 'redcap' : 'moonpetal';
 }
 
 /** Build the gathering nodes of one chunk (after its trees' colliders exist, so nodes avoid trunks). */
@@ -87,9 +103,9 @@ export function buildNodes(i: number, j: number, x0: number, z0: number, size: n
   const group = new THREE.Group();
   const rng = mulberry32(Math.floor(hash2(i * 31 + 7, j * 17 + 11) * 2 ** 31) + 4242);
   const sf = PLACES.shardfall, nearSf = sf && Math.abs(sf.x - (x0 + size / 2)) < size && Math.abs(sf.z - (z0 + size / 2)) < size;
-  const tries = nearSf ? 30 : 8;
+  const tries = nearSf ? 30 : 10;
   let made = 0;
-  for (let k = 0; k < tries && made < (nearSf ? 9 : 4); k++) {
+  for (let k = 0; k < tries && made < (nearSf ? 9 : 5); k++) {
     const x = x0 + rng() * size, z = z0 + rng() * size;
     if (Math.abs(x) > BOUND - 5 || Math.abs(z) > BOUND - 5) continue;
     const h = heightAt(x, z);

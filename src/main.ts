@@ -28,6 +28,7 @@ import { updateHUD } from './ui/hud';
 import { initShop, openShop } from './ui/shop';
 import { craft, initCraft, openCraft } from './ui/craft';
 import { gather, nearestNode, nodeAt, resetGathering, updateGathering } from './game/gathering';
+import { build, buildTarget, canPlace, homePoint, initBuilding, placePiece, rebuildAll, removePiece, selectPiece, sleep, toggleBuild, updateBuilding, usableAt } from './game/building';
 import { initJournal, openJournal } from './ui/journal';
 import { choose } from './game/dialog';
 import { updateLabels } from './ui/labels';
@@ -37,7 +38,7 @@ import { fastTravel, initWorldMap, openMap, updateDiscovery } from './ui/worldma
 import { applyRegionLook } from './world/regions';
 import { initWorld, loadedChunkCount, updateChunks, windTime } from './world/chunks';
 import { buildStructures, updateStructures } from './world/structures';
-import { applyIndoorLighting, buildInteriors, doorAt, mapPos, rooms, torchAt, useDoor } from './world/interiors';
+import { applyIndoorLighting, buildInteriors, doorAt, groundAt, mapPos, rooms, torchAt, useDoor } from './world/interiors';
 import { initTreasure, openTreasure, syncTreasure, treasureAt, updateTreasure } from './game/treasure';
 import { heightAt } from './world/terrain';
 import { preloadModels } from './engine/assets';
@@ -61,6 +62,7 @@ async function boot(): Promise<void> {
   initInput();
   initShop();
   initCraft();
+  initBuilding();
   initJournal();
   drawWorldImage();
   initMinimap();
@@ -83,6 +85,7 @@ function startGame(fromSave: boolean): void {
     clearSave(); startNewGameQuests();
     state.discovered = ['village'];
     state.found = [];
+    state.builds = [];
     state.name = chosenName();
   }
   closeCreate();
@@ -91,6 +94,8 @@ function startGame(fromSave: boolean): void {
   rebuildPlayer();
   syncTreasure();
   resetGathering();
+  toggleBuild(false);
+  rebuildAll();
   for (const e of enemies) if (e.unique && state.killedUniques.includes(e.unique)) e.despawn();
   state.hp = maxHp(); state.mp = maxMp(); state.started = true;
   cam.yaw = 0; cam.pitch = 0.35;
@@ -125,6 +130,7 @@ function loop(): void {
     updatePickups(dt);
     updateTreasure(dt, state.time);
     updateGathering(dt, player.pos);
+    updateBuilding(dt, state.time);
     chunkTimer += dt;
     if (chunkTimer > 0.25) { chunkTimer = 0; const m = mapPos(player.pos); updateChunks(m.x, m.z, 1); updateDiscovery(); }
     saveTimer += dt;
@@ -151,4 +157,4 @@ boot().catch(err => {
 
 // Hooks for automated tests (scripts/smoke.cjs). Not used by the game itself.
 declare global { interface Window { __game: unknown } }
-window.__game = { get ready() { return ready; }, cam, day, state, openBag, closeBag, renderBag, equip, rebuildPlayer, rollLoot, currentWeapon, cast, cooldowns, player, enemies, heightAt, startGame, keys, talkTo, doorAt, useDoor, rooms, openShop, openJournal, openMap, fastTravel, treasureAt, openTreasure, nodeAt, nearestNode, gather, openCraft, craft, choose, writeSave, loadSave, SAVE_VERSION, loadedChunkCount };
+window.__game = { get ready() { return ready; }, cam, day, state, openBag, closeBag, renderBag, equip, rebuildPlayer, rollLoot, currentWeapon, cast, cooldowns, player, enemies, heightAt, startGame, keys, talkTo, doorAt, useDoor, rooms, openShop, openJournal, openMap, fastTravel, treasureAt, openTreasure, nodeAt, nearestNode, gather, openCraft, craft, build, buildTarget, canPlace, placePiece, removePiece, selectPiece, toggleBuild, usableAt, sleep, homePoint, groundAt, choose, writeSave, loadSave, SAVE_VERSION, loadedChunkCount };

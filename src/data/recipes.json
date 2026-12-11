@@ -1,6 +1,7 @@
 {
   "stations": {
     "alchemy": { "name": "Alchemy", "greeting": "Herbs from the meadows, a little patience, and a clean pot." },
+    "workbench": { "name": "Your workbench", "greeting": "Your own tools and your own bench: everything you know how to make." },
     "smithing": { "name": "Smithing", "greeting": "Bring me the stuff and I'll put it on the anvil. Small fee for the coal." }
   },
   "recipes": {

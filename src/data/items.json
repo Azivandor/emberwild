@@ -132,5 +132,8 @@
     "model": { "file": "kaykit/Knight.glb", "node": "1H_Sword", "tint": "#7fe8ff" }, "desc": "An iron sword with a Shardfall crystal edge." },
   "shardglass_staff": { "name": "Shardglass staff", "type": "weapon", "kind": "staff", "icon": "🪄", "damage": [9, 13], "spellPower": 0.45, "bonus": { "int": 2 }, "rarity": "rare", "value": 170,
     "model": { "file": "kaykit/Mage.glb", "node": "2H_Staff", "tint": "#7fe8ff" } },
-  "heartstone_amulet": { "name": "Heartstone amulet", "type": "trinket", "icon": "📿", "armor": 3, "bonus": { "vit": 3, "str": 1 }, "rarity": "epic", "value": 300, "desc": "A golem's heart, still beating slowly." }
+  "heartstone_amulet": { "name": "Heartstone amulet", "type": "trinket", "icon": "📿", "armor": 3, "bonus": { "vit": 3, "str": 1 }, "rarity": "epic", "value": 300, "desc": "A golem's heart, still beating slowly." },
+
+  "timber": { "name": "Timber", "type": "material", "icon": "🪵", "value": 3, "desc": "Sawn logs. For building (B)." },
+  "stone": { "name": "Building stone", "type": "material", "icon": "🧱", "value": 3, "desc": "Squared blocks of stone. For building (B)." }
 }

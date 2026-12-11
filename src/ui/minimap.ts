@@ -50,6 +50,12 @@ export function drawMinimap(): void {
     ctx.fillStyle = e.def.boss ? '#ff2a2a' : '#d9473a';
     ctx.beginPath(); ctx.arc(x, y, e.def.boss ? 3.5 : 2, 0, 7); ctx.fill();
   }
+  // what you have built: floors and walls in brown
+  ctx.fillStyle = '#7a5232';
+  const k = SIZE / VIEW;
+  for (const b of state.builds) {
+    if (b.p === 'floor' || b.p === 'roof') { const [x, y] = toMap(b.x * 4, b.z * 4); if (x > -8 && x < SIZE && y > -8 && y < SIZE) ctx.fillRect(x, y, 4 * k, 4 * k); }
+  }
   ctx.fillStyle = '#b48cff';
   for (const n of npcs) { if (n.def.room) continue; const [x, y] = toMap(n.pos.x, n.pos.z); ctx.fillRect(x - 2, y - 2, 4, 4); }
   const t = questTarget();
