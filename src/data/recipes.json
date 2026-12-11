@@ -1,0 +1,22 @@
+{
+  "stations": {
+    "alchemy": { "name": "Alchemy", "greeting": "Herbs from the meadows, a little patience, and a clean pot." },
+    "smithing": { "name": "Smithing", "greeting": "Bring me the stuff and I'll put it on the anvil. Small fee for the coal." }
+  },
+  "recipes": {
+    "potion":            { "station": "alchemy",  "needs": { "redcap": 2 } },
+    "mana_potion":       { "station": "alchemy",  "needs": { "moonpetal": 2 } },
+    "greater_potion":    { "station": "alchemy",  "needs": { "redcap": 3, "slime_gel": 1 } },
+    "greater_mana":      { "station": "alchemy",  "needs": { "moonpetal": 3, "crystal_shard": 1 } },
+    "ember_draught":     { "station": "alchemy",  "needs": { "redcap": 2, "moonpetal": 2, "ember_gel": 1 } },
+
+    "iron_sword":        { "station": "smithing", "needs": { "iron_ore": 3 }, "gold": 5 },
+    "iron_helm":         { "station": "smithing", "needs": { "iron_ore": 3 }, "gold": 5 },
+    "chitin_helm":       { "station": "smithing", "needs": { "beetle_chitin": 3, "iron_ore": 1 }, "gold": 15 },
+    "chitin_shield":     { "station": "smithing", "needs": { "beetle_chitin": 4, "iron_ore": 2 }, "gold": 20 },
+    "chitin_mail":       { "station": "smithing", "needs": { "beetle_chitin": 6, "iron_ore": 3 }, "gold": 30 },
+    "crystal_blade":     { "station": "smithing", "needs": { "crystal_shard": 3, "iron_ore": 3 }, "gold": 40 },
+    "shardglass_staff":  { "station": "smithing", "needs": { "crystal_shard": 4, "moonpetal": 2 }, "gold": 40 },
+    "heartstone_amulet": { "station": "smithing", "needs": { "golem_heart": 1, "crystal_shard": 2 }, "gold": 60 }
+  }
+}

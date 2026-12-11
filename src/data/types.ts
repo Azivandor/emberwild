@@ -63,8 +63,8 @@ export interface NpcDef {
   menu?: MenuOption[];
 }
 
-/** One dialogue choice: say more lines, open a shop, rest at the inn (cost in gold), or offer a side quest. */
-export interface MenuOption { label: string; say?: string[]; shop?: string; rest?: number; quest?: string }
+/** One dialogue choice: say more lines, open a shop, rest at the inn (cost in gold), offer a side quest, or open a crafting station. */
+export interface MenuOption { label: string; say?: string[]; shop?: string; rest?: number; quest?: string; craft?: string }
 
 export interface ShopDef { name: string; greeting: string; stock: string[] }
 
@@ -78,7 +78,7 @@ export type Rarity = 'common' | 'uncommon' | 'rare' | 'epic';
 
 export interface ItemDef {
   name: string;
-  type: 'consumable' | 'tome' | 'quest' | EquipSlot;
+  type: 'consumable' | 'tome' | 'quest' | 'material' | EquipSlot;
   /** Tomes: the spell they teach. */
   spell?: string;
   icon: string;
@@ -124,6 +124,14 @@ export interface ClassDef {
   /** Spells known from the start, in spell-bar order. */
   spells: string[];
 }
+
+/** Crafting (recipes.json): stations are opened from NPC menus; each recipe makes one of an item. */
+export interface RecipeDef { station: string; needs: Record<string, number>; gold?: number; count?: number }
+export interface RecipeFile { stations: Record<string, { name: string; greeting: string }>; recipes: Record<string, RecipeDef> }
+
+/** Gathering nodes in the wild (gathering.json): herbs, ore veins and crystals. */
+export interface NodeDef { item: string; verb: string; look: 'herb' | 'ore' | 'crystal'; color: string; count: [number, number] }
+export interface GatheringFile { respawn: number; nodes: Record<string, NodeDef> }
 
 export interface LootTable {
   rolls: number;

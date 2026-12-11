@@ -201,6 +201,15 @@ button.ghost { background: rgba(0,0,0,.3); color: #e8dcc2; border-color: rgba(21
 .shopinfo button { margin-top: 10px; padding: 7px 14px; font: 14px system-ui, sans-serif; cursor: pointer; }
 .shopinfo button:disabled { opacity: .5; cursor: default; }
 
+/* crafting window (shares the shop's layout) */
+#craft { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,.45); z-index: 30; }
+#craftClose { font: 13px system-ui, sans-serif; padding: 6px 12px; cursor: pointer; }
+.shoprow.cant .sn { opacity: .55; }
+.shoprow .ready { color: #7fd17f; font-size: 12px; }
+.needs { margin-top: 8px; }
+.needs div { padding: 2px 0; }
+.needs .have { color: #7fd17f; } .needs .lack { color: #e07a6a; }
+
 /* quest journal */
 #journal { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,.45); z-index: 30; }
 .journalcard { width: min(560px, 94vw); max-height: 84vh; overflow: auto; padding: 16px 20px; }

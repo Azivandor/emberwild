@@ -49,7 +49,7 @@
   <div id="prompt" class="hidden"></div>
   <div id="fade"></div>
   <div id="toast"></div>
-  <div id="help">WASD move &middot; Shift sprint &middot; Space jump &middot; Click to look with mouse (Esc to release) or hold right mouse &middot; Wheel zoom &middot; E talk, open or enter &middot; I bag &middot; C character &middot; L journal &middot; M map</div>
+  <div id="help">WASD move &middot; Shift sprint &middot; Space jump &middot; Click to look with mouse (Esc to release) or hold right mouse &middot; Wheel zoom &middot; E talk, open, gather or enter &middot; I bag &middot; C character &middot; L journal &middot; M map</div>
 </div>
 
 <div id="dialog" class="hidden">
@@ -82,6 +82,18 @@
       <div><h4>Buy</h4><div class="shoplist" id="shopBuy"></div></div>
       <div><h4>Sell</h4><div class="shoplist" id="shopSell"></div></div>
       <div class="shopinfo" id="shopInfo"></div>
+    </div>
+  </div>
+</div>
+
+<div id="craft" class="hidden">
+  <div class="shopcard panel">
+    <div class="shophead"><h3 id="craftName"></h3><span class="gold">🪙 <b id="craftGold">0</b></span><button id="craftClose">Leave (Esc)</button></div>
+    <div class="itype" id="craftGreet"></div>
+    <div class="shopcols">
+      <div><h4>Recipes</h4><div class="shoplist" id="craftList"></div></div>
+      <div><h4>Your materials</h4><div class="shoplist" id="craftMats"></div></div>
+      <div class="shopinfo" id="craftInfo"></div>
     </div>
   </div>
 </div>

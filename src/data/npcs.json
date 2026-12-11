@@ -41,6 +41,10 @@
         "shop": "forge"
       },
       {
+        "label": "Can you make something for me?",
+        "craft": "smithing"
+      },
+      {
         "label": "Need any help?",
         "quest": "pelts_for_the_forge"
       },
@@ -48,7 +52,8 @@
         "label": "About your forge",
         "say": [
           "My father's anvil, and his father's. Everything in Ashvale with an edge came off it.",
-          "Bring me good steel from the wilds and I'll give you a fair price for it."
+          "Bring me good steel from the wilds and I'll give you a fair price for it.",
+          "Iron ore from the hills, shell from those big beetles east of here, and if you're brave, crystal from the Shardfall. I can work all of it."
         ]
       }
     ]
@@ -170,10 +175,25 @@
     ],
     "menu": [
       {
+        "label": "Could you help me with herbs?",
+        "quest": "herbs_for_ada"
+      },
+      {
+        "label": "Can you brew me something?",
+        "craft": "alchemy"
+      },
+      {
         "label": "How is the farm?",
         "say": [
           "The windmill grinds grain for the whole village. Hollis sells the flour, at twice what he pays me.",
           "If you're heading out, the hills to the south are quiet. The northwest wood is where the wolves are."
+        ]
+      },
+      {
+        "label": "What grows around here?",
+        "say": [
+          "Redcap in the meadows, the little red flowers. Two of those make a healing draught.",
+          "Moonpetal likes the hills and the dark woods, it's pale blue. That one's for mana. Iron shows in the rocks up high, rusty-red. Press E when you're standing over any of it."
         ]
       }
     ]
@@ -192,6 +212,10 @@
       {
         "label": "Are you looking for anything?",
         "quest": "ember_chronicle"
+      },
+      {
+        "label": "Could you brew something for me?",
+        "craft": "alchemy"
       },
       {
         "label": "Tell me about the Ember faith",

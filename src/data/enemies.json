@@ -284,7 +284,7 @@
     "abilities": [
       "slam"
     ],
-    "loot": "skeleton"
+    "loot": "golem"
   },
   "beetle": {
     "name": "Hornback Beetle",
@@ -309,7 +309,7 @@
     "height": 1.5,
     "callRadius": 10,
     "respawn": 70,
-    "loot": "wolf"
+    "loot": "beetle"
   },
   "bog_slime": {
     "name": "Bog Slime",
@@ -334,7 +334,7 @@
     "height": 1.1,
     "callRadius": 10,
     "respawn": 50,
-    "loot": "goblin"
+    "loot": "bog_slime"
   },
   "ember_slime": {
     "name": "Ember Slime",
@@ -359,6 +359,6 @@
     "height": 1.1,
     "callRadius": 10,
     "respawn": 50,
-    "loot": "imp"
+    "loot": "ember_slime"
   }
 }

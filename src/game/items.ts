@@ -9,6 +9,7 @@ import { floatText, toast } from '../ui/dom';
 import { groundUnder } from '../world/interiors';
 import { spawnBurst } from './effects';
 import { player, playerAction } from './player';
+import { itemFound } from './quests';
 import { writeSave } from './save';
 import { addItem, itemCount, maxHp, maxMp, removeItem, state } from './state';
 
@@ -94,6 +95,7 @@ export function updatePickups(dt: number): void {
       SFX.pickup();
       const def = ITEMS[p.item];
       floatText(player.pos.clone().setY(player.pos.y + 2.2), '+ ' + def.name, 'loot');
+      if (def.type === 'material') itemFound(p.item);
       if (def.type !== 'consumable' && rarityOf(p.item) !== 'common') toast('', `Found: ${def.name}. Press I to open your bag.`, 2.2);
       writeSave();
     }

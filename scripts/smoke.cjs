@@ -199,6 +199,39 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
     await talkAll('fenn');
     check(await quest('the_barrow_king') === 'done', 'Old Fenn takes the news of the Barrow King');
 
+    // --- Gathering and crafting ---
+    await g(() => window.__game.talkTo('ada')); await pick('Could you help'); await pick('I will do it'); await closeDialogs();
+    check(await quest('herbs_for_ada') === 'active', 'Ada offers the herb side quest');
+    await g(() => { const G = window.__game; G.state.indoors = null; G.player.pos.set(20, G.heightAt(20, 30), 30); });
+    await page.waitForTimeout(1500);
+    const herb = await g(() => { const G = window.__game, n = G.nearestNode('redcap', G.player.pos); if (!n) return null; const x = n.x + 0.8, z = n.z + 0.8; G.player.pos.set(x, G.heightAt(x, z), z); return n.id; });
+    check(!!herb, 'redcap grows near Ashvale');
+    await page.waitForTimeout(600);
+    check((await page.textContent('#prompt')).includes('pick redcap'), 'the prompt offers to pick an herb');
+    await page.keyboard.press('KeyE'); await page.waitForTimeout(400);
+    check(await g(() => (window.__game.state.inventory.redcap ?? 0) > 0 && window.__game.state.quests.herbs_for_ada.progress > 0), 'picking an herb puts it in the bag and counts for the quest');
+    check(await g(() => window.__game.nodeAt(window.__game.player.pos)?.id) !== herb, 'a picked herb is gone until it grows back');
+    for (let i = 0; i < 6 && await quest('herbs_for_ada') !== 'ready'; i++)
+      await g(() => { const G = window.__game, n = G.nearestNode('redcap', G.player.pos); if (n) G.gather(n.id); });
+    check(await quest('herbs_for_ada') === 'ready', 'five redcap complete the herb quest');
+    await talkAll('ada');
+    check(await quest('herbs_for_ada') === 'done', 'Ada takes the herbs');
+    await g(() => { const G = window.__game; G.state.inventory.redcap = 2; delete G.state.inventory.potion; G.talkTo('ada'); }); await pick('Can you brew');
+    check(await page.isVisible('#craft') && (await page.textContent('#craftName')) === 'Alchemy', 'Ada opens the alchemy window');
+    await page.click('#craft_potion'); await page.click('#craftAct'); await page.waitForTimeout(200);
+    check(await g(() => window.__game.state.inventory.potion === 1 && !window.__game.state.inventory.redcap), 'brewing a potion uses up two redcap');
+    check(await page.isDisabled('#craftAct'), 'a recipe without its materials cannot be made');
+    await shot('17-craft');
+    await page.keyboard.press('Escape'); await page.waitForTimeout(200);
+    check(!(await page.isVisible('#craft')) && !(await g(() => window.__game.state.paused)), 'Esc closes the crafting window');
+    await g(() => { const G = window.__game; Object.assign(G.state.inventory, { beetle_chitin: 4, iron_ore: 2 }); G.state.gold += 50; G.talkTo('brann'); }); await pick('Can you make');
+    check((await page.textContent('#craftName')) === 'Smithing', 'Brann opens the smithing window');
+    check(await g(() => window.__game.craft('chitin_shield') && window.__game.state.inventory.chitin_shield === 1 && !window.__game.state.inventory.beetle_chitin), 'Brann makes a chitin shield');
+    check(await g(() => window.__game.equip('chitin_shield') && window.__game.state.equipped.offhand === 'chitin_shield'), 'a crafted shield can be worn');
+    await page.keyboard.press('Escape'); await page.waitForTimeout(200);
+    check(await g(() => window.__game.rollLoot('beetle').includes('beetle_chitin') && window.__game.rollLoot('golem').includes('golem_heart')), 'beetles drop chitin and golems their heartstone');
+    check(await g(() => { const G = window.__game; G.state.inventory.iron_ore = 1; return !G.equip('iron_ore'); }), 'materials cannot be equipped');
+
     // --- Save and reload ---
     await g(() => window.__game.writeSave());
     await page.reload(); await waitReady();
@@ -352,9 +385,7 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
 
     // --- Side quest: Brann's wolf pelts ---
     await g(() => window.__game.talkTo('brann'));
-    await page.click('#choice_1'); // "Need any help?"
-    for (let i = 0; i < 4 && await g(() => !window.__game.state.dialog.choices || window.__game.state.dialog.i < window.__game.state.dialog.lines.length - 1); i++) await page.keyboard.press('KeyE');
-    await page.keyboard.press('Digit1'); // "I will do it."
+    await pick('Need any help'); await pick('I will do it'); await closeDialogs();
     check(await quest('pelts_for_the_forge') === 'active', 'Brann gives the wolf pelt side quest');
     await g(() => { window.__realRandom = Math.random; Math.random = () => 0.01; });
     await kill('wolf', 4);

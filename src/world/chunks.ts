@@ -5,6 +5,7 @@ import { propParts } from '../engine/assets';
 import { makeWater } from './water';
 import { scene } from '../engine/renderer';
 import { addCollider, removeCollider, type Collider } from './collision';
+import { buildNodes, dropNodes } from '../game/gathering';
 import { BOUND, HALF, WATER, WORLD, gloomAt, heightAt, inPlaceCore, nearPlace, normalAt, roadDist, terrainColor } from './terrain';
 
 /**
@@ -18,7 +19,7 @@ const LOAD_R = 270;
 const UNLOAD_R = 330;
 const COUNT = Math.ceil(WORLD / CHUNK);
 
-interface Chunk { group: THREE.Group; colliders: Collider[]; terrain: THREE.BufferGeometry; grass: THREE.InstancedMesh | null }
+interface Chunk { group: THREE.Group; colliders: Collider[]; terrain: THREE.BufferGeometry; grass: THREE.InstancedMesh | null; nodes: THREE.Group }
 const chunks = new Map<number, Chunk>();
 
 // Broadleaf trees stay simple shapes; pines and rocks come from the KayKit pack (props.glb).
@@ -184,12 +185,16 @@ function buildChunk(i: number, j: number): Chunk {
   ]) if (im) group.add(im);
 
   for (const cl of colliders) addCollider(cl);
+  // herbs, ore and crystals to gather (placed after the colliders, so they avoid tree trunks)
+  const nodes = buildNodes(i, j, x0, z0, CHUNK);
+  group.add(nodes);
   scene.add(group);
-  return { group, colliders, terrain: g, grass };
+  return { group, colliders, terrain: g, grass, nodes };
 }
 
 function disposeChunk(ch: Chunk) {
   scene.remove(ch.group);
+  dropNodes(ch.nodes);
   for (const cl of ch.colliders) removeCollider(cl);
   ch.terrain.dispose();
   ch.group.traverse(o => { if (o instanceof THREE.InstancedMesh) o.dispose(); });

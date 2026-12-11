@@ -12,6 +12,7 @@ import { gainXp } from './progression';
 import { writeSave } from './save';
 import { addItem, itemCount, maxHp, maxMp, removeItem, state } from './state';
 import { openShop } from '../ui/shop';
+import { openCraft } from '../ui/craft';
 import { day } from '../engine/sky';
 import type { Choice } from './dialog';
 
@@ -125,7 +126,7 @@ function offerable(id: string): boolean {
   return !state.quests[id] && (!q.after || state.quests[q.after]?.status === 'done');
 }
 
-/** The NPC's dialogue choices: talk topics, their shop, a bed at the inn, side quests on offer, goodbye. */
+/** The NPC's dialogue choices: talk topics, their shop, crafting, a bed at the inn, side quests on offer, goodbye. */
 function npcMenu(npcId: string): Choice[] {
   const npc = npcById(npcId), opts = npc.def.menu ?? [];
   if (!opts.length) return [];
@@ -142,6 +143,9 @@ function npcMenu(npcId: string): Choice[] {
     } else if (m.shop) {
       const shop = m.shop;
       out.push({ label: m.label, act: () => openShop(shop) });
+    } else if (m.craft) {
+      const st = m.craft;
+      out.push({ label: m.label, act: () => openCraft(st) });
     } else if (m.rest !== undefined) {
       const cost = m.rest;
       out.push({ label: `${m.label} (${cost} gold)`, act: () => rest(npc.def.name, cost) });

@@ -49,7 +49,7 @@ const el = (tag: string, cls = '', text = '') => { const e = document.createElem
 export function typeLine(it: ItemDef): string {
   if (it.type === 'weapon') return `${KIND_NAME[it.kind!]} weapon · ${WEAPON_KINDS[it.kind!].attr.toUpperCase()}`;
   if (it.type === 'tome') { const sp = SPELLS[it.spell!]; return `Tome · teaches ${SCHOOL_NAME[sp.school]} magic`; }
-  return ({ consumable: 'Potion', quest: 'Quest item', offhand: 'Off hand', head: 'Helmet', armor: 'Armour', trinket: 'Trinket' } as Record<string, string>)[it.type] ?? it.type;
+  return ({ consumable: 'Potion', quest: 'Quest item', material: 'Crafting material', offhand: 'Off hand', head: 'Helmet', armor: 'Armour', trinket: 'Trinket' } as Record<string, string>)[it.type] ?? it.type;
 }
 
 export function statLines(it: ItemDef, compare?: ItemDef): HTMLElement[] {
@@ -112,7 +112,8 @@ export function renderBag(): void {
 
   // bag
   const grid = $('bagGrid'); grid.replaceChildren();
-  const ids = Object.keys(state.inventory).sort((x, y) => (ITEMS[x].type === 'consumable' ? 0 : 1) - (ITEMS[y].type === 'consumable' ? 0 : 1) || ITEMS[x].name.localeCompare(ITEMS[y].name));
+  const order = (id: string) => ({ consumable: 0, material: 2, quest: 3 } as Record<string, number>)[ITEMS[id].type] ?? 1;
+  const ids = Object.keys(state.inventory).sort((x, y) => order(x) - order(y) || ITEMS[x].name.localeCompare(ITEMS[y].name));
   if (selected && !ids.includes(selected)) selected = null;
   for (const id of ids) {
     const it = ITEMS[id];
@@ -135,13 +136,14 @@ export function renderBag(): void {
   const it = ITEMS[selected];
   const name = el('div', 'iname', it.name); name.style.color = RARITY_COLOR[rarityOf(selected)];
   info.append(name, el('div', 'itype', `${rarityOf(selected)} · ${typeLine(it)}`));
-  const worn = it.type !== 'consumable' && it.type !== 'tome' && it.type !== 'quest' ? state.equipped[it.type] : undefined;
+  const worn = it.type !== 'consumable' && it.type !== 'tome' && it.type !== 'quest' && it.type !== 'material' ? state.equipped[it.type] : undefined;
   info.append(...statLines(it, worn ? ITEMS[worn] : undefined));
   if (worn) info.append(el('div', 'itype', `Instead of: ${ITEMS[worn].name}`));
   const b = el('button', '', it.type === 'consumable' ? 'Use' : it.type === 'tome' ? 'Read' : 'Equip') as HTMLButtonElement;
   b.id = 'itemAct';
   b.onclick = () => act(selected!);
-  if (it.type !== 'quest') info.append(b);
+  if (it.type === 'material') info.append(el('div', 'itype', 'Used for crafting. Brann smiths; Ada and Iselde brew potions.'));
+  else if (it.type !== 'quest') info.append(b);
 }
 
 function act(id: string): void {

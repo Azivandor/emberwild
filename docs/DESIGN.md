@@ -16,7 +16,7 @@ A large open-world fantasy RPG that runs in the browser. The long-term goal incl
 - Building
 - Good-looking stylized graphics (polished indie quality, not photorealism)
 
-## Current state (v0.9)
+## Current state (v0.10)
 
 One region with a village (Ashvale), two goblin camps, a wolf den and ruins with a boss (Grukk, the Troll King).
 A four-step main quest from Elder Maren. Sword attack, fireball, potions, XP and levels, gold, death and respawn,
@@ -70,6 +70,14 @@ Saves are version 7 (adds `found`).
 Original monsters built in code (`src/models/creatures.ts`): body plans made of simple shapes with code-written
 animations, so new monsters need no outside art. The first are the Shardback Golem (at Shardfall, a crystal clearing
 north-east), the Hornback Beetle, and bog and ember slimes. Colour parameters make variants of one body plan.
+
+Phase 6 part A, gathering and crafting, is done (v0.10). Herbs (redcap, moonpetal), iron ore veins and Shardfall
+crystals grow in the wild (`src/data/gathering.json`, `src/game/gathering.ts`): they are placed with each world chunk,
+seeded so they are always in the same spots, picked with E, and grow back after four minutes (not saved). Code-built
+monsters drop parts (chitin, slime gel, ember gel, the golem heartstone). Recipes (`src/data/recipes.json`) are made at
+crafting stations opened from NPC menus (`src/ui/craft.ts`): alchemy with Ada in Ashvale and Iselde in Fernhold
+(potions, including three new ones), smithing with Brann (iron, chitin and crystal gear). Ada's side quest teaches
+herb picking. Materials are ordinary bag items (type `material`), so saves did not change.
 
 Phase 1 (foundation) is done: TypeScript modules, content in JSON data files, chunk streaming, versioned saves,
 and an automated smoke test.
@@ -145,7 +153,7 @@ Each phase should leave the game playable.
 
 ### Phase 6: Crafting, then building
 
-- Resource gathering and crafting recipes
+- [x] Resource gathering and crafting recipes (herbs, ore, crystals, monster parts; alchemy and smithing)
 - Building, scoped first to a player camp or house with snapping pieces
 
 ## Known risks

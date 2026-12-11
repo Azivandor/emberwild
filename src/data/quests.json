@@ -508,6 +508,35 @@
         "xp": 450,
         "gold": 160
       }
+    },
+    "herbs_for_ada": {
+      "title": "Herbs for Ada",
+      "giver": "ada",
+      "side": true,
+      "objective": {
+        "type": "collect",
+        "item": "redcap",
+        "count": 5
+      },
+      "text": "Pick five redcap herbs in the meadows around Ashvale and bring them to Ada. ({progress}/{count})",
+      "offer": [
+        "My hands aren't what they were, and the village is low on healing draughts. Would you pick me some redcap? Little red flowers, they grow in the open meadows.",
+        "Five should do. Bring them back and I'll show you how to brew them yourself."
+      ],
+      "progress": [
+        "Five redcap. Look in the open grass outside the walls, not under the trees. Stand over one and press E."
+      ],
+      "complete": [
+        "Lovely, and fresh too. Here, a few draughts for your trouble.",
+        "Any time you have the herbs, come and use my pot. Two redcap make a healing draught. Moonpetal from the hills makes mana."
+      ],
+      "reward": {
+        "xp": 80,
+        "gold": 25,
+        "items": {
+          "potion": 3
+        }
+      }
     }
   }
 }

@@ -6,6 +6,8 @@ import { startAttack } from './combat';
 import { castSlot } from './spells';
 import { advanceDialog, choose } from './dialog';
 import { closeShop, shopOpen } from '../ui/shop';
+import { closeCraft, craftOpen } from '../ui/craft';
+import { gather, nodeAt } from './gathering';
 import { closeJournal, journalOpen, openJournal } from '../ui/journal';
 import { closeMap, mapOpen, openMap } from '../ui/worldmap';
 import { useItem } from './items';
@@ -24,6 +26,8 @@ function tryTalk() {
   if (n) { talkTo(n.id); return; }
   const t = treasureAt(player.pos);
   if (t) { openTreasure(t.id); return; }
+  const g = nodeAt(player.pos);
+  if (g) { gather(g.id); return; }
   const door = doorAt(player.pos);
   if (door) useDoor(door, player, (yaw, inside) => { cam.yaw = yaw; cam.pitch = inside ? 0.6 : 0.35; });
 }
@@ -33,6 +37,7 @@ export function initInput(): void {
     if (!state.started) return;
     if (e.code === 'Tab' || e.code === 'Space') e.preventDefault();
     if (e.repeat) return;
+    if (craftOpen()) { if (e.code === 'Escape' || e.code === 'KeyE') closeCraft(); return; }
     if (shopOpen()) { if (e.code === 'Escape' || e.code === 'KeyE') closeShop(); return; }
     if (journalOpen()) { if (['Escape', 'KeyL'].includes(e.code)) closeJournal(); return; }
     if (mapOpen()) { if (['Escape', 'KeyM'].includes(e.code)) closeMap(); return; }

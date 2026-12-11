@@ -1,0 +1,9 @@
+{
+  "respawn": 240,
+  "nodes": {
+    "redcap":    { "item": "redcap",        "verb": "pick",  "look": "herb",    "color": "#d8322e", "count": [1, 2] },
+    "moonpetal": { "item": "moonpetal",     "verb": "pick",  "look": "herb",    "color": "#8fb8ff", "count": [1, 2] },
+    "iron":      { "item": "iron_ore",      "verb": "mine",  "look": "ore",     "color": "#b0603a", "count": [1, 2] },
+    "crystal":   { "item": "crystal_shard", "verb": "break", "look": "crystal", "color": "#7fe8ff", "count": [1, 1] }
+  }
+}

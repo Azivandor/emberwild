@@ -26,6 +26,8 @@ import { maxHp, maxMp, state } from './game/state';
 import { $, toast } from './ui/dom';
 import { updateHUD } from './ui/hud';
 import { initShop, openShop } from './ui/shop';
+import { craft, initCraft, openCraft } from './ui/craft';
+import { gather, nearestNode, nodeAt, resetGathering, updateGathering } from './game/gathering';
 import { initJournal, openJournal } from './ui/journal';
 import { choose } from './game/dialog';
 import { updateLabels } from './ui/labels';
@@ -58,6 +60,7 @@ async function boot(): Promise<void> {
   initQuests();
   initInput();
   initShop();
+  initCraft();
   initJournal();
   drawWorldImage();
   initMinimap();
@@ -87,6 +90,7 @@ function startGame(fromSave: boolean): void {
   player.pos.set(SPAWN_POINT.x, heightAt(SPAWN_POINT.x, SPAWN_POINT.z), SPAWN_POINT.z);
   rebuildPlayer();
   syncTreasure();
+  resetGathering();
   for (const e of enemies) if (e.unique && state.killedUniques.includes(e.unique)) e.despawn();
   state.hp = maxHp(); state.mp = maxMp(); state.started = true;
   cam.yaw = 0; cam.pitch = 0.35;
@@ -120,6 +124,7 @@ function loop(): void {
     updateSpells(dt);
     updatePickups(dt);
     updateTreasure(dt, state.time);
+    updateGathering(dt, player.pos);
     chunkTimer += dt;
     if (chunkTimer > 0.25) { chunkTimer = 0; const m = mapPos(player.pos); updateChunks(m.x, m.z, 1); updateDiscovery(); }
     saveTimer += dt;
@@ -146,4 +151,4 @@ boot().catch(err => {
 
 // Hooks for automated tests (scripts/smoke.cjs). Not used by the game itself.
 declare global { interface Window { __game: unknown } }
-window.__game = { get ready() { return ready; }, cam, day, state, openBag, closeBag, renderBag, equip, rebuildPlayer, rollLoot, currentWeapon, cast, cooldowns, player, enemies, heightAt, startGame, keys, talkTo, doorAt, useDoor, rooms, openShop, openJournal, openMap, fastTravel, treasureAt, openTreasure, choose, writeSave, loadSave, SAVE_VERSION, loadedChunkCount };
+window.__game = { get ready() { return ready; }, cam, day, state, openBag, closeBag, renderBag, equip, rebuildPlayer, rollLoot, currentWeapon, cast, cooldowns, player, enemies, heightAt, startGame, keys, talkTo, doorAt, useDoor, rooms, openShop, openJournal, openMap, fastTravel, treasureAt, openTreasure, nodeAt, nearestNode, gather, openCraft, craft, choose, writeSave, loadSave, SAVE_VERSION, loadedChunkCount };

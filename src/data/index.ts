@@ -12,7 +12,9 @@ import spellsJson from './spells.json';
 import shopsJson from './shops.json';
 import roadsJson from './roads.json';
 import treasureJson from './treasure.json';
-import type { SpellDef, ClassDef, EnemyDef, ItemDef, LootTable, ModelDef, NpcDef, PlaceDef, QuestFile, RaceDef, RoadDef, ShopDef, SpawnDef, TreasureFile } from './types';
+import recipesJson from './recipes.json';
+import gatheringJson from './gathering.json';
+import type { SpellDef, ClassDef, EnemyDef, GatheringFile, ItemDef, LootTable, RecipeFile, ModelDef, NpcDef, PlaceDef, QuestFile, RaceDef, RoadDef, ShopDef, SpawnDef, TreasureFile } from './types';
 
 export const PLACES = placesJson as Record<string, PlaceDef>;
 export const ENEMIES = enemiesJson as unknown as Record<string, EnemyDef>;
@@ -28,6 +30,8 @@ export const SPELLS = spellsJson as unknown as Record<string, SpellDef>;
 export const SHOPS = shopsJson as Record<string, ShopDef>;
 export const ROADS = roadsJson as RoadDef[];
 export const TREASURE = treasureJson as unknown as TreasureFile;
+export const RECIPES = recipesJson as unknown as RecipeFile;
+export const GATHERING = gatheringJson as unknown as GatheringFile;
 
 /** Model files that hold equipment meshes (all are preloaded). */
 /** Model files that items borrow meshes from; loaded at start-up. */
@@ -69,6 +73,7 @@ export function validateData(): void {
     if (n.room && !['tavern', 'smithy', 'store', 'inn', 'keep', 'barrow'].includes(n.room)) errors.push(`npcs.${id}: unknown room "${n.room}"`);
     for (const m of n.menu ?? []) {
       if (m.shop && !SHOPS[m.shop]) errors.push(`npcs.${id}: unknown shop "${m.shop}"`);
+      if (m.craft && !RECIPES.stations[m.craft]) errors.push(`npcs.${id}: unknown crafting station "${m.craft}"`);
       if (m.quest && QUESTS.quests[m.quest]?.giver !== id) errors.push(`npcs.${id}: "${m.quest}" is not one of their quests`);
     }
   }
@@ -85,5 +90,11 @@ export function validateData(): void {
     for (const p of q.marker?.places ?? []) if (!PLACES[p]) errors.push(`quests.${id}: unknown marker place "${p}"`);
     for (const it of Object.keys(q.reward?.items ?? {})) if (!ITEMS[it]) errors.push(`quests.${id}: unknown reward item "${it}"`);
   }
+  for (const [id, r] of Object.entries(RECIPES.recipes)) {
+    if (!ITEMS[id]) errors.push(`recipes.${id}: unknown item`);
+    if (!RECIPES.stations[r.station]) errors.push(`recipes.${id}: unknown station "${r.station}"`);
+    for (const it of Object.keys(r.needs)) if (!ITEMS[it]) errors.push(`recipes.${id}: needs unknown item "${it}"`);
+  }
+  for (const [id, n] of Object.entries(GATHERING.nodes)) if (!ITEMS[n.item]) errors.push(`gathering.${id}: unknown item "${n.item}"`);
   if (errors.length) throw new Error('Content errors:\n' + errors.join('\n'));
 }
