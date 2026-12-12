@@ -148,5 +148,7 @@
   "pike_steak": { "name": "Pike steak", "type": "consumable", "food": true, "icon": "🍖", "heal": 90, "value": 18, "desc": "Restores 90 health." },
   "glowgill_soup": { "name": "Glowgill soup", "type": "consumable", "food": true, "icon": "🥣", "mana": 90, "value": 26, "desc": "Restores 90 mana." },
   "eel_skewer": { "name": "Eel skewer", "type": "consumable", "food": true, "icon": "🍡", "heal": 80, "mana": 40, "value": 30, "desc": "Restores 80 health and 40 mana." },
-  "anglers_stew": { "name": "Angler's stew", "type": "consumable", "food": true, "icon": "🍲", "heal": 150, "value": 24, "desc": "Restores 150 health." }
+  "anglers_stew": { "name": "Angler's stew", "type": "consumable", "food": true, "icon": "🍲", "heal": 150, "value": 24, "desc": "Restores 150 health." },
+  "rosette_meadow": { "name": "Meadow Run rosette", "type": "trinket", "icon": "🏅", "bonus": { "dex": 1, "vit": 1 }, "rarity": "uncommon", "value": 30, "desc": "Blue ribbon for winning the Meadow Run at Ashvale." },
+  "rosette_fernhold": { "name": "Fernhold Chase rosette", "type": "trinket", "icon": "🏆", "bonus": { "dex": 2, "vit": 2 }, "rarity": "rare", "value": 90, "desc": "Gold ribbon for winning the Fernhold Chase: two laps against the best riders in the west." }
 }

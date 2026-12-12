@@ -16,7 +16,7 @@ A large open-world fantasy RPG that runs in the browser. The long-term goal incl
 - Building
 - Good-looking stylized graphics (polished indie quality, not photorealism)
 
-## Current state (v0.13)
+## Current state (v0.15)
 
 One region with a village (Ashvale), two goblin camps, a wolf den and ruins with a boss (Grukk, the Troll King).
 A four-step main quest from Elder Maren. Sword attack, fireball, potions, XP and levels, gold, death and respawn,
@@ -102,6 +102,22 @@ Fish are materials; they are cooked into food (consumables with `food: true`) at
 Tilda's kitchen, or Tamsin the Angler on the lake north of Ashvale, who sells rods and gives the side quest "A Line in
 the Water". Nothing new is saved beyond bag items.
 
+Horses came in v0.14 (`src/game/horses.ts`, `src/data/horses.json`). Wild herds graze in open meadows; walk up and press
+E to climb on, then hold on through three timed presses to tame one. Each horse has a coat (colours for each part of the
+Quaternius horse model; rare coats such as the glowing emberhide roll better stats) and 1-5 stars of speed, stamina and
+jump, plus a temper that makes taming harder. H mounts, dismounts or whistles your horse over; Shift gallops until the
+stamina bar runs out. Stables outside Ashvale and Fernhold (Odo and Brenna) keep up to four horses for good, graze them in
+a paddock, and sell ordinary ones. Saves are version 9 (adds `horses` and `horse`).
+
+Horse races came in v0.15 (`src/game/races.ts`, `src/data/courses.json`). Each stablemaster runs a course: a loop of
+gates through the meadows (trees, rocks and herbs keep clear of it, and the ground is trampled). Pay the entry, line
+up beside rival riders, and after a 3-2-1 countdown ride through the gates in order; the next gate glows gold (green for
+the finish) under a beam of light, and the minimap arrow points at it. Rivals ride at the course's pace in surges, with
+no stamina limit; the Meadow Run (Ashvale, one lap) suits a 2-3 star horse, the Fernhold Chase (two laps) needs a fast
+one. The first three win gold, the first win on a course gives a rosette (a trinket), and best times and wins are
+saved per course (`state.courses`, save version 10). Getting off, straying far from the course or running out of time
+ends the race.
+
 Phase 1 (foundation) is done: TypeScript modules, content in JSON data files, chunk streaming, versioned saves,
 and an automated smoke test.
 
@@ -183,7 +199,8 @@ Each phase should leave the game playable.
 
 - [x] Fishing and cooking (v0.13)
 - [x] Horses: wild herds, taming, riding, coats and star stats, stables near Ashvale and Fernhold (v0.14)
-- [ ] More activities (ideas: a fish collection log, horse races, card or dice game at the tavern, archery contest)
+- [x] Horse races at both stables, with rival riders, prizes, rosettes and best times (v0.15)
+- [ ] More activities (ideas: a fish collection log, card or dice game at the tavern, archery contest)
 
 ## Known risks
 

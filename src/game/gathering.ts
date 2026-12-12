@@ -5,7 +5,7 @@ import { GATHERING, ITEMS, PLACES } from '../data';
 import type { NodeDef } from '../data/types';
 import { toast } from '../ui/dom';
 import { resolveCollisions } from '../world/collision';
-import { BOUND, WATER, gloomAt, heightAt, nearPlace, normalAt, roadDist } from '../world/terrain';
+import { BOUND, WATER, gloomAt, heightAt, nearPlace, normalAt, roadDist, trackDist } from '../world/terrain';
 import { playerAction } from './player';
 import { itemFound } from './quests';
 import { writeSave } from './save';
@@ -87,7 +87,7 @@ function nodeMesh(def: NodeDef, rng: () => number): THREE.Group {
 function kindAt(x: number, z: number, h: number, rng: () => number): string | null {
   const sf = PLACES.shardfall;
   if (sf && Math.hypot(x - sf.x, z - sf.z) < 24) return rng() < 0.7 ? 'crystal' : 'iron';
-  if (nearPlace(x, z, 1.05) || roadDist(x, z) < 3) return null;
+  if (nearPlace(x, z, 1.05) || roadDist(x, z) < 3 || trackDist(x, z) < 4) return null;
   const slope = 1 - normalAt(x, z, new THREE.Vector3()).y, g = gloomAt(x, z);
   const roll = rng();
   if (h > 9 || slope > 0.12) return roll < 0.4 ? 'iron' : roll < 0.7 ? 'boulder' : 'moonpetal';

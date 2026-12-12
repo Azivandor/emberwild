@@ -16,6 +16,7 @@ import { openCraft } from '../ui/craft';
 import { day } from '../engine/sky';
 import type { Choice } from './dialog';
 import { stableMenu } from './horses';
+import { raceMenu, raceTarget } from './races';
 
 /**
  * Data-driven quests (see data/quests.json). Each quest has one objective:
@@ -149,6 +150,8 @@ function npcMenu(npcId: string): Choice[] {
       out.push({ label: m.label, act: () => openCraft(st) });
     } else if (m.stable) {
       out.push({ label: m.label, act: () => openDialog(npc.def.name, ['What can I do for you?'], undefined, stableMenu(npc.def.name, npc.pos, back)) });
+    } else if (m.race) {
+      out.push({ label: m.label, act: () => openDialog(npc.def.name, ['Fancy your chances? Pay the entry, bring your own horse, and beat my riders round the gates.'], undefined, raceMenu(npc.def.name, npc.pos, back)) });
     } else if (m.rest !== undefined) {
       const cost = m.rest;
       out.push({ label: `${m.label} (${cost} gold)`, act: () => rest(npc.def.name, cost) });
@@ -208,6 +211,7 @@ export function questLine(id: string): string {
 
 /** Where the minimap should point for the tracked quest. */
 export function questTarget(): { x: number; z: number } | null {
+  const gate = raceTarget(); if (gate) return gate;
   const id = trackedId(); if (!id) return null;
   const q = quest(id), p = state.quests[id];
   if (p.status === 'ready') return npcById(q.giver).mapPos;

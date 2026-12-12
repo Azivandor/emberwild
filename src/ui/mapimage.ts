@@ -1,5 +1,5 @@
 import { clamp, lerp } from '../core/math';
-import { gloomAt, heightAt, inPlaceCore, roadDist, WATER, WORLD } from '../world/terrain';
+import { gloomAt, heightAt, inPlaceCore, roadDist, trackDist, WATER, WORLD } from '../world/terrain';
 
 /** A picture of the whole world (terrain, water, roads, the Gloomwood), drawn once at start-up for the minimap and world map. */
 export const MAP_RES = 560;
@@ -21,6 +21,7 @@ export function drawWorldImage(): void {
       if (h > 26) { const s = clamp((h - 26) / 8, 0, 1); r = lerp(r, 230, s); g = lerp(g, 234, s); b = lerp(b, 240, s); }
       const gl = gloomAt(x, z);
       if (gl > 0) { r = lerp(r, 44, gl * 0.8); g = lerp(g, 62, gl * 0.8); b = lerp(b, 64, gl * 0.8); }
+      if (trackDist(x, z) < 2.2) { r = lerp(r, 168, 0.6); g = lerp(g, 150, 0.6); b = lerp(b, 96, 0.6); }
       if (roadDist(x, z) < 2.6) { r = 176; g = 146; b = 100; }
     }
     if (inPlaceCore(x, z, 0.7)) { r = 150; g = 120; b = 84; }

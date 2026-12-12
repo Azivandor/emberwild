@@ -56,5 +56,8 @@ export const SFX = {
   /** A soft snort. */
   snort: () => noise(0.25, 0.18, 500, 0.6),
   hoof: () => noise(0.06, 0.1, 260, 1.5),
+  /** Race countdown beeps: low for 3-2-1, high for go. */
+  beep: () => tone(520, 0.14, 'square', 0.07),
+  go: () => tone(1040, 0.35, 'square', 0.08),
   catchFish: () => [659, 880, 1175].forEach((f, i) => tone(f, 0.2, 'triangle', 0.1, f, i * 0.08)),
 };

@@ -1,5 +1,43 @@
 [
   {
+    "version": "0.15",
+    "title": "Horse Races",
+    "intro": "Your horse's stars finally matter. Both stables now run races against local riders, with gold and ribbons for the winners.",
+    "sections": [
+      {
+        "heading": "How to race",
+        "items": [
+          "Talk to **Odo** at Ashvale Stables or **Brenna** at Fernhold Stables and choose **Enter a race**.",
+          "Pay the small entry fee and bring a horse of your own. You line up at the start beside three rivals.",
+          "After the **3, 2, 1** countdown, ride through every gate in order. The next gate glows **gold**, with a beam of light above it, and the minimap arrow points to it. The finish glows **green**.",
+          "Hold **Shift** to gallop, but watch your horse's stamina. A tired horse can only trot until it gets its breath back."
+        ]
+      },
+      {
+        "heading": "Two courses",
+        "items": [
+          "**Meadow Run** (Ashvale): one lap through the meadows east of the stables. A good first race for an ordinary horse.",
+          "**Fernhold Chase** (Fernhold): two laps against much faster riders. You'll want a quick horse with plenty of stamina."
+        ]
+      },
+      {
+        "heading": "Prizes",
+        "items": [
+          "Gold for first, second and third place.",
+          "Win a course for the first time and you also get its **rosette**, a trinket you can wear.",
+          "The stablemaster remembers your best time and how many times you've won."
+        ]
+      },
+      {
+        "heading": "Good to know",
+        "items": [
+          "If you get off your horse, wander far from the course or take far too long, the race is over and there's no prize.",
+          "The tracks are worn into the grass, so you can practise them any time."
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.14",
     "title": "Wild Horses",
     "intro": "Herds of wild horses now roam the open meadows. Catch one, ride it, and keep it at a stable.",
@@ -9,7 +47,7 @@
         "items": [
           "Look for herds grazing in the open meadows around the world.",
           "Walk up slowly. If you run at them, they bolt.",
-          "Stand next to a horse and press **E** to climb on. It will buck: press **E** (or click) while the marker is in the gold zone, **three times**, to tame it.",
+          "Stand next to a horse and press **E** to climb on. It will buck: press **E** (or click) while the marker is in the green zone, **three times**, to tame it.",
           "Miss, and you get thrown off. That horse won't let you near it for a while.",
           "Fiery and wild horses are harder to hold on to."
         ]

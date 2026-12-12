@@ -85,6 +85,7 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
     check(await g(() => window.__game.state.inventory.potion) === 4 && await g(() => window.__game.state.level) === 3, 'migrated level and potions kept');
     check(await g(() => JSON.parse(localStorage.getItem('emberwild-save')).version) === await g(() => window.__game.SAVE_VERSION), 'save rewritten in current format');
     check(await g(() => Array.isArray(window.__game.state.horses) && window.__game.state.horses.length === 0 && window.__game.state.horse === null), 'migrated save has an empty stable');
+    check(await g(() => JSON.stringify(window.__game.state.courses) === '{}'), 'migrated save has no race records');
 
     // --- New game, full main quest line ---
     await page.reload(); await waitReady();
@@ -425,6 +426,41 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
     check((await H()).mounted, 'and you can climb on');
     check(!(await g(() => window.__game.state.dialog)), 'no conversation left open');
 
+    // --- Horse races ---
+    const R = () => g(() => { const G = window.__game, r = G.races.race; return { on: r.on, over: r.over, t: r.t, k: r.k, total: r.total, rivals: r.rivals.length, gates: r.gates.length }; });
+    await g(() => { const G = window.__game, o = G.PLACES.ashvale_stables; G.state.gold = 100; G.player.pos.set(o.x - 2, G.heightAt(o.x - 2, o.z + 7), o.z + 7); });
+    await page.waitForTimeout(500);
+    await g(() => window.__game.talkTo('odo')); await pick('Enter a race'); await pick('Race the Meadow Run');
+    let rs = await R();
+    check(rs.on && rs.t < 0 && rs.rivals === 3 && rs.gates === 9 && await g(() => window.__game.state.gold) === 90 && (await H()).mounted, 'a race starts from the stablemaster: entry paid, you in the saddle beside 3 rivals');
+    check(!(await g(() => window.__game.state.dialog)) && await page.isVisible('#racebar'), 'the race board shows and the conversation closes');
+    const startAt = await g(() => window.__game.player.pos.toArray());
+    await page.keyboard.down('KeyW'); await page.waitForTimeout(700);
+    check(await g(p => { const q = window.__game.player.pos; return window.__game.races.race.t >= 0 || Math.hypot(q.x - p[0], q.z - p[2]) < 0.3; }, startAt), 'the horse waits for the countdown');
+    await page.keyboard.up('KeyW');
+    await page.waitForFunction(() => window.__game.races.race.t > 0.3, null, { timeout: 90000 }).catch(() => {});
+    check(await g(() => !window.__game.horses.ride?.hold && window.__game.races.race.t > 0), 'and goes on Go');
+    const toGate = i => g(i => { const G = window.__game, gt = G.races.race.gates[i]; G.player.pos.set(gt.x, G.heightAt(gt.x, gt.z), gt.z); }, i);
+    await toGate(3); await page.waitForTimeout(400);
+    check((await R()).k === 0, 'gates must be ridden in order');
+    for (let i = 1; i <= 9; i++) {
+      await toGate(i % 9);
+      await page.waitForFunction(k => window.__game.races.race.k >= k || !window.__game.races.race.on, i, { timeout: 5000 }).catch(() => {});
+    }
+    rs = await R();
+    check(!rs.on && rs.k === rs.total, 'riding through every gate finishes the race');
+    check(await g(() => { const G = window.__game, c = G.state.courses.meadow_run; return G.state.gold === 130 && c && c.wins === 1 && c.best > 0 && (G.state.inventory.rosette_meadow ?? 0) === 1; }), 'winning pays the prize, records the time and gives a rosette');
+    await page.waitForFunction(() => !window.__game.races.race.over, null, { timeout: 90000 }).catch(() => {});
+    check(await g(() => window.__game.races.race.rivals.length === 0 && window.__game.races.race.gates.length === 0), 'the gates and rivals are cleared away afterwards');
+    // a second run: get off halfway and the race is lost
+    await g(() => window.__game.talkTo('odo')); await pick('Enter a race'); await pick('Race the Meadow Run');
+    await page.waitForFunction(() => window.__game.races.race.t > 0.2, null, { timeout: 90000 }).catch(() => {});
+    await page.keyboard.press('KeyH'); await page.waitForTimeout(400);
+    rs = await R();
+    check(!rs.on && await g(() => window.__game.state.gold === 120 && window.__game.state.courses.meadow_run.wins === 1 && (window.__game.state.inventory.rosette_meadow ?? 0) === 1), 'getting off ends the race with no prize');
+    await page.keyboard.press('KeyH'); await page.waitForTimeout(200);
+    check((await H()).mounted && !(await g(() => window.__game.state.dialog)), 'back in the saddle after the race');
+
     // --- Save and reload ---
     await g(() => window.__game.writeSave());
     await page.reload(); await waitReady();
@@ -434,6 +470,7 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
     check(await g(() => ['ashvale_mill', 'page_8', 'barrow_crypt'].every(id => window.__game.state.found.includes(id))), 'opened chests and read pages survive a reload');
     check(await g(() => window.__game.state.builds.length === 8 && !!window.__game.homePoint() && !!window.__game.usableAt(window.__game.homePoint())), 'what you built survives a reload');
     check(await g(() => { const G = window.__game; return G.state.horses.length === 2 && !!G.state.horse && G.horses.debug.paddocked.length === 1 && !G.horses.mounted(); }), 'your kept horses survive a reload');
+    check(await g(() => window.__game.state.courses.meadow_run?.wins === 1), 'race records survive a reload');
     await page.waitForTimeout(500);
     await shot('4-end');
 

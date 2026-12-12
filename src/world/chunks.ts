@@ -6,7 +6,7 @@ import { makeWater } from './water';
 import { scene } from '../engine/renderer';
 import { addCollider, removeCollider, type Collider } from './collision';
 import { buildNodes, dropNodes } from '../game/gathering';
-import { BOUND, HALF, WATER, WORLD, gloomAt, heightAt, inPlaceCore, meadowAt, nearPlace, normalAt, roadDist, terrainColor } from './terrain';
+import { BOUND, HALF, WATER, WORLD, gloomAt, heightAt, inPlaceCore, meadowAt, nearPlace, normalAt, roadDist, terrainColor, trackDist } from './terrain';
 
 /**
  * The world is split into square chunks. Each chunk owns its terrain mesh, trees, rocks and their colliders,
@@ -156,7 +156,7 @@ function buildChunk(i: number, j: number): Chunk {
     const x = x0 + rng() * CHUNK, z = z0 + rng() * CHUNK;
     if (Math.abs(x) > lim || Math.abs(z) > lim) continue;
     const h = heightAt(x, z), g = gloomAt(x, z);
-    if (h < WATER + 0.9 || h > 30 || nearPlace(x, z, 1.15) || roadDist(x, z) < 6) continue;
+    if (h < WATER + 0.9 || h > 30 || nearPlace(x, z, 1.15) || roadDist(x, z) < 6 || trackDist(x, z) < 8) continue;
     // open meadows between the woods; a few less in the Gloomwood
     if (meadowAt(x, z) < -g * 0.15 && rng() > 0.08) continue;
     const s = rr(0.8, 1.5) * (1 + g * 0.15);
@@ -168,7 +168,7 @@ function buildChunk(i: number, j: number): Chunk {
     const x = x0 + rng() * CHUNK, z = z0 + rng() * CHUNK;
     if (Math.abs(x) > BOUND || Math.abs(z) > BOUND) continue;
     const h = heightAt(x, z);
-    if (h < WATER - 0.5 || nearPlace(x, z, 0.9) || roadDist(x, z) < 4) continue;
+    if (h < WATER - 0.5 || nearPlace(x, z, 0.9) || roadDist(x, z) < 4 || trackDist(x, z) < 6) continue;
     const s = rr(0.4, 1.8);
     rocks[Math.floor(rng() * ROCKS.length)].push({ x, z, y: h - s * 0.15, s, r: rr(0, 6), g: gloomAt(x, z) });
     if (s > 1) colliders.push({ x, z, r: s * 1.0 });
@@ -179,7 +179,7 @@ function buildChunk(i: number, j: number): Chunk {
     const x = x0 + rng() * CHUNK, z = z0 + rng() * CHUNK;
     if (Math.abs(x) > lim || Math.abs(z) > lim) continue;
     const h = heightAt(x, z);
-    if (h < WATER + 0.8 || h > 24 || inPlaceCore(x, z, 0.75) || roadDist(x, z) < 2.2) continue;
+    if (h < WATER + 0.8 || h > 24 || inPlaceCore(x, z, 0.75) || roadDist(x, z) < 2.2 || trackDist(x, z) < 2.5) continue;
     if (normalAt(x, z, n).y < 0.88 || fbm(x * 0.04 - 7, z * 0.04 + 3) < -0.25) continue;
     grassAt.push({ x, z, y: h - 0.05, s: rr(0.7, 1.4), r: rr(0, 6.28) });
   }

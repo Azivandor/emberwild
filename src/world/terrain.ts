@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { fbm, lerp, smooth } from '../core/math';
-import { PLACES, ROADS } from '../data';
+import { COURSES, PLACES, ROADS } from '../data';
 import type { Flat } from '../data/types';
 
 export const WORLD = 840;
@@ -30,6 +30,23 @@ const SEGMENTS = ROADS.flatMap(r => r.points.slice(1).map((b, i) => {
 export function roadDist(x: number, z: number): number {
   let best = Infinity;
   for (const s of SEGMENTS) {
+    const t = Math.max(0, Math.min(1, ((x - s.ax) * s.dx + (z - s.az) * s.dz) / s.len2));
+    const ex = s.ax + s.dx * t - x, ez = s.az + s.dz * t - z, d = ex * ex + ez * ez;
+    if (d < best) best = d;
+  }
+  return Math.sqrt(best);
+}
+
+// horse race courses are closed loops of straight runs between gates
+const TRACKS = Object.values(COURSES.courses).flatMap(c => c.points.map((a, i) => {
+  const b = c.points[(i + 1) % c.points.length], dx = b[0] - a[0], dz = b[1] - a[1];
+  return { ax: a[0], az: a[1], dx, dz, len2: dx * dx + dz * dz };
+}));
+/** Distance from (x, z) to the nearest horse race track. */
+export function trackDist(x: number, z: number): number {
+  let best = Infinity;
+  for (const s of TRACKS) {
+    if (Math.abs(x - s.ax) > Math.abs(s.dx) + 140 || Math.abs(z - s.az) > Math.abs(s.dz) + 140) continue; // cheap rejection
     const t = Math.max(0, Math.min(1, ((x - s.ax) * s.dx + (z - s.az) * s.dz) / s.len2));
     const ex = s.ax + s.dx * t - x, ez = s.az + s.dz * t - z, d = ex * ex + ez * ez;
     if (d < best) best = d;
@@ -76,6 +93,7 @@ const rock = new THREE.Color().setRGB(0.47, 0.45, 0.42, THREE.SRGBColorSpace);
 const snow = new THREE.Color().setRGB(0.93, 0.95, 0.97, THREE.SRGBColorSpace);
 const dirt = new THREE.Color().setRGB(0.55, 0.42, 0.28, THREE.SRGBColorSpace);
 const moss = new THREE.Color().setRGB(0.25, 0.34, 0.27, THREE.SRGBColorSpace);
+const track = new THREE.Color().setRGB(0.5, 0.45, 0.28, THREE.SRGBColorSpace);
 const road = new THREE.Color().setRGB(0.6, 0.48, 0.32, THREE.SRGBColorSpace);
 
 export function terrainColor(x: number, y: number, z: number, ny: number, c: THREE.Color): THREE.Color {
@@ -89,6 +107,8 @@ export function terrainColor(x: number, y: number, z: number, ny: number, c: THR
   if (g > 0) c.lerp(moss, g * 0.75);
   const rd = roadDist(x, z);
   if (rd < 4) c.lerp(road, (1 - smooth(1.8, 4, rd + (n - 0.5) * 1.5)) * 0.85);
+  const td = trackDist(x, z);
+  if (td < 5) c.lerp(track, (1 - smooth(2.5, 5, td + (n - 0.5) * 2)) * 0.55);
   if (y < WATER + 0.7) c.lerp(sand, smooth(WATER + 0.7, WATER + 0.1, y));
   c.lerp(rock, smooth(0.86, 0.72, ny));
   if (y > 26) c.lerp(snow, smooth(26, 34, y) * smooth(0.6, 0.8, ny));

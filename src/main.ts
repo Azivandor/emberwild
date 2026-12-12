@@ -45,10 +45,11 @@ import { buildStructures, updateStructures } from './world/structures';
 import { applyIndoorLighting, buildInteriors, doorAt, groundAt, mapPos, rooms, torchAt, useDoor } from './world/interiors';
 import { initTreasure, openTreasure, syncTreasure, treasureAt, updateTreasure } from './game/treasure';
 import { gloomAt, heightAt, meadowAt, roadDist } from './world/terrain';
-import { dismount, horseDebug, horseKey, mine, mount, mounted, myHorse, resetHorses, riderHorse, rollHorse, startTaming, taming, tameAction, updateHorses, wildNear, syncPaddocks } from './game/horses';
+import { dismount, horseDebug, horseKey, mine, mount, mounted, myHorse, resetHorses, ride, riderHorse, rollHorse, startTaming, taming, tameAction, updateHorses, wildNear, syncPaddocks } from './game/horses';
 import { preloadModels } from './engine/assets';
 import { modelFiles } from './models/characters';
-import { CLASSES, ENEMIES, ITEM_FILES, NPCS, PLACES, RACES } from './data';
+import { CLASSES, COURSES, ENEMIES, ITEM_FILES, NPCS, PLACES, RACES } from './data';
+import { race, raceDebug, resetRaces, updateRaces } from './game/races';
 
 let ready = false;
 async function boot(): Promise<void> {
@@ -57,7 +58,7 @@ async function boot(): Promise<void> {
   const gfx = $('btnGfx'), showGfx = () => { gfx.textContent = `Graphics: ${quality === 'high' ? 'High' : 'Low (faster)'}`; };
   showGfx();
   gfx.addEventListener('click', () => { setQuality(quality === 'high' ? 'low' : 'high'); showGfx(); });
-  const keysNeeded = ['horse', ...Object.values(CLASSES).map(c => c.model), ...Object.values(ENEMIES).map(e => e.model), ...Object.values(NPCS).map(n => n.model)];
+  const keysNeeded = ['horse', ...Object.values(CLASSES).map(c => c.model), ...Object.values(ENEMIES).map(e => e.model), ...Object.values(NPCS).map(n => n.model), ...COURSES.rivalModels];
   const bar = $('loadingBar');
   await preloadModels([...new Set([...modelFiles(keysNeeded), ...ITEM_FILES]), 'props.glb'], f => { bar.style.width = `${Math.round(f * 100)}%`; });
   initWorld();
@@ -96,7 +97,7 @@ function startGame(fromSave: boolean): void {
     state.discovered = ['village'];
     state.found = [];
     state.builds = [];
-    state.horses = []; state.horse = null;
+    state.horses = []; state.horse = null; state.courses = {};
     state.name = chosenName();
   }
   closeCreate();
@@ -108,6 +109,7 @@ function startGame(fromSave: boolean): void {
   toggleBuild(false);
   rebuildAll();
   resetHorses();
+  resetRaces();
   for (const e of enemies) if (e.unique && state.killedUniques.includes(e.unique)) e.despawn();
   state.hp = maxHp(); state.mp = maxMp(); state.started = true;
   cam.yaw = 0; cam.pitch = 0.35;
@@ -144,6 +146,7 @@ function loop(): void {
     updateGathering(dt, player.pos);
     updateFishing(dt, state.time);
     updateHorses(dt);
+    updateRaces(dt);
     updateBuilding(dt, state.time);
     chunkTimer += dt;
     if (chunkTimer > 0.25) { chunkTimer = 0; const m = mapPos(player.pos); updateChunks(m.x, m.z, 1); updateDiscovery(); }
@@ -172,4 +175,4 @@ boot().catch(err => {
 
 // Hooks for automated tests (scripts/smoke.cjs). Not used by the game itself.
 declare global { interface Window { __game: unknown } }
-window.__game = { get ready() { return ready; }, horses: { debug: horseDebug, get mine() { return mine; }, dismount, horseKey, mount, mounted, myHorse, riderHorse, rollHorse, startTaming, taming, tameAction, wildNear, syncPaddocks }, motes, setQuality, useItem, gloomAt, meadowAt, roadDist, PLACES, fishing, fishSpot, startFishing, stopFishing, fishAction, pickFish, cam, day, state, openBag, closeBag, renderBag, equip, rebuildPlayer, rollLoot, currentWeapon, cast, cooldowns, player, enemies, heightAt, startGame, keys, talkTo, doorAt, useDoor, rooms, openShop, openJournal, openMap, fastTravel, treasureAt, openTreasure, nodeAt, nearestNode, gather, openCraft, craft, openUpdates, closeUpdates, updatesOpen, build, buildTarget, canPlace, placePiece, removePiece, selectPiece, toggleBuild, usableAt, sleep, homePoint, groundAt, choose, writeSave, loadSave, SAVE_VERSION, loadedChunkCount };
+window.__game = { get ready() { return ready; }, races: { race, debug: raceDebug, COURSES }, horses: { debug: horseDebug, ride, get mine() { return mine; }, dismount, horseKey, mount, mounted, myHorse, riderHorse, rollHorse, startTaming, taming, tameAction, wildNear, syncPaddocks }, motes, setQuality, useItem, gloomAt, meadowAt, roadDist, PLACES, fishing, fishSpot, startFishing, stopFishing, fishAction, pickFish, cam, day, state, openBag, closeBag, renderBag, equip, rebuildPlayer, rollLoot, currentWeapon, cast, cooldowns, player, enemies, heightAt, startGame, keys, talkTo, doorAt, useDoor, rooms, openShop, openJournal, openMap, fastTravel, treasureAt, openTreasure, nodeAt, nearestNode, gather, openCraft, craft, openUpdates, closeUpdates, updatesOpen, build, buildTarget, canPlace, placePiece, removePiece, selectPiece, toggleBuild, usableAt, sleep, homePoint, groundAt, choose, writeSave, loadSave, SAVE_VERSION, loadedChunkCount };

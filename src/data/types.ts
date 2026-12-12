@@ -67,7 +67,7 @@ export interface NpcDef {
 /** Building (building.json): pieces snap to a 4 m grid: a whole cell (floor, roof), a cell's edge (walls, fences) or a 1 m spot (furniture). */
 export interface PieceDef { name: string; icon: string; slot: 'cell' | 'edge' | 'roof' | 'free'; cost: Record<string, number>; desc?: string }
 
-export interface MenuOption { label: string; say?: string[]; shop?: string; rest?: number; quest?: string; craft?: string; stable?: boolean }
+export interface MenuOption { label: string; say?: string[]; shop?: string; rest?: number; quest?: string; craft?: string; stable?: boolean; race?: boolean }
 
 export interface ShopDef { name: string; greeting: string; stock: string[] }
 
@@ -279,3 +279,22 @@ export interface HorsesFile {
   herds: { x: number; z: number; n: number }[];
   names: string[];
 }
+
+/** Horse races (courses.json): a loop of gates near a stable, raced against rival riders. */
+export interface CourseDef {
+  name: string;
+  /** The stable (places.json, kind stable) whose stablemaster runs it. */
+  stable: string;
+  laps: number;
+  rivals: number;
+  /** Rivals' average speed in m/s (a horse trots at 8.5 and gallops at 12.6 to 19). */
+  pace: number;
+  fee: number;
+  /** Gold for 1st, 2nd, 3rd. */
+  prizes: number[];
+  /** Item given for the first win. */
+  trophy: string;
+  /** Gates in order, as [x, z]; the first is the start and finish line. */
+  points: [number, number][];
+}
+export interface CoursesFile { rivalModels: string[]; rivalNames: string[]; courses: Record<string, CourseDef> }

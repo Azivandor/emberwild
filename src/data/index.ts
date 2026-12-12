@@ -17,7 +17,8 @@ import gatheringJson from './gathering.json';
 import fishingJson from './fishing.json';
 import buildingJson from './building.json';
 import horsesJson from './horses.json';
-import type { SpellDef, ClassDef, EnemyDef, FishingFile, GatheringFile, HorsesFile, ItemDef, PieceDef, LootTable, RecipeFile, ModelDef, NpcDef, PlaceDef, QuestFile, RaceDef, RoadDef, ShopDef, SpawnDef, TreasureFile } from './types';
+import coursesJson from './courses.json';
+import type { SpellDef, ClassDef, CoursesFile, EnemyDef, FishingFile, GatheringFile, HorsesFile, ItemDef, PieceDef, LootTable, RecipeFile, ModelDef, NpcDef, PlaceDef, QuestFile, RaceDef, RoadDef, ShopDef, SpawnDef, TreasureFile } from './types';
 
 export const PLACES = placesJson as Record<string, PlaceDef>;
 export const ENEMIES = enemiesJson as unknown as Record<string, EnemyDef>;
@@ -37,6 +38,7 @@ export const RECIPES = recipesJson as unknown as RecipeFile;
 export const GATHERING = gatheringJson as unknown as GatheringFile;
 export const FISHING = fishingJson as unknown as FishingFile;
 export const HORSES = horsesJson as unknown as HorsesFile;
+export const COURSES = coursesJson as unknown as CoursesFile;
 export const PIECES = (buildingJson as unknown as { pieces: Record<string, PieceDef> }).pieces;
 
 /** Model files that hold equipment meshes (all are preloaded). */
@@ -80,6 +82,7 @@ export function validateData(): void {
     for (const m of n.menu ?? []) {
       if (m.shop && !SHOPS[m.shop]) errors.push(`npcs.${id}: unknown shop "${m.shop}"`);
       if (m.stable && !Object.values(PLACES).some(p => p.kind === 'stable')) errors.push(`npcs.${id}: a stable option needs a place of kind "stable"`);
+      if (m.race && !Object.values(COURSES.courses).length) errors.push(`npcs.${id}: a race option needs a course in courses.json`);
       if (m.craft && !RECIPES.stations[m.craft]) errors.push(`npcs.${id}: unknown crafting station "${m.craft}"`);
       if (m.quest && QUESTS.quests[m.quest]?.giver !== id) errors.push(`npcs.${id}: "${m.quest}" is not one of their quests`);
     }
@@ -107,5 +110,12 @@ export function validateData(): void {
   for (const [id, p] of Object.entries(PIECES)) for (const it of Object.keys(p.cost)) if (!ITEMS[it]) errors.push(`building.${id}: costs unknown item "${it}"`);
   for (const c of HORSES.bought) if (!HORSES.coats[c]) errors.push(`horses.bought: unknown coat "${c}"`);
   if (HORSES.starWeights.length !== 5) errors.push('horses.starWeights: give 5 weights');
+  for (const m of COURSES.rivalModels) if (MODELS[m]?.profile !== 'kaykit') errors.push(`courses.rivalModels: "${m}" is not a KayKit model (riders need the sitting pose)`);
+  for (const [id, c] of Object.entries(COURSES.courses)) {
+    if (PLACES[c.stable]?.kind !== 'stable') errors.push(`courses.${id}: "${c.stable}" is not a stable`);
+    if (ITEMS[c.trophy]?.type !== 'trinket') errors.push(`courses.${id}: trophy "${c.trophy}" is not a trinket`);
+    if (c.points.length < 3) errors.push(`courses.${id}: needs at least 3 gates`);
+    if (c.prizes.length !== 3) errors.push(`courses.${id}: give 3 prizes`);
+  }
   if (errors.length) throw new Error('Content errors:\n' + errors.join('\n'));
 }

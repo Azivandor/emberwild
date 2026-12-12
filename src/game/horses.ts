@@ -215,7 +215,7 @@ function aimBone(bone: THREE.Object3D, child: THREE.Object3D, dir: THREE.Vector3
 }
 
 /** Sit the rider astride: hips on the seat, one leg down each side of the horse. */
-function seatPose(c: Character, h: Horse): void {
+export function seatPose(c: Character, h: Horse): void {
   const m = c.model, hips = m.getObjectByName('hips');
   h.seat.getWorldPosition(c.root.position);
   c.root.updateMatrixWorld(true);
@@ -315,6 +315,8 @@ let stray: HorseRec | null = null;
 let paddocked: Horse[] = [];
 
 export const mounted = () => !!rider && !taming.on;
+/** Set by a race during its countdown: the horse stands still whatever you press. */
+export const ride = { hold: false };
 export const riderHorse = () => rider;
 /** The record of the horse out with you, if any. */
 export function myHorse(): HorseRec | null {
@@ -413,6 +415,21 @@ export function horseKey(): void {
   h.mode = 'come'; h.grazing = false; h.t = 3; h.closest = Infinity;
 }
 
+/** Put the horse out with you at (x, z) facing a direction, with you in the saddle and full stamina (a race start). */
+export function readyHorse(x: number, z: number, facing: number): boolean {
+  const rec = myHorse();
+  if (!rec || player.dead || state.indoors) return false;
+  if (taming.on) return false;
+  const h = bringOut(rec, true);
+  if (rider && rider !== h) leaveSaddle();
+  const y = heightAt(x, z);
+  h.pos.set(x, y, z); h.facing = facing; h.speed = 0; h.vy = 0;
+  h.stamina = maxStamina(rec); h.tired = false;
+  player.pos.set(x, y, z);
+  if (!rider) mount();
+  return true;
+}
+
 /** Your horse standing close by, ready to ride. */
 export function horseNear(): Horse | null {
   return mine && !rider && !state.indoors && mine.mode !== 'come' && mine.pos.distanceTo(player.pos) < 3.5 ? mine : null;
@@ -427,6 +444,7 @@ export function rideStep(dt: number, ix: number, iz: number, sprint: boolean, ju
     h.step(dt, 0, 10);
     h.grazing = false;
   } else {
+    if (ride.hold) { ix = 0; iz = 0; jump = false; }
     const moving = Math.hypot(ix, iz) > 0;
     if (moving) h.facing = angleLerp(h.facing, Math.atan2(ix, iz), Math.min(1, dt * 4.5));
     const gallop = moving && sprint && !h.tired;

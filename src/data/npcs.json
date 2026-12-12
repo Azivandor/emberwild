@@ -386,6 +386,10 @@
         "stable": true
       },
       {
+        "label": "Enter a race",
+        "race": true
+      },
+      {
         "label": "Tell me about horses",
         "say": [
           "Every horse is different. Some are quick, some can run for ages, some jump like a deer. Some are all three, if you're lucky.",
@@ -426,6 +430,10 @@
       {
         "label": "See to my horses",
         "stable": true
+      },
+      {
+        "label": "Enter a race",
+        "race": true
       },
       {
         "label": "Tell me about horses",

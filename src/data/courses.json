@@ -1,0 +1,28 @@
+{
+  "rivalModels": ["npc_farmer", "npc_trader", "npc_angler", "npc_merchant", "npc_host", "npc_captain"],
+  "rivalNames": ["Wynn", "Corwen", "Ysolde", "Hale", "Merrit", "Bryn", "Odette", "Lark", "Fennick", "Briar", "Isla", "Garrow"],
+  "courses": {
+    "meadow_run": {
+      "name": "Meadow Run",
+      "stable": "ashvale_stables",
+      "laps": 1,
+      "rivals": 3,
+      "pace": 11.2,
+      "fee": 10,
+      "prizes": [40, 20, 10],
+      "trophy": "rosette_meadow",
+      "points": [[7, 92], [41, 47], [100, 10], [137, 71], [183, 115], [141, 163], [99, 191], [47, 187], [5, 149]]
+    },
+    "fernhold_chase": {
+      "name": "Fernhold Chase",
+      "stable": "fernhold_stables",
+      "laps": 2,
+      "rivals": 3,
+      "pace": 13.4,
+      "fee": 25,
+      "prizes": [120, 50, 20],
+      "trophy": "rosette_fernhold",
+      "points": [[-125, 150], [-178, 146], [-201, 99], [-198, 51], [-158, 28], [-115, 11], [-58, 27], [-52, 87], [-86, 126]]
+    }
+  }
+}
