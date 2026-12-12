@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { SFX } from '../audio/sfx';
 import { angleLerp, clamp, rnd } from '../core/math';
-import { HORSES, PLACES } from '../data';
+import { HORSES, MODELS, PLACES } from '../data';
 import type { CoatDef } from '../data/types';
 import { scene } from '../engine/renderer';
 import { Character } from '../models/characters';
@@ -85,7 +85,6 @@ type Mode = 'wild' | 'flee' | 'wait' | 'come' | 'paddock' | 'ridden' | 'tame';
 
 const SADDLE_LEATHER = new THREE.MeshStandardMaterial({ color: 0x5a3320, roughness: 0.8 });
 const SADDLE_BLANKET = new THREE.MeshStandardMaterial({ color: 0x8a2f2a, roughness: 0.9 });
-const tmpV = new THREE.Vector3();
 
 export class Horse {
   readonly char: Character;
@@ -121,11 +120,11 @@ export class Horse {
     this.pos.set(x, heightAt(x, z), z);
     this.char.root.position.copy(this.pos);
     this.char.root.rotation.y = this.facing;
-    // seat and saddle sit on the back, built in the horse's own space and then attached to the spine bone so they move with it
-    const model = this.char.model, bone = model.getObjectByName('Torso') ?? model;
+    // seat and saddle sit in the middle of the back, placed in the horse's own space and then attached to the spine bone so they move with it
+    const model = this.char.model, bone = model.getObjectByName('Body') ?? model, k = MODELS.horse.scale;
+    this.char.update(0); // stand in the idle pose first: the seat was measured on it
     this.char.root.updateMatrixWorld(true);
-    this.char.root.worldToLocal(bone.getWorldPosition(tmpV));
-    this.seat.position.set(0, tmpV.y + SEAT_UP, tmpV.z + SEAT_BACK);
+    this.seat.position.set(0, SEAT_Y * k, SEAT_Z * k);
     this.char.root.add(this.seat);
     bone.attach(this.seat);
     scene.add(this.char.root);
@@ -136,14 +135,14 @@ export class Horse {
     if (on === !!this.saddle) return;
     if (!on) { this.saddle!.removeFromParent(); this.saddle = null; return; }
     const s = new THREE.Group();
-    const blanket = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.05, 0.9), SADDLE_BLANKET); blanket.position.y = -0.04;
-    const seat = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.12, 0.7), SADDLE_LEATHER);
+    const blanket = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.05, 0.85), SADDLE_BLANKET); blanket.position.y = -0.04;
+    const seat = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.12, 0.62), SADDLE_LEATHER);
     const front = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.18, 0.12), SADDLE_LEATHER); front.position.set(0, 0.1, 0.32);
     const back = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.14, 0.1), SADDLE_LEATHER); back.position.set(0, 0.08, -0.33);
     for (const side of [-1, 1]) {
-      const strap = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.6, 0.06), SADDLE_LEATHER); strap.position.set(side * 0.5, -0.32, 0.05);
+      const strap = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.6, 0.06), SADDLE_LEATHER); strap.position.set(side * 0.3, -0.3, 0.12);
       const stirrup = new THREE.Mesh(new THREE.TorusGeometry(0.07, 0.015, 4, 8), new THREE.MeshStandardMaterial({ color: 0x9aa2aa, metalness: 0.6, roughness: 0.4 }));
-      stirrup.position.set(side * 0.5, -0.64, 0.05); stirrup.rotation.y = Math.PI / 2;
+      stirrup.position.set(side * 0.33, -0.6, 0.12); stirrup.rotation.y = Math.PI / 2;
       s.add(strap, stirrup);
     }
     s.add(blanket, seat, front, back);
@@ -160,12 +159,16 @@ export class Horse {
   step(dt: number, wantSpeed: number, accel = 8): void {
     this.speed += clamp(wantSpeed - this.speed, -accel * 1.6 * dt, accel * dt);
     if (this.speed > 0.01) {
-      const p = this.pos, d = this.speed * dt, nx = p.x + Math.sin(this.facing) * d, nz = p.z + Math.cos(this.facing) * d, deep = WATER - 0.9;
-      if (heightAt(nx, nz) > deep) { p.x = nx; p.z = nz; }
-      else if (heightAt(nx, p.z) > deep) p.x = nx;
-      else if (heightAt(p.x, nz) > deep) p.z = nz;
-      else this.speed *= 0.5;
-      resolveCollisions(p, 0.8, true);
+      // in small steps, so a galloping horse cannot skip through a fence between two frames
+      const total = this.speed * dt, n = Math.ceil(total / 0.35), d = total / n, deep = WATER - 0.9, p = this.pos;
+      for (let i = 0; i < n; i++) {
+        const nx = p.x + Math.sin(this.facing) * d, nz = p.z + Math.cos(this.facing) * d;
+        if (heightAt(nx, nz) > deep) { p.x = nx; p.z = nz; }
+        else if (heightAt(nx, p.z) > deep) p.x = nx;
+        else if (heightAt(p.x, nz) > deep) p.z = nz;
+        else { this.speed *= 0.5; break; }
+        resolveCollisions(p, 0.8, true);
+      }
     }
     const ground = heightAt(this.pos.x, this.pos.z);
     this.vy -= 26 * dt;
@@ -190,10 +193,47 @@ export class Horse {
   }
 }
 
-/** Seat height above the spine bone, and how far back along it (metres); the saddle sits a little below the rider. */
-const SEAT_UP = 0.38, SEAT_BACK = -0.5, SADDLE_BELOW = 0.12;
-/** How high a sitting rider's model origin is below their seat. */
-const RIDER_HIP = 0.5;
+/**
+ * The middle of the horse's back, in the model's own units (times its scale gives metres): the lowest point of the
+ * back, between withers and rump. The saddle sits a little below the seat; the rider's hips a little above it.
+ */
+const SEAT_Y = 3.45, SEAT_Z = 0, SADDLE_BELOW = 0.03, HIPS_ABOVE = 0.1;
+/** Directions of the rider's thighs and shins (x is outwards, y up, z forwards), so the legs hang down both sides. */
+const THIGH = new THREE.Vector3(0.9, -0.45, 0.2).normalize(), SHIN = new THREE.Vector3(0.22, -0.97, 0.1).normalize();
+const legA = new THREE.Vector3(), legB = new THREE.Vector3(), legDir = new THREE.Vector3(), qRoot = new THREE.Quaternion(), qParent = new THREE.Quaternion(), qTurn = new THREE.Quaternion();
+
+/** Turn a bone (in its current pose) so the segment from it to its child points along dir (in the rider's own space). */
+function aimBone(bone: THREE.Object3D, child: THREE.Object3D, dir: THREE.Vector3, side: number): void {
+  bone.getWorldPosition(legA); child.getWorldPosition(legB);
+  legB.sub(legA).normalize();
+  legDir.set(dir.x * side, dir.y, dir.z).applyQuaternion(qRoot);
+  qTurn.setFromUnitVectors(legB, legDir);
+  // world turn -> the bone's local space: q_local' = parent⁻¹ · turn · parent · q_local
+  bone.parent!.getWorldQuaternion(qParent);
+  bone.quaternion.premultiply(qParent.clone().invert().multiply(qTurn).multiply(qParent));
+  bone.updateMatrixWorld(true);
+}
+
+/** Sit the rider astride: hips on the seat, one leg down each side of the horse. */
+function seatPose(c: Character, h: Horse): void {
+  const m = c.model, hips = m.getObjectByName('hips');
+  h.seat.getWorldPosition(c.root.position);
+  c.root.updateMatrixWorld(true);
+  if (hips) {
+    hips.getWorldPosition(legA);
+    c.root.position.x += c.root.position.x - legA.x;
+    c.root.position.z += c.root.position.z - legA.z;
+    c.root.position.y += c.root.position.y + HIPS_ABOVE - legA.y;
+    c.root.updateMatrixWorld(true);
+  }
+  c.root.getWorldQuaternion(qRoot);
+  for (const [s, side] of [['l', 1], ['r', -1]] as const) {
+    const up = m.getObjectByName('upperleg' + s), low = m.getObjectByName('lowerleg' + s), foot = m.getObjectByName('foot' + s);
+    if (!up || !low || !foot) continue;
+    aimBone(up, low, THIGH, side);
+    aimBone(low, foot, SHIN, side);
+  }
+}
 
 // ---- Herds ----
 interface Herd { x: number; z: number; n: number; recs: HorseRec[]; horses: Horse[]; spawned: boolean }
@@ -409,11 +449,10 @@ export function rideStep(dt: number, ix: number, iz: number, sprint: boolean, ju
   } else { h.char.root.rotation.x = 0; h.char.root.rotation.z = 0; }
   h.char.root.updateMatrixWorld(true);
   const c = player.char;
-  h.seat.getWorldPosition(c.root.position);
-  c.root.position.y -= RIDER_HIP;
   c.root.rotation.set(h.char.root.rotation.x, h.facing, h.char.root.rotation.z, 'YXZ');
   c.play('ride', { fade: 0.15 });
   c.update(dt);
+  seatPose(c, h);
 }
 
 // ---- Taming ----

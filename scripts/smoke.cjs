@@ -385,6 +385,18 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
     check((await page.textContent('#prompt')).includes('ride '), 'standing by your horse offers to ride');
     await page.keyboard.press('KeyH'); await page.waitForTimeout(300);
     check((await H()).mounted, 'H gets you back on');
+    // fences are solid: walk straight at one and you stop at it
+    await g(() => window.__game.horses.dismount());
+    const a4 = Math.PI / 4;
+    for (const [label, sx, sz, dx, dz, limit] of [
+      ['the fence by Ashvale\'s gate', Math.cos(a4) * 52.8, Math.sin(a4) * 52.8, -Math.sin(a4), Math.cos(a4), 3.6],
+      ['the paddock fence', -23 + 9, 82 + 2, 1, 0, 2.5]]) {
+      await g(([x, z, dx, dz]) => { const G = window.__game; G.player.pos.set(x, G.heightAt(x, z), z); G.cam.yaw = Math.atan2(-dx, -dz); G.keys.KeyW = true; }, [sx, sz, dx, dz]);
+      await page.waitForTimeout(2500);
+      check(await g(([x, z, dx, dz, lim]) => { const G = window.__game; G.keys.KeyW = false; const p = G.player.pos, along = (p.x - x) * dx + (p.z - z) * dz; return along > 1 && along < lim; }, [sx, sz, dx, dz, limit]), `${label} is solid`);
+    }
+    await g(() => { const G = window.__game, h = G.horses.mine; G.player.pos.set(h.pos.x + 1.5, h.pos.y, h.pos.z); }); await page.waitForTimeout(300);
+    await g(() => window.__game.horses.mount());
     // stables
     await g(() => { const G = window.__game, o = G.PLACES.ashvale_stables; G.player.pos.set(o.x - 2, G.heightAt(o.x - 2, o.z + 7), o.z + 7); });
     await page.waitForTimeout(800);

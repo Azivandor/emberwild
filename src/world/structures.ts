@@ -46,8 +46,13 @@ function place(name: string, x: number, z: number, rot: number, scale: number, c
   o.position.set(x, heightAt(x, z) - sink, z); o.rotation.y = rot;
   scene.add(o);
   if (collide > 0) {
-    const sz = propSize(name);
-    addCollider({ x, z, r: (Math.max(sz.x, sz.z) / 2) * scale * collide, cam });
+    const sz = propSize(name), long = Math.max(sz.x, sz.z), short = Math.min(sz.x, sz.z);
+    if (long > short * 1.6 && short * scale < 2) {
+      // long and thin (fences, walls): a row of small circles along it, so it is solid end to end
+      const r = Math.max(0.35, (short / 2) * scale), half = Math.max(0, (long / 2) * scale - r);
+      const ax = sz.x >= sz.z ? Math.cos(rot) : Math.sin(rot), az = sz.x >= sz.z ? -Math.sin(rot) : Math.cos(rot);
+      for (let t = -half; t <= half + 1e-6; t += r) addCollider({ x: x + ax * t, z: z + az * t, r, cam });
+    } else addCollider({ x, z, r: (Math.max(sz.x, sz.z) / 2) * scale * collide, cam });
   }
   return o;
 }
@@ -103,11 +108,11 @@ function townKit(p: PlaceDef, rng: () => number) {
     for (const a of EXITS) {
       for (const side of [-1, 1]) for (let k = 0; k < 3; k++) {
         const d = 46 + k * 6.8, px = -Math.sin(a) * 3.6 * side, pz = Math.cos(a) * 3.6 * side;
-        place(fence, X + Math.cos(a) * d + px, Z + Math.sin(a) * d + pz, Math.PI / 2 - a, fenceScale, 0, 0.05);
+        place(fence, X + Math.cos(a) * d + px, Z + Math.sin(a) * d + pz, Math.PI / 2 - a, fenceScale, 1, 0.05);
       }
       for (const side of [-1, 1]) {
         const d = 44, x = X + Math.cos(a) * d - Math.sin(a) * 4.4 * side, z = Z + Math.sin(a) * d + Math.cos(a) * 4.4 * side;
-        place(flag, x, z, Math.PI / 2 - a, 9, 0, 0);
+        place(flag, x, z, Math.PI / 2 - a, 9, 0, 0); addCollider({ x, z, r: 0.3 });
       }
     }
   };
@@ -141,12 +146,12 @@ const BUILDERS: Record<string, (p: PlaceDef, rng: () => number) => void> = {
     for (const sz of [-6.2, 6.2]) add(box(4.6, 2.6, 0.3, PLANK), -6.4, 1.3, sz);
     for (const pz of [-6.2, -2.1, 2.1, 6.2]) { add(box(0.32, 2.7, 0.32, POST), -4, 1.35, pz); col(-4, pz, 0.35); }
     const roof = add(box(5.6, 0.22, 13.6, ROOF), -6.2, 3.15, 0); roof.rotation.z = -0.16;
-    for (const dz of [-2.1, 2.1]) add(box(3.9, 1.4, 0.14, PLANK), -6.5, 0.7, dz);
+    for (const dz of [-2.1, 2.1]) { add(box(3.9, 1.4, 0.14, PLANK), -6.5, 0.7, dz); for (const x of [-7.8, -6.5, -5.2]) col(x, dz, 0.35); }
     for (let z = -5.6; z <= 5.6; z += 1.4) col(-8.6, z, 0.75);
     for (const sz of [-6.2, 6.2]) for (const x of [-7.6, -6.2, -4.8]) col(x, sz, 0.6);
     // hay in the stalls, a water trough out front
     for (const dz of [-4.2, 0, 4.2]) {
-      const h = add(box(1.2, 0.7, 1.6, HAY), -7.6, 0.35, dz + (rng() - 0.5) * 0.6); h.rotation.y = (rng() - 0.5) * 0.3;
+      const hz = dz + (rng() - 0.5) * 0.6, h = add(box(1.2, 0.7, 1.6, HAY), -7.6, 0.35, hz); h.rotation.y = (rng() - 0.5) * 0.3; col(-7.6, hz, 0.75);
     }
     add(box(1.0, 0.55, 2.6, POST), -2.6, 0.28, -4.4); add(box(0.8, 0.06, 2.4, 0x5a8fb0), -2.6, 0.5, -4.4); col(-2.6, -4.4, 1.0);
     // the paddock fence: posts and two rails, with a gate gap facing the shed
@@ -166,7 +171,7 @@ const BUILDERS: Record<string, (p: PlaceDef, rng: () => number) => void> = {
     // clutter by the shed
     place('barrel', p.x - 3.2, p.z + 7.4, rng() * 6, 3.8, 0.6, 0);
     place('sack', p.x - 4.6, p.z + 7.8, rng() * 6, 3.8, 0.6, 0);
-    place('bucket_water', p.x - 3, p.z - 6.6, 0, 3.8, 0, 0);
+    place('bucket_water', p.x - 3, p.z - 6.6, 0, 3.8, 0.6, 0);
     place('wheelbarrow', p.x - 1.4, p.z + 8.6, 2.2, 3.8, 0.6, 0);
     place('crate_A_big', p.x - 7.2, p.z + 7.6, 0.3, 3.8, 0.6, 0);
   },
@@ -197,7 +202,7 @@ const BUILDERS: Record<string, (p: PlaceDef, rng: () => number) => void> = {
     // barracks yard: targets and a weapon rack
     for (const [dx, dz] of [[6, -27], [9, -26.5]]) place('target', X + dx, Z + dz, 0.2, 7, 0.5, 0);
     place('weaponrack', X + 18, Z - 27, -0.4, 7, 0.5, 0);
-    for (const [dx, dz] of [[-5, -2], [5, 3]]) place('flag_yellow', X + dx * 3, Z + dz * 3 - 14, 0, 6, 0, 0);
+    for (const [dx, dz] of [[-5, -2], [5, 3]]) { place('flag_yellow', X + dx * 3, Z + dz * 3 - 14, 0, 6, 0, 0); addCollider({ x: X + dx * 3, z: Z + dz * 3 - 14, r: 0.3 }); }
     gates('fence_wood_straight', 'flag_red');
     treeRing();
   },
@@ -220,7 +225,7 @@ const BUILDERS: Record<string, (p: PlaceDef, rng: () => number) => void> = {
     house('building_home_A_green', -22, -32);
     place('building_scaffolding', X - 40, Z + 22, 0.4, 7, 0.7, 0.05);
     place('building_well_green', X, Z, 0, 3.2);
-    for (const [dx, dz] of [[-6, -26], [6, -26]]) place('flag_green', X + dx, Z + dz, 0, 7, 0, 0);
+    for (const [dx, dz] of [[-6, -26], [6, -26]]) { place('flag_green', X + dx, Z + dz, 0, 7, 0, 0); addCollider({ x: X + dx, z: Z + dz, r: 0.3 }); }
     place('weaponrack', X + 30, Z + 9, 2.2, 7, 0.5, 0);
     for (const [dx, dz] of [[-6, 14], [3, 13]]) place('crate_long_A', X + dx, Z + dz, rng() * 6, 3.8, 0.6, 0);
     clutter(['barrel', 'crate_A_big', 'crate_B_small', 'sack', 'bucket_water', 'resource_lumber', 'crate_long_A', 'pallet']);
@@ -235,7 +240,7 @@ const BUILDERS: Record<string, (p: PlaceDef, rng: () => number) => void> = {
     for (let i = 0; i < 9; i++) {
       const a = (i / 9) * Math.PI * 2 + rng() * 0.3, d = 15 + rng() * 3;
       if (i % 3 === 0) continue;
-      place('fence_stone_straight', p.x + Math.cos(a) * d, p.z + Math.sin(a) * d, Math.PI / 2 - a, 6, 0.4, 0.1);
+      place('fence_stone_straight', p.x + Math.cos(a) * d, p.z + Math.sin(a) * d, Math.PI / 2 - a, 6, 1, 0.1);
     }
     for (let i = 0; i < 4; i++) {
       const a = rng() * 6.28, d = 8 + rng() * 6;
@@ -350,7 +355,7 @@ const BUILDERS: Record<string, (p: PlaceDef, rng: () => number) => void> = {
     for (let i = 0; i < 3; i++) {
       const a = i * 2.1 + 0.4, x = p.x + Math.cos(a) * 7, z = p.z + Math.sin(a) * 7;
       place('tent', x, z, facing(x, z, p.x, p.z), 7, 0.6, 0);
-      place('flag_red', x + Math.cos(a) * 2.6, z + Math.sin(a) * 2.6, rng() * 6.28, 7, 0, 0);
+      place('flag_red', x + Math.cos(a) * 2.6, z + Math.sin(a) * 2.6, rng() * 6.28, 7, 0, 0); addCollider({ x: x + Math.cos(a) * 2.6, z: z + Math.sin(a) * 2.6, r: 0.3 });
     }
     const loot = ['crate_A_big', 'crate_open', 'barrel', 'sack', 'weaponrack', 'target', 'resource_lumber'];
     for (let i = 0; i < 6; i++) {
