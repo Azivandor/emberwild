@@ -49,5 +49,12 @@ export const SFX = {
   cast: () => { noise(0.35, 0.12, 1800, 0.6); noise(0.2, 0.14, 500, 0.8, 0.45); },
   bite: () => { noise(0.18, 0.25, 700, 1.2); tone(520, 0.12, 'sine', 0.1, 260); },
   splash: () => { noise(0.45, 0.25, 900, 0.5); noise(0.3, 0.15, 2500, 0.6, 0.08); },
+  /** A two-note whistle to call your horse. */
+  whistle: () => { tone(1400, 0.16, 'sine', 0.08, 1900); tone(1500, 0.28, 'sine', 0.08, 1150, 0.2); },
+  /** A horse's whinny: a wobbling falling neigh. */
+  neigh: () => { for (let i = 0; i < 5; i++) tone(820 - i * 70, 0.11, 'sawtooth', 0.04, 760 - i * 80, i * 0.09); noise(0.4, 0.05, 1200, 0.8); },
+  /** A soft snort. */
+  snort: () => noise(0.25, 0.18, 500, 0.6),
+  hoof: () => noise(0.06, 0.1, 260, 1.5),
   catchFish: () => [659, 880, 1175].forEach((f, i) => tone(f, 0.2, 'triangle', 0.1, f, i * 0.08)),
 };

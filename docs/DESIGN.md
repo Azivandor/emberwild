@@ -182,7 +182,8 @@ Each phase should leave the game playable.
 ### Phase 7: Side activities
 
 - [x] Fishing and cooking (v0.13)
-- [ ] More activities (ideas: a fish collection log, horse riding, card or dice game at the tavern, archery contest)
+- [x] Horses: wild herds, taming, riding, coats and star stats, stables near Ashvale and Fernhold (v0.14)
+- [ ] More activities (ideas: a fish collection log, horse races, card or dice game at the tavern, archery contest)
 
 ## Known risks
 

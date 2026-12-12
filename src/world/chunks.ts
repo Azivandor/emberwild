@@ -6,7 +6,7 @@ import { makeWater } from './water';
 import { scene } from '../engine/renderer';
 import { addCollider, removeCollider, type Collider } from './collision';
 import { buildNodes, dropNodes } from '../game/gathering';
-import { BOUND, HALF, WATER, WORLD, gloomAt, heightAt, inPlaceCore, nearPlace, normalAt, roadDist, terrainColor } from './terrain';
+import { BOUND, HALF, WATER, WORLD, gloomAt, heightAt, inPlaceCore, meadowAt, nearPlace, normalAt, roadDist, terrainColor } from './terrain';
 
 /**
  * The world is split into square chunks. Each chunk owns its terrain mesh, trees, rocks and their colliders,
@@ -158,7 +158,7 @@ function buildChunk(i: number, j: number): Chunk {
     const h = heightAt(x, z), g = gloomAt(x, z);
     if (h < WATER + 0.9 || h > 30 || nearPlace(x, z, 1.15) || roadDist(x, z) < 6) continue;
     // open meadows between the woods; a few less in the Gloomwood
-    if (fbm(x * 0.018 + 40, z * 0.018 - 20) < -g * 0.15 && rng() > 0.08) continue;
+    if (meadowAt(x, z) < -g * 0.15 && rng() > 0.08) continue;
     const s = rr(0.8, 1.5) * (1 + g * 0.15);
     const t = { x, z, y: h - 0.1, s, r: rr(0, Math.PI * 2), g };
     if (h > 12 || g > 0.3 || rng() < 0.6) pines[Math.floor(rng() * PINES.length)].push(t); else oaks.push(t);

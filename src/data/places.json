@@ -176,5 +176,31 @@
       "h": 10
     },
     "mapLabel": true
+  },
+  "ashvale_stables": {
+    "name": "Ashvale Stables",
+    "kind": "stable",
+    "x": -23,
+    "z": 82,
+    "flat": {
+      "r": 16,
+      "R": 28,
+      "h": 2.0
+    },
+    "mapLabel": true,
+    "discover": 50
+  },
+  "fernhold_stables": {
+    "name": "Fernhold Stables",
+    "kind": "stable",
+    "x": -124,
+    "z": 175,
+    "flat": {
+      "r": 16,
+      "R": 28,
+      "h": 1.3
+    },
+    "mapLabel": true,
+    "discover": 50
   }
 }

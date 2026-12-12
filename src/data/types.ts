@@ -67,7 +67,7 @@ export interface NpcDef {
 /** Building (building.json): pieces snap to a 4 m grid: a whole cell (floor, roof), a cell's edge (walls, fences) or a 1 m spot (furniture). */
 export interface PieceDef { name: string; icon: string; slot: 'cell' | 'edge' | 'roof' | 'free'; cost: Record<string, number>; desc?: string }
 
-export interface MenuOption { label: string; say?: string[]; shop?: string; rest?: number; quest?: string; craft?: string }
+export interface MenuOption { label: string; say?: string[]; shop?: string; rest?: number; quest?: string; craft?: string; stable?: boolean }
 
 export interface ShopDef { name: string; greeting: string; stock: string[] }
 
@@ -260,4 +260,22 @@ export interface SpellDef {
   /** Buffs */
   armor?: number;
   duration?: number;
+}
+
+/** Horses (horses.json): coats are colours for each part of the horse model, picked by weight; rarer coats (luck) roll better stats. */
+export interface CoatDef {
+  name: string; weight: number; luck?: number; minStars?: number;
+  main: string; dark: string; light: string; hair: string; muzzle: string; hooves: string;
+  /** Glowing mane and tail. */
+  glow?: string;
+}
+export interface HorsesFile {
+  price: number; maxKept: number;
+  /** Chance weights of 1 to 5 stars for each stat. */
+  starWeights: number[];
+  coats: Record<string, CoatDef>;
+  /** Coats a stable sells. */
+  bought: string[];
+  herds: { x: number; z: number; n: number }[];
+  names: string[];
 }

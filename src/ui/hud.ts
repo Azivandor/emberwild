@@ -8,6 +8,7 @@ import { nodeAt } from '../game/gathering';
 import { build, usableAt } from '../game/building';
 import { fishing, fishSpot } from '../game/fishing';
 import { player } from '../game/player';
+import { horseNear, mounted, taming, wildNear } from '../game/horses';
 import { trackedQuest } from '../game/quests';
 import { CLASSES, ITEMS, RACES } from '../data';
 import { currentWeapon } from '../game/weapons';
@@ -63,14 +64,16 @@ export function updateHUD(dt: number): void {
     bEl.replaceChildren(...(buffs ? buffs.split('|') : []).map(t => Object.assign(document.createElement('div'), { className: 'buff', textContent: t })));
   }
 
-  const free = !player.dead && !state.dialog;
+  const free = !player.dead && !state.dialog && !taming.on, foot = free && !mounted();
   const npc = free ? nearestNpc(player.pos) : null;
-  const loot = free && !npc ? treasureAt(player.pos) : null;
-  const own = free && !npc && !loot ? usableAt(player.pos) : null;
-  const node = free && !npc && !loot && !own ? nodeAt(player.pos) : null;
-  const door = free && !npc && !loot && !own && !node ? doorAt(player.pos) : null;
-  const fish = free && !npc && !loot && !own && !node && !door && !fishing.on && !build.on ? fishSpot(player.pos, player.facing) : null;
-  const action = npc ? `talk to ${npc.def.name}` : loot ? (loot.kind === 'chest' ? 'open the chest' : 'read the page') : own ? (own.kind === 'bed' ? 'sleep in your bed' : own.kind === 'campfire' ? 'cook at your campfire' : 'use your workbench') : node ? `${node.def.verb} ${ITEMS[node.def.item].name.toLowerCase()}` : door ? (door.exit ? 'go outside' : `enter ${door.room.name}`) : fish ? 'cast your line' : fishing.on && fishing.phase === 'bite' ? 'hook the fish!' : '';
+  const loot = foot && !npc ? treasureAt(player.pos) : null;
+  const own = foot && !npc && !loot ? usableAt(player.pos) : null;
+  const node = foot && !npc && !loot && !own ? nodeAt(player.pos) : null;
+  const myHorse = foot && !npc && !loot && !own && !node ? horseNear() : null;
+  const wild = foot && !npc && !loot && !own && !node && !myHorse ? wildNear() : null;
+  const door = free && !npc && !loot && !own && !node && !myHorse && !wild ? doorAt(player.pos) : null;
+  const fish = foot && !npc && !loot && !own && !node && !myHorse && !wild && !door && !fishing.on && !build.on ? fishSpot(player.pos, player.facing) : null;
+  const action = npc ? `talk to ${npc.def.name}` : myHorse ? `ride ${myHorse.rec.name}` : wild ? 'climb on the wild horse' : loot ? (loot.kind === 'chest' ? 'open the chest' : 'read the page') : own ? (own.kind === 'bed' ? 'sleep in your bed' : own.kind === 'campfire' ? 'cook at your campfire' : 'use your workbench') : node ? `${node.def.verb} ${ITEMS[node.def.item].name.toLowerCase()}` : door ? (door.exit ? 'go outside' : `enter ${door.room.name}`) : fish ? 'cast your line' : fishing.on && fishing.phase === 'bite' ? 'hook the fish!' : '';
   const prompt = $('prompt');
   prompt.classList.toggle('hidden', !action);
   if (action && prompt.dataset.text !== action) {

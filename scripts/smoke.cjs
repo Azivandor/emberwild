@@ -45,6 +45,12 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
       await page.keyboard.press(asking ? 'Escape' : 'KeyE'); // Escape picks "Goodbye"
     }
   };
+  const leaveDialogs = async () => { // finish a conversation that ends in choices: always take the last one (goodbye)
+    for (let i = 0; i < 16 && await g(() => !!window.__game.state.dialog); i++) {
+      const asking = await g(() => { const d = window.__game.state.dialog; return !!d.choices && d.i === d.lines.length - 1; });
+      await page.keyboard.press(asking ? 'Escape' : 'KeyE');
+    }
+  };
   const closeDialogs = async () => { for (let i = 0; i < 12 && await g(() => !!window.__game.state.dialog); i++) await page.keyboard.press('KeyE'); };
   const pick = async label => { // click through to the end of a conversation, then pick the choice starting with label
     for (let i = 0; i < 10 && await g(() => { const d = window.__game.state.dialog; return !!d && d.i < d.lines.length - 1; }); i++) await page.keyboard.press('KeyE');
@@ -78,6 +84,7 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
     check(await g(() => window.__game.state.quests.hungry_wood.progress) === 3, 'migrated quest progress kept');
     check(await g(() => window.__game.state.inventory.potion) === 4 && await g(() => window.__game.state.level) === 3, 'migrated level and potions kept');
     check(await g(() => JSON.parse(localStorage.getItem('emberwild-save')).version) === await g(() => window.__game.SAVE_VERSION), 'save rewritten in current format');
+    check(await g(() => Array.isArray(window.__game.state.horses) && window.__game.state.horses.length === 0 && window.__game.state.horse === null), 'migrated save has an empty stable');
 
     // --- New game, full main quest line ---
     await page.reload(); await waitReady();
@@ -123,7 +130,7 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
     check(await quest('road_to_fernhold') === 'active', 'after Grukk the road to Fernhold opens');
     check(!(await g(() => window.__game.state.discovered.includes('fernhold'))), 'Fernhold starts undiscovered');
     await g(() => { const G = window.__game; G.player.pos.set(-205, G.heightAt(-205, 210), 210); });
-    await page.waitForTimeout(1500);
+    await page.waitForFunction(() => window.__game.state.discovered.includes('fernhold'), null, { timeout: 10000 }).catch(() => {});
     check(await g(() => window.__game.state.discovered.includes('fernhold')), 'walking into Fernhold discovers it');
     await page.keyboard.press('KeyM'); await page.waitForTimeout(300);
     check(await page.isVisible('#worldmap') && await g(() => window.__game.state.paused), 'M opens the world map and pauses');
@@ -341,6 +348,71 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
     await page.keyboard.press('Escape'); await page.waitForTimeout(200);
     check(await g(() => { const G = window.__game; G.state.hp = 10; return G.useItem('anglers_stew') && G.state.hp > 100 && !G.state.inventory.anglers_stew; }), 'eating the stew heals you');
 
+    // --- Horses ---
+    const H = () => g(() => { const h = window.__game.horses; return { mounted: h.mounted(), taming: h.taming.on, mine: h.myHorse(), kept: window.__game.state.horses.length, out: window.__game.state.horse }; });
+    check(await g(() => { const G = window.__game; for (let i = 0; i < 300; i++) { const r = G.horses.rollHorse(); if (![r.speed, r.stamina, r.jump, r.temper].every(v => v >= 1 && v <= 5)) return false; }
+      for (let i = 0; i < 50; i++) { const r = G.horses.rollHorse(['emberhide']); if (Math.min(r.speed, r.stamina, r.jump) < 3) return false; } return true; }), 'horse stats roll 1 to 5 stars (rare coats roll higher)');
+    await g(() => { const G = window.__game; G.state.indoors = null; G.player.pos.set(-195, G.heightAt(-195, 92), 92); });
+    await page.waitForFunction(() => window.__game.horses.debug.herds[0].horses.length >= 3, null, { timeout: 20000 }).catch(() => {});
+    check(await g(() => window.__game.horses.debug.herds[0].horses.length) === 4, 'a wild herd appears as you come near');
+    const besideWild = k => g(k => { const G = window.__game, h = G.horses.debug.herds[0].horses[k]; h.mode = 'wild'; h.target = null; h.shyUntil = 0;
+      G.player.pos.set(h.pos.x + 2, G.heightAt(h.pos.x + 2, h.pos.z), h.pos.z); G.player.facing = -Math.PI / 2; }, k);
+    await besideWild(0); await page.waitForTimeout(400);
+    check((await page.textContent('#prompt')).includes('climb on the wild horse'), 'standing by a wild horse offers to climb on');
+    await page.keyboard.press('KeyE'); await page.waitForTimeout(300);
+    check((await H()).taming && await page.isVisible('#tamebar'), 'climbing on starts the taming bar');
+    await g(() => { const t = window.__game.horses.taming; t.speed = 0; t.dir = 0; t.marker = t.zoneAt > 0.5 ? 0.01 : 0.99; });
+    await page.keyboard.press('KeyE'); await page.waitForTimeout(300);
+    check(await g(() => { const G = window.__game, h = G.horses.debug.herds[0].horses[0]; return !G.horses.taming.on && !G.horses.mounted() && h.mode === 'flee' && h.shyUntil > G.state.time; }), 'missing the mark throws you off and the horse bolts');
+    await page.waitForTimeout(1500);
+    await g(() => { for (const h of window.__game.horses.debug.herds[0].horses) { h.mode = 'wild'; h.t = 5; } });
+    await besideWild(1); await page.waitForTimeout(300);
+    await page.keyboard.press('KeyE'); await page.waitForTimeout(200);
+    for (let i = 0; i < 3; i++) { await g(() => { const t = window.__game.horses.taming; t.speed = 0; t.dir = 0; t.marker = t.zoneAt + t.zone / 2; }); await page.keyboard.press('KeyE'); await page.waitForTimeout(150); }
+    let hs = await H();
+    check(hs.mounted && !!hs.mine?.name && hs.kept === 0, 'three good holds tame the horse, and you ride it');
+    check(await g(() => window.__game.horses.debug.herds[0].horses.length) === 3, 'the tamed horse leaves its herd');
+    await page.keyboard.press('KeyJ'); await page.waitForTimeout(200);
+    check(await g(() => window.__game.player.attackT < 0), 'no attacking from the saddle');
+    const from = await g(() => window.__game.player.pos.clone());
+    await g(() => { const G = window.__game; G.cam.yaw = Math.PI; G.keys.KeyW = true; G.keys.ShiftLeft = true; });
+    await page.waitForFunction(() => { const h = window.__game.horses.mine; return h.stamina < 4 + h.rec.stamina * 2.5 - 0.3; }, null, { timeout: 30000 }).catch(() => {});
+    await g(() => { const G = window.__game; G.keys.KeyW = false; G.keys.ShiftLeft = false; });
+    check(await g(f => { const G = window.__game, h = G.horses.mine; return Math.hypot(G.player.pos.x - f.x, G.player.pos.z - f.z) > 2 && h.stamina < 4 + h.rec.stamina * 2.5; }, from), 'galloping carries you along and uses stamina');
+    await shot('20-riding');
+    await page.keyboard.press('KeyH'); await page.waitForTimeout(300);
+    check(!(await H()).mounted, 'H gets you off');
+    check((await page.textContent('#prompt')).includes('ride '), 'standing by your horse offers to ride');
+    await page.keyboard.press('KeyH'); await page.waitForTimeout(300);
+    check((await H()).mounted, 'H gets you back on');
+    // stables
+    await g(() => { const G = window.__game, o = G.PLACES.ashvale_stables; G.player.pos.set(o.x - 2, G.heightAt(o.x - 2, o.z + 7), o.z + 7); });
+    await page.waitForTimeout(800);
+    await g(() => window.__game.talkTo('odo')); await pick('See to my horses'); await pick('Keep');
+    hs = await H();
+    check(hs.kept === 1 && hs.out === hs.mine?.id && hs.mine?.stable === 'ashvale_stables' && hs.mounted, 'the stablemaster keeps your tamed horse for good');
+    await leaveDialogs();
+    await g(() => window.__game.talkTo('odo')); await pick('See to my horses'); await pick('Put');
+    hs = await H();
+    check(!hs.mounted && hs.out === null && await g(() => window.__game.horses.debug.paddocked.length) === 1, 'a kept horse can wait in the paddock');
+    await leaveDialogs();
+    await g(() => { window.__game.state.gold = 200; window.__game.talkTo('odo'); }); await pick('See to my horses'); await pick('Buy a horse');
+    check(await g(() => { const G = window.__game, b = G.state.horses[1]; return G.state.horses.length === 2 && G.state.gold === 50 && Math.max(b.speed, b.stamina, b.jump) <= 3; }), 'you can buy an ordinary horse');
+    await leaveDialogs();
+    const bought = await g(() => window.__game.state.horses[1].name);
+    await g(() => window.__game.talkTo('odo')); await pick('See to my horses'); await pick('Ride ' + bought);
+    hs = await H();
+    check(hs.out === hs.mine?.id && hs.mine?.name === bought && await g(() => window.__game.horses.debug.paddocked.length) === 1, 'you can take a kept horse out');
+    await leaveDialogs();
+    await g(() => { const G = window.__game; G.player.pos.x += 30; G.player.pos.y = G.heightAt(G.player.pos.x, G.player.pos.z); });
+    await page.keyboard.press('KeyH'); await page.waitForTimeout(200);
+    check(await g(() => window.__game.horses.mine.mode === 'come'), 'H whistles your horse over');
+    await page.waitForFunction(() => window.__game.horses.mine.mode === 'wait', null, { timeout: 40000 }).catch(() => {});
+    check(await g(() => window.__game.horses.mine.mode === 'wait' && window.__game.horses.mine.pos.distanceTo(window.__game.player.pos) < 3.5), 'your horse comes when called');
+    await page.keyboard.press('KeyH'); await page.waitForTimeout(200);
+    check((await H()).mounted, 'and you can climb on');
+    check(!(await g(() => window.__game.state.dialog)), 'no conversation left open');
+
     // --- Save and reload ---
     await g(() => window.__game.writeSave());
     await page.reload(); await waitReady();
@@ -349,6 +421,7 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
     check(await g(() => window.__game.enemies.find(e => e.unique === 'grukk').dead), 'killed boss stays dead after reload');
     check(await g(() => ['ashvale_mill', 'page_8', 'barrow_crypt'].every(id => window.__game.state.found.includes(id))), 'opened chests and read pages survive a reload');
     check(await g(() => window.__game.state.builds.length === 8 && !!window.__game.homePoint() && !!window.__game.usableAt(window.__game.homePoint())), 'what you built survives a reload');
+    check(await g(() => { const G = window.__game; return G.state.horses.length === 2 && !!G.state.horse && G.horses.debug.paddocked.length === 1 && !G.horses.mounted(); }), 'your kept horses survive a reload');
     await page.waitForTimeout(500);
     await shot('4-end');
 

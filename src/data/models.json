@@ -10,7 +10,19 @@
       "Spellbook_open"
     ]
   },
-  "goblin": { "proc": "goblin", "profile": "creature", "scale": 1, "params": { "skin": "#86a046", "cloth": "#7a5a3a", "leather": "#4a3324", "eyes": "#ffd23a", "hair": "#2a1d14", "weapon": "cleaver" } },
+  "goblin": {
+    "proc": "goblin",
+    "profile": "creature",
+    "scale": 1,
+    "params": {
+      "skin": "#86a046",
+      "cloth": "#7a5a3a",
+      "leather": "#4a3324",
+      "eyes": "#ffd23a",
+      "hair": "#2a1d14",
+      "weapon": "cleaver"
+    }
+  },
   "troll": {
     "file": "quaternius/Yeti.glb",
     "profile": "quaternius",
@@ -352,5 +364,39 @@
     "params": {
       "color": "#ff7a2e"
     }
+  },
+  "horse": {
+    "file": "quaternius/Horse.glb",
+    "profile": "animal",
+    "scale": 0.6
+  },
+  "npc_stablehand": {
+    "file": "kaykit/Barbarian.glb",
+    "clips": "kaykit/anims.glb",
+    "profile": "kaykit",
+    "scale": 0.9,
+    "tint": "#e6c9a0",
+    "hide": [
+      "1H_Axe_Offhand",
+      "Barbarian_Round_Shield",
+      "1H_Axe",
+      "2H_Axe",
+      "Mug",
+      "Barbarian_Cape"
+    ]
+  },
+  "npc_groom": {
+    "file": "kaykit/Rogue.glb",
+    "clips": "kaykit/anims.glb",
+    "profile": "kaykit",
+    "scale": 0.9,
+    "tint": "#c8d6b0",
+    "hide": [
+      "Knife_Offhand",
+      "1H_Crossbow",
+      "2H_Crossbow",
+      "Knife",
+      "Throwable"
+    ]
   }
 }

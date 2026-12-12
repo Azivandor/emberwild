@@ -2,6 +2,8 @@ import { CLASSES, ITEMS, RACES, SPELLS } from '../data';
 import type { Attr, Attrs, EquipSlot } from '../data/types';
 
 export interface QuestProgress { status: 'active' | 'ready' | 'done'; progress: number }
+/** A horse you own or could tame. Stats are 1 to 5 stars; temper 1 (calm) to 5 (wild). */
+export interface HorseRec { id: string; name: string; coat: string; speed: number; stamina: number; jump: number; temper: number; stable: string | null }
 export interface DialogState { speaker: string; lines: string[]; i: number; onEnd?: () => void; choices?: { label: string; act: () => void }[] }
 
 /** Everything about the current playthrough. What gets saved is chosen in save.ts. */
@@ -37,6 +39,9 @@ export const state = {
   found: [] as string[],
   /** Pieces the player has built (game/building.ts). */
   builds: [] as { p: string; x: number; z: number; r: number }[],
+  /** Horses kept at stables, and the id of the one out with you (or null). */
+  horses: [] as HorseRec[],
+  horse: null as string | null,
   dialog: null as DialogState | null,
   /** Interior the player is in (see world/interiors.ts), or null outdoors. Not saved. */
   indoors: null as string | null,

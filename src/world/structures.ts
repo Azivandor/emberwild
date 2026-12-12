@@ -125,7 +125,51 @@ function townKit(p: PlaceDef, rng: () => number) {
   return { X, Z, spots, house, clutter, gates, treeRing };
 }
 
+/** A stable's paddock, relative to the place: kept horses graze inside it (game/horses.ts). */
+export const PADDOCK = { dx: 5, dz: 0, half: 6.5 };
+
 const BUILDERS: Record<string, (p: PlaceDef, rng: () => number) => void> = {
+  /** A stable: an open-fronted shed with three stalls, and a fenced paddock with a gate facing the shed. */
+  stable(p, rng) {
+    const y = heightAt(p.x, p.z), g = new THREE.Group();
+    g.position.set(p.x, y, p.z); scene.add(g);
+    const POST = 0x6e5034, PLANK = 0x9a7650, ROOF = 0x8a4a32, HAY = 0xd8b85a;
+    const add = (m: THREE.Object3D, x: number, yy: number, z: number) => { m.position.set(x, yy, z); g.add(m); return m; };
+    const col = (x: number, z: number, r: number) => addCollider({ x: p.x + x, z: p.z + z, r });
+    // the shed: back wall, two side walls, front posts, a sloping roof and stall dividers
+    add(box(0.3, 2.8, 12.6, PLANK), -8.6, 1.4, 0);
+    for (const sz of [-6.2, 6.2]) add(box(4.6, 2.6, 0.3, PLANK), -6.4, 1.3, sz);
+    for (const pz of [-6.2, -2.1, 2.1, 6.2]) { add(box(0.32, 2.7, 0.32, POST), -4, 1.35, pz); col(-4, pz, 0.35); }
+    const roof = add(box(5.6, 0.22, 13.6, ROOF), -6.2, 3.15, 0); roof.rotation.z = -0.16;
+    for (const dz of [-2.1, 2.1]) add(box(3.9, 1.4, 0.14, PLANK), -6.5, 0.7, dz);
+    for (let z = -5.6; z <= 5.6; z += 1.4) col(-8.6, z, 0.75);
+    for (const sz of [-6.2, 6.2]) for (const x of [-7.6, -6.2, -4.8]) col(x, sz, 0.6);
+    // hay in the stalls, a water trough out front
+    for (const dz of [-4.2, 0, 4.2]) {
+      const h = add(box(1.2, 0.7, 1.6, HAY), -7.6, 0.35, dz + (rng() - 0.5) * 0.6); h.rotation.y = (rng() - 0.5) * 0.3;
+    }
+    add(box(1.0, 0.55, 2.6, POST), -2.6, 0.28, -4.4); add(box(0.8, 0.06, 2.4, 0x5a8fb0), -2.6, 0.5, -4.4); col(-2.6, -4.4, 1.0);
+    // the paddock fence: posts and two rails, with a gate gap facing the shed
+    const { dx, dz, half } = PADDOCK, step = half / 3;
+    const fence = (x0: number, z0: number, x1: number, z1: number) => {
+      const len = Math.hypot(x1 - x0, z1 - z0), a = Math.atan2(x1 - x0, z1 - z0);
+      for (const hh of [0.55, 1.05]) { const r = add(box(0.1, 0.14, len, PLANK), (x0 + x1) / 2, hh, (z0 + z1) / 2); r.rotation.y = a; }
+      for (let t = 0; t <= len + 0.01; t += 1.2) col(x0 + ((x1 - x0) * t) / len, z0 + ((z1 - z0) * t) / len, 0.55);
+    };
+    const X0 = dx - half, X1 = dx + half, Z0 = dz - half, Z1 = dz + half;
+    for (let i = 0; i <= 6; i++) for (const [x, z] of [[X0 + i * step, Z0], [X0 + i * step, Z1], [X0, Z0 + i * step], [X1, Z0 + i * step]] as [number, number][]) {
+      if (x === X0 && Math.abs(z - dz) < 1) continue;
+      add(box(0.22, 1.4, 0.22, POST), x, 0.7, z);
+    }
+    fence(X0, Z0, X1, Z0); fence(X0, Z1, X1, Z1); fence(X1, Z0, X1, Z1);
+    fence(X0, Z0, X0, dz - 1.6); fence(X0, dz + 1.6, X0, Z1);
+    // clutter by the shed
+    place('barrel', p.x - 3.2, p.z + 7.4, rng() * 6, 3.8, 0.6, 0);
+    place('sack', p.x - 4.6, p.z + 7.8, rng() * 6, 3.8, 0.6, 0);
+    place('bucket_water', p.x - 3, p.z - 6.6, 0, 3.8, 0, 0);
+    place('wheelbarrow', p.x - 1.4, p.z + 8.6, 2.2, 3.8, 0.6, 0);
+    place('crate_A_big', p.x - 7.2, p.z + 7.6, 0.3, 3.8, 0.6, 0);
+  },
   village(p, rng) {
     const { X, Z, spots, house, clutter, gates, treeRing } = townKit(p, rng);
     // inner ring around the plaza: the enterable tavern, forge and store, homes and the market

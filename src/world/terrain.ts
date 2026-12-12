@@ -62,6 +62,9 @@ export function normalAt(x: number, z: number, out: THREE.Vector3): THREE.Vector
   return out.set(-dx, 2 * e, -dz).normalize();
 }
 
+/** Below 0: open meadow with few trees (chunks.ts); wild horses graze there. */
+export const meadowAt = (x: number, z: number) => fbm(x * 0.018 + 40, z * 0.018 - 20);
+
 /** True if (x, z) is within pad * r of a settlement or landmark's flattened area. */
 export function nearPlace(x: number, z: number, pad = 1): boolean {
   return FLATS.some(f => Math.hypot(x - f.x, z - f.z) < f.r * pad);

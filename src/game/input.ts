@@ -22,17 +22,36 @@ import { openTreasure, treasureAt } from './treasure';
 import { doorAt, useDoor } from '../world/interiors';
 import { state } from './state';
 import { bagOpen, closeBag, toggleBag } from '../ui/bag';
+import { dismount, horseKey, horseNear, mount, mounted, startTaming, taming, tameAction, wildNear } from './horses';
+import { toast } from '../ui/dom';
+
+/** True (with a reminder) if you are on a horse and cannot do that from the saddle. */
+function inSaddle(): boolean {
+  if (taming.on) return true;
+  if (!mounted()) return false;
+  toast('', 'Get off your horse first (H)', 1.6);
+  return true;
+}
 
 function tryTalk() {
   if (player.dead) return;
   const n = nearestNpc(player.pos);
   if (n) { talkTo(n.id); return; }
+  if (mounted()) {
+    const door = doorAt(player.pos);
+    if (door) { dismount(); useDoor(door, player, (yaw, inside) => { cam.yaw = yaw; cam.pitch = inside ? 0.6 : 0.35; }); return; }
+    if (treasureAt(player.pos) || usableAt(player.pos) || nodeAt(player.pos) || fishSpot(player.pos, player.facing)) inSaddle();
+    return;
+  }
   const t = treasureAt(player.pos);
   if (t) { openTreasure(t.id); return; }
   const u = usableAt(player.pos);
   if (u) { if (u.kind === 'bed') sleep(); else openCraft(u.kind === 'campfire' ? 'cooking' : 'workbench'); return; }
   const g = nodeAt(player.pos);
   if (g) { gather(g.id); return; }
+  if (horseNear()) { mount(); return; }
+  const wild = wildNear();
+  if (wild) { startTaming(wild); return; }
   const door = doorAt(player.pos);
   if (!door && fishSpot(player.pos, player.facing)) { startFishing(); return; }
   if (door) useDoor(door, player, (yaw, inside) => { cam.yaw = yaw; cam.pitch = inside ? 0.6 : 0.35; });
@@ -65,10 +84,13 @@ export function initInput(): void {
       if (e.code === 'KeyR') { rotatePiece(); return; }
       if (e.code === 'KeyX') { removeTarget(); return; }
       if (e.code === 'KeyB' || e.code === 'Escape') { toggleBuild(false); return; }
-    } else if (e.code === 'KeyB') { toggleBuild(true); return; }
+    } else if (e.code === 'KeyB') { if (!inSaddle()) toggleBuild(true); return; }
+    if (e.code === 'KeyH') { horseKey(); return; }
+    if (e.code === 'KeyE' && taming.on) { tameAction(); return; }
+    const digit = ['Digit1', 'Digit2', 'Digit3', 'Digit4'].indexOf(e.code);
+    if ((e.code === 'KeyJ' || e.code === 'KeyQ' || digit >= 0) && inSaddle()) return;
     if (e.code === 'KeyJ') startAttack();
     if (e.code === 'KeyQ') castSlot(0);
-    const digit = ['Digit1', 'Digit2', 'Digit3', 'Digit4'].indexOf(e.code);
     if (digit >= 0) castSlot(digit);
     if (e.code === 'KeyR') useItem('potion');
     if (e.code === 'KeyF') useItem('mana_potion');
@@ -88,9 +110,9 @@ export function initInput(): void {
         // Pointer lock can be refused (for example inside some iframes); right-drag still works then.
         try { const p = canvas.requestPointerLock() as unknown as Promise<void> | undefined; p?.catch?.(() => {}); } catch { /* refused */ }
       }
-      if (build.on) placeTarget(); else if (fishing.on && fishing.phase !== 'wait') fishAction(); else startAttack();
+      if (taming.on) tameAction(); else if (mounted()) { if (locked) inSaddle(); } else if (build.on) placeTarget(); else if (fishing.on && fishing.phase !== 'wait') fishAction(); else startAttack();
     } else if (e.button === 2) {
-      if (locked) castSlot(0); else cam.drag = true;
+      if (locked) { if (!inSaddle()) castSlot(0); } else cam.drag = true;
     }
   });
   addEventListener('mouseup', e => { if (e.button === 2) cam.drag = false; });

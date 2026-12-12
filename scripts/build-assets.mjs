@@ -100,6 +100,8 @@ for (const n of ['Skeleton_Minion', 'Skeleton_Warrior', 'Skeleton_Rogue', 'Skele
 for (const n of ['Orc', 'Yeti', 'Demon', 'MushroomKing', 'BlueDemon']) await character(`${SRC.mon}/${n}.gltf`, `${OUT}/quaternius/${n}.glb`);
 for (const n of ['Ghost']) await character(`${SRC.mon2}/${n}.gltf`, `${OUT}/quaternius/${n}.glb`);
 for (const n of ['Wolf', 'Stag', 'Deer']) await character(`${SRC.animals}/${n}.gltf`, `${OUT}/quaternius/${n}.glb`);
+// the horse keeps only the clips riding and grazing use; coat colours are set in code per horse
+await character(`${SRC.animals}/Horse.gltf`, `${OUT}/quaternius/Horse.glb`, { clips: ['Idle', 'Idle_2', 'Idle_Headlow', 'Eating', 'Walk', 'Gallop', 'Gallop_Jump', 'Idle_HitReact1'] });
 
 // Static props: buildings, nature, camp and village dressing, weapons for skeletons
 const M = (dir, n) => [n, `${SRC.med}/${dir}/${n}.gltf`];

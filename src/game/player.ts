@@ -16,6 +16,7 @@ import { homePoint } from './building';
 import { CLASSES, PLACES, RACES } from '../data';
 import { dressCharacter } from './equipment';
 import { damageTaken, maxHp, maxMp, state } from './state';
+import { riderHorse, rideStep, taming } from './horses';
 
 export const SPAWN_POINT = { x: 2, z: 9 };
 
@@ -112,6 +113,12 @@ function respawn(): void {
 
 const fwd = new THREE.Vector3(), right = new THREE.Vector3();
 
+/** Mana always comes back; health after a few seconds out of combat. */
+function regenerate(dt: number): void {
+  state.mp = Math.min(maxMp(), state.mp + dt * (3 + state.level * 0.4) * (1 + (RACES[state.race].manaRegen ?? 0)));
+  if (state.time - player.lastHurt > 6) state.hp = Math.min(maxHp(), state.hp + dt * maxHp() * 0.02);
+}
+
 export function updatePlayer(dt: number): void {
   const c = player.char;
   if (player.dead) {
@@ -133,6 +140,12 @@ export function updatePlayer(dt: number): void {
   }
   const il = Math.hypot(ix, iz);
   const sprinting = !!(keys.ShiftLeft || keys.ShiftRight);
+  if (riderHorse()) {
+    if (taming.on) { ix = 0; iz = 0; }
+    rideStep(dt, ix, iz, sprinting, !!keys.Space && !state.dialog);
+    regenerate(dt);
+    return;
+  }
   let speed = sprinting ? 10 : 6.2;
   if (player.attackT >= 0 || player.castT >= 0) speed *= 0.35;
   if (il > 0) {
@@ -165,9 +178,7 @@ export function updatePlayer(dt: number): void {
   if (player.castT >= 0) { player.castT += dt; if (player.castT > 0.35) player.castT = -1; }
   player.fireCd = Math.max(0, player.fireCd - dt);
 
-  // regeneration: mana always, health after a few seconds out of combat
-  state.mp = Math.min(maxMp(), state.mp + dt * (3 + state.level * 0.4) * (1 + (RACES[state.race].manaRegen ?? 0)));
-  if (state.time - player.lastHurt > 6) state.hp = Math.min(maxHp(), state.hp + dt * maxHp() * 0.02);
+  regenerate(dt);
 
   // animation
   c.root.position.copy(player.pos);

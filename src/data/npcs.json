@@ -370,5 +370,89 @@
         ]
       }
     ]
+  },
+  "odo": {
+    "name": "Odo the Stablemaster",
+    "model": "npc_stablehand",
+    "x": -25,
+    "z": 87,
+    "facing": 1.2,
+    "idle": [
+      "Easy there. The horses can smell a hurry on you."
+    ],
+    "menu": [
+      {
+        "label": "See to my horses",
+        "stable": true
+      },
+      {
+        "label": "Tell me about horses",
+        "say": [
+          "Every horse is different. Some are quick, some can run for ages, some jump like a deer. Some are all three, if you're lucky.",
+          "Look at the stars: speed, stamina, jump. Five stars is a horse in a thousand.",
+          "And coats! Bays and chestnuts are common. Black, palomino, silver dapple, cremello... rarer, and the rare ones tend to be the best.",
+          "There's an old tale about an Emberhide: dark as coal, mane like fire. I'd give my boots to see one."
+        ]
+      },
+      {
+        "label": "How do I catch a wild one?",
+        "say": [
+          "Wild herds graze out in the open country. Walk up slowly. Run at them and they bolt.",
+          "Stand beside one and press E to climb on. It'll buck, so hold on: press E when the marker's in the green, three times.",
+          "The fiery ones are harder to hold. Fail, and it throws you and runs off for a while.",
+          "Once she's yours, bring her here and I'll keep her for you. Leave a horse unstabled and she'll wander off when you're gone."
+        ]
+      },
+      {
+        "label": "How do I ride?",
+        "say": [
+          "Press H to get on or off your horse. Away from her? H whistles, and she comes running.",
+          "Hold Shift to gallop. Watch the stamina bar: when it runs out she has to slow down and catch her breath.",
+          "Space to jump. And no swinging swords from the saddle, if you please."
+        ]
+      }
+    ]
+  },
+  "brenna": {
+    "name": "Brenna the Groom",
+    "model": "npc_groom",
+    "x": -126,
+    "z": 180,
+    "facing": 1.2,
+    "idle": [
+      "Mind the gate. Last time someone left it open I spent all night chasing a pony through the turnips."
+    ],
+    "menu": [
+      {
+        "label": "See to my horses",
+        "stable": true
+      },
+      {
+        "label": "Tell me about horses",
+        "say": [
+          "Every horse is different. Some are quick, some can run for ages, some jump like a deer. Some are all three, if you're lucky.",
+          "Look at the stars: speed, stamina, jump. Five stars is a horse in a thousand.",
+          "And coats! Bays and chestnuts are common. Black, palomino, silver dapple, cremello... rarer, and the rare ones tend to be the best.",
+          "There's an old tale about an Emberhide: dark as coal, mane like fire. I'd give my boots to see one."
+        ]
+      },
+      {
+        "label": "How do I catch a wild one?",
+        "say": [
+          "Wild herds graze out in the open country. Walk up slowly. Run at them and they bolt.",
+          "Stand beside one and press E to climb on. It'll buck, so hold on: press E when the marker's in the green, three times.",
+          "The fiery ones are harder to hold. Fail, and it throws you and runs off for a while.",
+          "Once she's yours, bring her here and I'll keep her for you. Leave a horse unstabled and she'll wander off when you're gone."
+        ]
+      },
+      {
+        "label": "How do I ride?",
+        "say": [
+          "Press H to get on or off your horse. Away from her? H whistles, and she comes running.",
+          "Hold Shift to gallop. Watch the stamina bar: when it runs out she has to slow down and catch her breath.",
+          "Space to jump. And no swinging swords from the saddle, if you please."
+        ]
+      }
+    ]
   }
 }

@@ -58,9 +58,15 @@
     <div class="ftrack"><div class="fzone" id="fishZone"></div><div class="fmark" id="fishMark"></div></div>
     <div class="fhint">Press <b>E</b> or click when the marker is in the green</div>
   </div>
+  <div id="tamebar" class="hidden">
+    <div class="ftitle" id="tameTitle">Hold on!</div>
+    <div class="ftrack"><div class="fzone" id="tameZone"></div><div class="fmark" id="tameMark"></div></div>
+    <div class="fhint">Press <b>E</b> or click in the green &middot; <span id="tamePips"></span></div>
+  </div>
+  <div id="horsebar" class="hidden"><span id="horseName"></span><div class="htrack"><div id="horseFill"></div></div><span class="hhint"><b>Shift</b> gallop &middot; <b>H</b> get off</span></div>
   <div id="fade"></div>
   <div id="toast"></div>
-  <div id="help">WASD move &middot; Shift sprint &middot; Space jump &middot; Click to look with mouse (Esc to release) or hold right mouse &middot; Wheel zoom &middot; E talk, open, gather or enter &middot; I bag &middot; C character &middot; L journal &middot; M map &middot; B build</div>
+  <div id="help">WASD move &middot; Shift sprint &middot; Space jump &middot; Click to look with mouse (Esc to release) or hold right mouse &middot; Wheel zoom &middot; E talk, open, gather or enter &middot; I bag &middot; C character &middot; L journal &middot; M map &middot; B build &middot; H horse</div>
 </div>
 
 <div id="dialog" class="hidden">
@@ -178,6 +184,7 @@
       <tr><td>R / F</td><td>Health / mana potion</td><td>E</td><td>Talk, open, gather</td></tr>
       <tr><td>I / C</td><td>Bag, character</td><td>L</td><td>Quest journal</td></tr>
       <tr><td>M</td><td>World map, travel</td><td>B</td><td>Build</td></tr>
+      <tr><td>H</td><td>Horse: ride, get off, call</td><td></td><td></td></tr>
     </table>
     <p class="tip">Tip: jump to dodge the Troll King's ground slam.</p>
   </div>

@@ -9,20 +9,20 @@ import { buildCreature } from './creatures';
  * Game code asks for what a character is doing ('run', 'attack', ...) and the profile maps that to a clip name.
  */
 export type Anim = 'idle' | 'walk' | 'run' | 'attack' | 'attack2' | 'cast' | 'jump' | 'hit' | 'death' | 'use' | 'slam' | 'talk' | 'cheer'
-  | 'heavy' | 'heavy2' | 'stab' | 'slash' | 'shoot' | 'shoot1h' | 'punch';
+  | 'heavy' | 'heavy2' | 'stab' | 'slash' | 'shoot' | 'shoot1h' | 'punch' | 'graze' | 'ride';
 
 const PROFILES: Record<string, Partial<Record<Anim, string>>> = {
   kaykit: {
     idle: 'Idle', walk: 'Walking_A', run: 'Running_A', attack: '1H_Melee_Attack_Chop', attack2: '1H_Melee_Attack_Slice_Diagonal',
     cast: 'Spellcast_Shoot', jump: 'Jump_Idle', hit: 'Hit_A', death: 'Death_A', use: 'Use_Item', talk: 'Interact', cheer: 'Cheer', slam: '2H_Melee_Attack_Chop',
     heavy: '2H_Melee_Attack_Chop', heavy2: '2H_Melee_Attack_Slice', stab: '1H_Melee_Attack_Stab', slash: '1H_Melee_Attack_Slice_Horizontal',
-    shoot: '2H_Ranged_Shoot', shoot1h: '1H_Ranged_Shoot', punch: 'Unarmed_Melee_Attack_Punch_A',
+    shoot: '2H_Ranged_Shoot', shoot1h: '1H_Ranged_Shoot', punch: 'Unarmed_Melee_Attack_Punch_A', ride: 'Sit_Chair_Idle',
   },
   quaternius: { idle: 'Idle', walk: 'Walk', run: 'Run', attack: 'Weapon', attack2: 'Punch', jump: 'Jump', hit: 'HitReact', death: 'Death', slam: 'Jump', cheer: 'Yes' },
   flyer: { idle: 'Flying_Idle', walk: 'Flying_Idle', run: 'Fast_Flying', attack: 'Headbutt', attack2: 'Punch', jump: 'Fast_Flying', hit: 'HitReact', death: 'Death', slam: 'Punch', cheer: 'Yes' },
   /** Monsters built in code (creatures.ts): clips are named after the animations. */
   creature: { idle: 'idle', walk: 'walk', run: 'run', attack: 'attack', attack2: 'attack2', hit: 'hit', death: 'death', slam: 'slam' },
-  animal: { idle: 'Idle', walk: 'Walk', run: 'Gallop', attack: 'Attack', attack2: 'Attack', jump: 'Gallop_Jump', hit: 'Idle_HitReact1', death: 'Death' },
+  animal: { idle: 'Idle', walk: 'Walk', run: 'Gallop', attack: 'Attack', attack2: 'Attack', jump: 'Gallop_Jump', hit: 'Idle_HitReact1', death: 'Death', graze: 'Eating' },
 };
 const ONCE: Anim[] = ['attack', 'attack2', 'cast', 'hit', 'death', 'use', 'slam', 'cheer', 'heavy', 'heavy2', 'stab', 'slash', 'shoot', 'shoot1h', 'punch'];
 

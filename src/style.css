@@ -286,3 +286,17 @@ button.ghost { background: rgba(0,0,0,.3); color: #e8dcc2; border-color: rgba(21
 #fishbar .fmark { position: absolute; top: -2px; bottom: -2px; width: 4px; margin-left: -2px; background: #fff; box-shadow: 0 0 6px #fff; }
 #fishbar .fhint { margin-top: 6px; font-size: 12px; opacity: .85; }
 #fishbar .fhint b { color: #f3d36b; }
+#tamebar { position: absolute; bottom: 190px; left: 50%; transform: translateX(-50%); width: 320px; padding: 10px 14px 12px; background: rgba(28,20,12,.82); border: 2px solid #8a6a3a; border-radius: 8px; text-align: center; font: 14px system-ui, sans-serif; color: #f2e6cc; }
+#tamebar .ftitle { font: bold 16px Georgia, serif; color: #f3d36b; margin-bottom: 8px; }
+#tamebar .ftrack { position: relative; height: 18px; background: #3a2c1c; border: 1px solid #000; border-radius: 9px; overflow: hidden; }
+#tamebar .fzone { position: absolute; top: 0; bottom: 0; background: linear-gradient(#e8b85a, #b07a2a); }
+#tamebar .fmark { position: absolute; top: -2px; bottom: -2px; width: 4px; margin-left: -2px; background: #fff; box-shadow: 0 0 6px #fff; }
+#tamebar .fhint { margin-top: 6px; font-size: 12px; opacity: .9; }
+#tamebar .fhint b, #tamePips { color: #f3d36b; }
+#horsebar { position: absolute; bottom: 150px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 8px; padding: 5px 10px; background: rgba(28,20,12,.72); border: 1px solid #8a6a3a; border-radius: 6px; font: 13px system-ui, sans-serif; color: #f2e6cc; }
+#horsebar #horseName { font: bold 14px Georgia, serif; color: #f3d36b; }
+#horsebar .htrack { width: 140px; height: 9px; background: #3a2c1c; border: 1px solid #000; border-radius: 5px; overflow: hidden; }
+#horseFill { height: 100%; background: linear-gradient(#f0d070, #c89a2a); transition: width .1s; }
+#horseFill.tired { background: linear-gradient(#e07050, #a03a2a); }
+#horsebar .hhint { font-size: 11px; opacity: .8; }
+#horsebar .hhint b { color: #f3d36b; }

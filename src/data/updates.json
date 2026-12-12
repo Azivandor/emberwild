@@ -1,5 +1,48 @@
 [
   {
+    "version": "0.14",
+    "title": "Wild Horses",
+    "intro": "Herds of wild horses now roam the open meadows. Catch one, ride it, and keep it at a stable.",
+    "sections": [
+      {
+        "heading": "Catching a wild horse",
+        "items": [
+          "Look for herds grazing in the open meadows around the world.",
+          "Walk up slowly. If you run at them, they bolt.",
+          "Stand next to a horse and press **E** to climb on. It will buck: press **E** (or click) while the marker is in the gold zone, **three times**, to tame it.",
+          "Miss, and you get thrown off. That horse won't let you near it for a while.",
+          "Fiery and wild horses are harder to hold on to."
+        ]
+      },
+      {
+        "heading": "Riding",
+        "items": [
+          "Press **H** to get on or off your horse. If you're away from it, **H** whistles and it comes running.",
+          "Hold **Shift** to gallop. The bar under your horse's name is its stamina: when it runs out, your horse has to slow down and get its breath back.",
+          "**Space** jumps.",
+          "No fighting or spells from the saddle. Get off first."
+        ]
+      },
+      {
+        "heading": "Every horse is different",
+        "items": [
+          "Each horse has 1 to 5 stars in **speed**, **stamina** and **jump**, so you can get lucky or not.",
+          "Coats: **bay**, **chestnut**, **dun** and **grey** are common. **Black**, **palomino**, **silver dapple** and **cremello** are rare, and rare horses tend to have better stars.",
+          "There are whispers of an **Emberhide**: dark as coal, with a mane like fire."
+        ]
+      },
+      {
+        "heading": "Stables",
+        "items": [
+          "**Ashvale Stables** (on the road out of Ashvale towards Fernhold) and **Fernhold Stables** (just east of Fernhold).",
+          "A tamed horse is only yours for good once a stablemaster keeps it. Leave it unstabled and it wanders off when you leave the game.",
+          "Keep up to 4 horses. The ones you aren't riding graze in the paddock.",
+          "Odo and Brenna can fetch any of your horses, let one go back to the wild, or sell you a steady ordinary horse for **150 gold**."
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.13",
     "title": "Gone Fishing",
     "intro": "You can now fish in the lakes and cook what you catch.",

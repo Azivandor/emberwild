@@ -9,6 +9,8 @@ import { player } from './player';
 import { state } from './state';
 
 export const cam = { yaw: 0.6, pitch: 0.35, dist: 9, drag: false };
+/** Added distance and height while riding (eased by game/horses.ts). */
+export const camExtra = { dist: 0, height: 0 };
 export const PITCH_MIN = -0.25, PITCH_MAX = 1.25;
 export const addPitch = (d: number) => { cam.pitch = clamp(cam.pitch + d, PITCH_MIN, PITCH_MAX); };
 
@@ -31,8 +33,8 @@ export function updateCamera(dt: number): void {
   const tx = state.started ? player.pos.x : v.x, tz = state.started ? player.pos.z : v.z;
   const ty = state.started ? player.pos.y : heightAt(v.x, v.z);
   if (!state.started) cam.yaw += dt * 0.08; // slow orbit behind the title screen
-  target.set(tx, ty + 1.7, tz);
-  const cp = Math.cos(cam.pitch), d = !state.started ? 26 : state.indoors ? Math.min(cam.dist, 6.5) : cam.dist;
+  target.set(tx, ty + 1.7 + camExtra.height, tz);
+  const cp = Math.cos(cam.pitch), d = !state.started ? 26 : state.indoors ? Math.min(cam.dist, 6.5) : cam.dist + camExtra.dist;
   let x = target.x + Math.sin(cam.yaw) * cp * d;
   let z = target.z + Math.cos(cam.yaw) * cp * d;
   let y = target.y + Math.sin(cam.pitch) * d + (state.started ? 0 : 6);

@@ -15,6 +15,7 @@ import { openShop } from '../ui/shop';
 import { openCraft } from '../ui/craft';
 import { day } from '../engine/sky';
 import type { Choice } from './dialog';
+import { stableMenu } from './horses';
 
 /**
  * Data-driven quests (see data/quests.json). Each quest has one objective:
@@ -146,6 +147,8 @@ function npcMenu(npcId: string): Choice[] {
     } else if (m.craft) {
       const st = m.craft;
       out.push({ label: m.label, act: () => openCraft(st) });
+    } else if (m.stable) {
+      out.push({ label: m.label, act: () => openDialog(npc.def.name, ['What can I do for you?'], undefined, stableMenu(npc.def.name, npc.pos, back)) });
     } else if (m.rest !== undefined) {
       const cost = m.rest;
       out.push({ label: `${m.label} (${cost} gold)`, act: () => rest(npc.def.name, cost) });

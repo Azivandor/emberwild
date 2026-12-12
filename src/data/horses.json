@@ -1,0 +1,28 @@
+{
+  "price": 150,
+  "maxKept": 4,
+  "starWeights": [10, 30, 35, 18, 7],
+  "coats": {
+    "bay": {"name": "Bay", "weight": 30, "main": "#7a5432", "dark": "#5e4028", "light": "#9b6a3f", "hair": "#383838", "muzzle": "#3d3426", "hooves": "#6b665d"},
+    "chestnut": {"name": "Chestnut", "weight": 25, "main": "#84492a", "dark": "#63351e", "light": "#a0613c", "hair": "#6e3a20", "muzzle": "#4a2a18", "hooves": "#5e5044"},
+    "dun": {"name": "Dun", "weight": 14, "main": "#b89a6a", "dark": "#8f7550", "light": "#d0b88c", "hair": "#3a2c20", "muzzle": "#3a2c20", "hooves": "#4e4236"},
+    "grey": {"name": "Grey", "weight": 12, "main": "#b2b3a3", "dark": "#9a9a8c", "light": "#929091", "hair": "#aca088", "muzzle": "#977c62", "hooves": "#928351"},
+    "black": {"name": "Black", "weight": 8, "luck": 1, "main": "#2c2826", "dark": "#1d1b1a", "light": "#3c3734", "hair": "#141414", "muzzle": "#1a1818", "hooves": "#2e2a26"},
+    "palomino": {"name": "Palomino", "weight": 8, "luck": 1, "main": "#d6a75a", "dark": "#b0823c", "light": "#e8c88a", "hair": "#f2e8d0", "muzzle": "#6a4a30", "hooves": "#6a5a48"},
+    "silver_dapple": {"name": "Silver Dapple", "weight": 4, "luck": 2, "main": "#5a4740", "dark": "#43342f", "light": "#8f7f78", "hair": "#e6e2dc", "muzzle": "#2e2420", "hooves": "#4a3e38"},
+    "cremello": {"name": "Cremello", "weight": 3, "luck": 2, "main": "#ead8b8", "dark": "#d8c29c", "light": "#f5ead6", "hair": "#fbf6ea", "muzzle": "#c89a8a", "hooves": "#b8a890"},
+    "emberhide": {"name": "Emberhide", "weight": 1, "luck": 3, "minStars": 3, "main": "#3a1e18", "dark": "#22110e", "light": "#5a2a1e", "hair": "#ff7a1a", "muzzle": "#1a0e0a", "hooves": "#2a1a14", "glow": "#ff6a10"}
+  },
+  "bought": ["bay", "chestnut", "dun", "grey"],
+  "herds": [
+    {"x": -195, "z": 70, "n": 4},
+    {"x": 0, "z": 165, "n": 3},
+    {"x": 105, "z": 225, "n": 4},
+    {"x": 165, "z": 120, "n": 3},
+    {"x": -330, "z": -155, "n": 4},
+    {"x": -15, "z": -290, "n": 3},
+    {"x": -270, "z": 315, "n": 4},
+    {"x": 255, "z": -345, "n": 3}
+  ],
+  "names": ["Bramble", "Clover", "Dusk", "Hazel", "Juniper", "Maple", "Nettle", "Pip", "Rook", "Sorrel", "Thistle", "Willow", "Ash", "Barley", "Cinder", "Fennel", "Hawthorn", "Moss", "Pebble", "Rowan", "Sage", "Tansy", "Wren", "Biscuit", "Copper", "Ember", "Flint", "Ginger", "Honey", "Kestrel", "Marigold", "Oak", "Puddle", "Quill", "Rumble", "Saffron", "Tumble", "Whistle"]
+}

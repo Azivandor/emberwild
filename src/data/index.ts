@@ -16,7 +16,8 @@ import recipesJson from './recipes.json';
 import gatheringJson from './gathering.json';
 import fishingJson from './fishing.json';
 import buildingJson from './building.json';
-import type { SpellDef, ClassDef, EnemyDef, FishingFile, GatheringFile, ItemDef, PieceDef, LootTable, RecipeFile, ModelDef, NpcDef, PlaceDef, QuestFile, RaceDef, RoadDef, ShopDef, SpawnDef, TreasureFile } from './types';
+import horsesJson from './horses.json';
+import type { SpellDef, ClassDef, EnemyDef, FishingFile, GatheringFile, HorsesFile, ItemDef, PieceDef, LootTable, RecipeFile, ModelDef, NpcDef, PlaceDef, QuestFile, RaceDef, RoadDef, ShopDef, SpawnDef, TreasureFile } from './types';
 
 export const PLACES = placesJson as Record<string, PlaceDef>;
 export const ENEMIES = enemiesJson as unknown as Record<string, EnemyDef>;
@@ -35,6 +36,7 @@ export const TREASURE = treasureJson as unknown as TreasureFile;
 export const RECIPES = recipesJson as unknown as RecipeFile;
 export const GATHERING = gatheringJson as unknown as GatheringFile;
 export const FISHING = fishingJson as unknown as FishingFile;
+export const HORSES = horsesJson as unknown as HorsesFile;
 export const PIECES = (buildingJson as unknown as { pieces: Record<string, PieceDef> }).pieces;
 
 /** Model files that hold equipment meshes (all are preloaded). */
@@ -77,6 +79,7 @@ export function validateData(): void {
     if (n.room && !['tavern', 'smithy', 'store', 'inn', 'keep', 'barrow'].includes(n.room)) errors.push(`npcs.${id}: unknown room "${n.room}"`);
     for (const m of n.menu ?? []) {
       if (m.shop && !SHOPS[m.shop]) errors.push(`npcs.${id}: unknown shop "${m.shop}"`);
+      if (m.stable && !Object.values(PLACES).some(p => p.kind === 'stable')) errors.push(`npcs.${id}: a stable option needs a place of kind "stable"`);
       if (m.craft && !RECIPES.stations[m.craft]) errors.push(`npcs.${id}: unknown crafting station "${m.craft}"`);
       if (m.quest && QUESTS.quests[m.quest]?.giver !== id) errors.push(`npcs.${id}: "${m.quest}" is not one of their quests`);
     }
@@ -102,5 +105,7 @@ export function validateData(): void {
   for (const id of Object.keys(FISHING.fish)) if (!ITEMS[id]) errors.push(`fishing: unknown fish item "${id}"`);
   for (const [id, n] of Object.entries(GATHERING.nodes)) if (!ITEMS[n.item]) errors.push(`gathering.${id}: unknown item "${n.item}"`);
   for (const [id, p] of Object.entries(PIECES)) for (const it of Object.keys(p.cost)) if (!ITEMS[it]) errors.push(`building.${id}: costs unknown item "${it}"`);
+  for (const c of HORSES.bought) if (!HORSES.coats[c]) errors.push(`horses.bought: unknown coat "${c}"`);
+  if (HORSES.starWeights.length !== 5) errors.push('horses.starWeights: give 5 weights');
   if (errors.length) throw new Error('Content errors:\n' + errors.join('\n'));
 }
