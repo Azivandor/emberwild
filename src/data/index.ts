@@ -24,7 +24,7 @@ export const PLACES = placesJson as Record<string, PlaceDef>;
 export const ENEMIES = enemiesJson as unknown as Record<string, EnemyDef>;
 export const SPAWNS = spawnsJson as SpawnDef[];
 /** Ids of the rooms built in world/interiors.ts (DEFS there), for checking `room` references in the data. */
-export const ROOM_IDS = ['tavern', 'smithy', 'store', 'inn', 'keep', 'barrow', 'lodge', 'grotto', 'mine', 'deepmine'];
+export const ROOM_IDS = ['tavern', 'smithy', 'store', 'inn', 'keep', 'barrow', 'lodge', 'grotto', 'mine', 'deepmine', 'spire', 'spirestair', 'spirecrown'];
 export const NPCS = npcsJson as Record<string, NpcDef>;
 export const ITEMS = itemsJson as unknown as Record<string, ItemDef>;
 export const QUESTS = questsJson as unknown as QuestFile;
@@ -64,6 +64,7 @@ export function validateData(): void {
   for (const [id, e] of Object.entries(ENEMIES)) if (!MODELS[e.model]) errors.push(`enemies.${id}: unknown model "${e.model}"`);
   for (const [id, n] of Object.entries(NPCS)) if (!MODELS[n.model]) errors.push(`npcs.${id}: unknown model "${n.model}"`);
   for (const [id, e] of Object.entries(ENEMIES)) if (e.loot && !LOOT[e.loot]) errors.push(`enemies.${id}: unknown loot table "${e.loot}"`);
+  for (const [id, e] of Object.entries(ENEMIES)) if (e.summon && !ENEMIES[e.summon.enemy]) errors.push(`enemies.${id}: unknown summon "${e.summon.enemy}"`);
   for (const [id, t] of Object.entries(LOOT)) {
     for (const it of [...t.entries.map(e => e.item), ...(t.guaranteed ?? [])]) if (!ITEMS[it]) errors.push(`loot.${id}: unknown item "${it}"`);
   }
@@ -100,6 +101,9 @@ export function validateData(): void {
     if (q.side && !NPCS[q.giver]?.menu?.some(m => m.quest === id)) errors.push(`quests.${id}: side quest not offered in ${q.giver}'s menu`);
     if (q.objective.type === 'kill' && !ENEMIES[q.objective.enemy]) errors.push(`quests.${id}: unknown enemy "${q.objective.enemy}"`);
     if (q.objective.type === 'talk' && !NPCS[q.objective.npc]) errors.push(`quests.${id}: unknown npc "${q.objective.npc}"`);
+    if (q.objective.type === 'visit' && !PLACES[q.objective.place]) errors.push(`quests.${id}: unknown place "${q.objective.place}"`);
+    if (q.objective.type === 'visit' && !q.speaker) errors.push(`quests.${id}: a visit quest needs a speaker`);
+    if (q.objective.type === 'visit' && q.objective.take && !ITEMS[q.objective.take]) errors.push(`quests.${id}: unknown item "${q.objective.take}"`);
     for (const p of q.marker?.places ?? []) if (!PLACES[p]) errors.push(`quests.${id}: unknown marker place "${p}"`);
     for (const it of Object.keys(q.reward?.items ?? {})) if (!ITEMS[it]) errors.push(`quests.${id}: unknown reward item "${it}"`);
   }

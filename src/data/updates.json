@@ -1,5 +1,48 @@
 [
   {
+    "version": "0.20",
+    "title": "The Rime Spire",
+    "intro": "Act 2 comes to its end. Morwen the Rimecaller has been behind the cold all along, and she's waiting for you at the top of her tower of ice.",
+    "sections": [
+      {
+        "heading": "The story continues",
+        "items": [
+          "After the deep mine, Dagny sends you to **Ansel the hunter**, who has seen Morwen's mark cut into stones out on the fells.",
+          "Four new main quests: **The Hunter's Eye**, **The Rimecaller's Trail**, **The Rime Spire** and **The North Fire**. If you already finished the deep mine, the next one starts by itself.",
+          "Find **Morwen's notes** at her four **marks**: rings of standing stones guarded by **rime acolytes**, hooded casters who throw frost bolts and keep their distance. A bolt that hits you also chills you."
+        ]
+      },
+      {
+        "heading": "The Rime Spire",
+        "items": [
+          "A black tower of ice between the peaks in the far north, tall enough to see from Hearthold.",
+          "Climb it floor by floor: **the hall**, **the Frozen Stair**, and **the Crown**. Each floor is colder than the last.",
+          "New monsters: **Rimeguards**, the Spire's armoured sentries, and **frost wisps**."
+        ]
+      },
+      {
+        "heading": "Morwen the Rimecaller",
+        "items": [
+          "The boss of Act 2. She throws frost bolts, **blinks away** when you get close, **calls frost wisps** to help her as she weakens, and calls the frost up through the floor. **Jump** when she does.",
+          "Beat her and carry the **North Fire** home to its temple. Watch what happens when it burns again."
+        ]
+      },
+      {
+        "heading": "Treasure and gear",
+        "items": [
+          "Morwen's **staff** and **circlet**, a **Spireglass blade** and a **Rimeguard shield**, plus three new chests in the Spire.",
+          "Finish the act for the **Emberbearer's mantle**, the warmest coat in the north."
+        ]
+      },
+      {
+        "heading": "Fixes",
+        "items": [
+          "If you beat a boss before the story asked you to, its quest could get stuck. Now it's ready to hand in straight away, and old saves are fixed when you load them."
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.19",
     "title": "The Frozen Mine",
     "intro": "Hearthold's old silver mine is open again. Something has been walking around down there since the spring, and the story of Act 2 goes on underground.",

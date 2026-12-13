@@ -537,5 +537,103 @@
     "x": 0,
     "z": -6,
     "unique": "rimeheart"
+  },
+  {
+    "enemy": "rime_acolyte",
+    "place": "markWest",
+    "count": 2,
+    "radius": 7
+  },
+  {
+    "enemy": "rime_acolyte",
+    "place": "markGlen",
+    "count": 2,
+    "radius": 7
+  },
+  {
+    "enemy": "rime_acolyte",
+    "place": "markEast",
+    "count": 2,
+    "radius": 7
+  },
+  {
+    "enemy": "rime_acolyte",
+    "place": "markNorth",
+    "count": 2,
+    "radius": 7
+  },
+  {
+    "enemy": "rimeguard",
+    "place": "markNorth",
+    "count": 1,
+    "radius": 5
+  },
+  {
+    "enemy": "rimeguard",
+    "place": "rimeSpire",
+    "count": 2,
+    "radius": 4,
+    "dz": 17
+  },
+  {
+    "enemy": "rimeguard",
+    "room": "spire",
+    "x": -4,
+    "z": -3
+  },
+  {
+    "enemy": "rimeguard",
+    "room": "spire",
+    "x": 4,
+    "z": -3
+  },
+  {
+    "enemy": "rime_acolyte",
+    "room": "spire",
+    "x": -7,
+    "z": -8
+  },
+  {
+    "enemy": "rime_acolyte",
+    "room": "spire",
+    "x": 7,
+    "z": -8
+  },
+  {
+    "enemy": "rimeguard",
+    "room": "spirestair",
+    "x": -4,
+    "z": -1
+  },
+  {
+    "enemy": "rimeguard",
+    "room": "spirestair",
+    "x": 4,
+    "z": -1
+  },
+  {
+    "enemy": "rime_acolyte",
+    "room": "spirestair",
+    "x": -3,
+    "z": -9
+  },
+  {
+    "enemy": "rime_acolyte",
+    "room": "spirestair",
+    "x": 2,
+    "z": -10
+  },
+  {
+    "enemy": "rime_golem",
+    "room": "spirestair",
+    "x": 0,
+    "z": -6
+  },
+  {
+    "enemy": "morwen",
+    "room": "spirecrown",
+    "x": 0,
+    "z": -4,
+    "unique": "morwen"
   }
 ]

@@ -40,7 +40,17 @@ export interface EnemyDef {
   loot?: string;
   respawn?: number;
   boss?: boolean;
-  abilities?: string[];
+  /**
+   * slam: a telegraphed ground strike, jump to avoid (`slamText` is the warning). bolt: throws frost bolts from range
+   * (`bolt` damage; a hit also chills you). blink: steps away in a flash when you crowd it. summon: calls `summon` helpers
+   * at two thirds and one third of its health.
+   */
+  abilities?: ('slam' | 'bolt' | 'blink' | 'summon')[];
+  slamText?: string;
+  bolt?: [number, number];
+  /** Casters stay about this far from the player while they throw bolts, instead of closing to melee. */
+  kite?: number;
+  summon?: { enemy: string; count: number };
   /**
    * Wild game rather than a monster: it never starts a fight. "flee": bolts when you come within aggro range or hit it.
    * "defend": grazes calmly, but fights back once hit.
@@ -187,7 +197,9 @@ export type Objective =
   | { type: 'kill'; enemy: string; count: number }
   /** Gather quest items: each kill of `enemy` has `chance` to yield one, while the quest is active. Handed in on completion. */
   /** With `enemy`, kills of it sometimes drop the item; without, the items are found in the world (lore pages). */
-  | { type: 'collect'; item: string; count: number; enemy?: string; chance?: number };
+  | { type: 'collect'; item: string; count: number; enemy?: string; chance?: number }
+  /** Reach a place outdoors (within `r` metres, default 20). The quest needs a `speaker`; `take` is an item handed over there. */
+  | { type: 'visit'; place: string; r?: number; take?: string };
 
 export interface QuestDef {
   title: string;
@@ -204,6 +216,8 @@ export interface QuestDef {
   complete: string[];
   reward?: { xp?: number; gold?: number; items?: Record<string, number> };
   next?: string;
+  /** No hand-in: once the objective is met, the quest completes where the player is, its `complete` lines said by `speaker`. */
+  speaker?: string;
   finale?: { toast: string; subtitle: string; title: string; text: string };
 }
 

@@ -286,6 +286,42 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
     check(await g(() => { const G = window.__game; G.talkTo('dagny'); const d = G.state.dialog; const ok = (d?.choices ?? []).some(c => c.label.startsWith('Is there anything else')); G.state.dialog = null; return ok; }), "Dagny offers the lost shift's ledger quest");
     await closeDialogs();
 
+    // --- Act 2's end: Ansel, Morwen's marks, the Rime Spire and the North Fire ---
+    check(await quest('the_hunters_eye') === 'active', 'Dagny sends you to Ansel');
+    await talkAll('ansel');
+    check(await quest('the_hunters_eye') === 'done' && await quest('the_rimecallers_trail') === 'active', "Ansel sends you to Morwen's marks");
+    check(await g(() => window.__game.enemies.some(e => e.type === 'rime_acolyte' && !e.room)), 'rime acolytes guard the marks');
+    const hpBefore = await g(() => window.__game.state.hp);
+    await g(() => { const G = window.__game, e = G.enemies.find(e => e.type === 'rime_acolyte' && !e.room && !e.dead); const x = e.pos.x + 11, z = e.pos.z; G.state.indoors = null; G.player.pos.set(x, G.heightAt(x, z), z); G.state.hp = 99999; });
+    await page.waitForFunction(() => window.__game.boltsInAir() > 0, null, { timeout: 25000 }).catch(() => {});
+    check(await g(() => window.__game.boltsInAir() > 0), 'a rime acolyte throws frost bolts from a distance');
+    await g(hp => { const G = window.__game; G.player.pos.set(-317, G.heightAt(-317, -414), -414); G.state.hp = hp; G.cold.level = 0; }, hpBefore); await page.waitForTimeout(1500);
+    for (let i = 1; i <= 4; i++) { await g(id => window.__game.openTreasure(id), 'rime_' + i); await closeDialogs(); }
+    check(await quest('the_rimecallers_trail') === 'ready', "four of Morwen's notes found");
+    await talkAll('ansel');
+    check(await quest('the_rimecallers_trail') === 'done' && await quest('the_rime_spire') === 'active' && await g(() => !window.__game.state.inventory.rime_note), 'the notes point to the Rime Spire');
+    await g(() => { const G = window.__game, o = G.rooms.spire.outside; G.state.indoors = null; G.player.pos.set(o.x, G.heightAt(o.x, o.z), o.z); });
+    check(await g(() => window.__game.doorAt(window.__game.player.pos)?.room.id === 'spire'), 'the Spire has a door');
+    await enter();
+    check(await g(() => window.__game.state.indoors === 'spire'), 'into the Spire');
+    await g(() => { const G = window.__game, r = G.rooms.spire; G.player.pos.set(r.ox, 0.05, r.oz - 9.4); });
+    check(await g(() => { const d = window.__game.doorAt(window.__game.player.pos); return d?.room.id === 'spirestair' && !d.exit; }), 'stairs climb from the hall');
+    await enter();
+    await g(() => { const G = window.__game, r = G.rooms.spirestair; G.player.pos.set(r.ox + 5, 0.05, r.oz - 11.4); });
+    await enter();
+    check(await g(() => window.__game.state.indoors === 'spirecrown' && window.__game.exposure(0, 0) > window.__game.rooms.spire.cold), 'up the Frozen Stair to the Crown, colder still');
+    await shot('20-crown');
+    await kill('morwen', 1);
+    await page.waitForFunction(() => window.__game.state.dialog?.speaker === 'The North Fire', null, { timeout: 20000 }).catch(() => {});
+    check(await g(() => window.__game.state.dialog?.speaker === 'The North Fire'), 'when Morwen falls the North Fire speaks, with no walk back');
+    await closeDialogs();
+    check(await quest('the_rime_spire') === 'done' && await quest('the_north_fire') === 'active' && await g(() => window.__game.state.inventory.north_flame === 1 && window.__game.rollLoot('morwen').includes('rimecaller_staff')), 'you carry the North Fire, and Morwen always drops her staff');
+    await g(() => { const G = window.__game; G.state.indoors = null; G.player.pos.set(-28, G.heightAt(-28, -552), -552); });
+    await page.waitForFunction(() => window.__game.state.dialog?.speaker === 'The North Fire', null, { timeout: 20000 }).catch(() => {});
+    await closeDialogs();
+    check(await quest('the_north_fire') === 'done' && await g(() => !window.__game.state.inventory.north_flame && window.__game.state.inventory.emberbearer_cloak === 1), 'the North Fire burns in its temple again');
+    check(await g(() => Object.entries(window.__game.state.quests).every(([id, p]) => p.status === 'done' || !['the_hunters_eye', 'the_rimecallers_trail', 'the_rime_spire', 'the_north_fire'].includes(id))), 'Act 2 ends with no story quest left open');
+
 
     // --- Treasure: chests, lore pages, the Ember Chronicle ---
     await g(() => { const G = window.__game; G.state.indoors = null; G.player.pos.set(48, G.heightAt(48, -16), -16); });
@@ -626,6 +662,16 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
     await page.reload(); await waitReady();
     await page.click('#btnContinue'); await page.waitForTimeout(500);
     check(await quest('chill_from_the_north') === 'active', 'a finished story picks up with Act 2 after loading');
+
+    // --- A boss beaten before the story asked for it never blocks the story ---
+    await g(s => localStorage.setItem('emberwild-save', s), JSON.stringify({ version: 9, level: 12, xp: 0, gold: 10, inventory: {}, quests: { call_for_aid: { status: 'done', progress: 0 }, hollow_flame: { status: 'active', progress: 0 } }, killedUniques: ['hollow'], name: 'Early', race: 'human', cls: 'warrior', attrs: { str: 0, dex: 0, int: 0, vit: 0 }, attrPoints: 0, equipped: { weapon: 'iron_sword' }, spells: ['fireball'], spellBar: ['fireball', null, null, null], discovered: ['village'], found: [], builds: [], horses: [], horse: null }));
+    await page.reload(); await waitReady();
+    await page.click('#btnContinue'); await page.waitForTimeout(500);
+    check(await quest('hollow_flame') === 'ready', 'a waiting boss quest whose boss is already dead can be handed in after loading');
+    await g(s => localStorage.setItem('emberwild-save', s), JSON.stringify({ version: 9, level: 12, xp: 0, gold: 10, inventory: {}, quests: { call_for_aid: { status: 'done', progress: 0 }, hungry_wood: { status: 'done', progress: 5 } }, killedUniques: ['grukk'], name: 'Early', race: 'human', cls: 'warrior', attrs: { str: 0, dex: 0, int: 0, vit: 0 }, attrPoints: 0, equipped: { weapon: 'iron_sword' }, spells: ['fireball'], spellBar: ['fireball', null, null, null], discovered: ['village'], found: [], builds: [], horses: [], horse: null }));
+    await page.reload(); await waitReady();
+    await page.click('#btnContinue'); await page.waitForTimeout(500);
+    check(await quest('troll_king') === 'ready', 'killing Grukk early: his quest is ready the moment it starts');
 
     // --- Old v2 save becomes a warrior with points to spend ---
     await g(() => localStorage.setItem('emberwild-save', JSON.stringify({ version: 2, level: 4, xp: 0, gold: 10, inventory: { potion: 1 }, quests: { call_for_aid: { status: 'done', progress: 0 }, goblin_trouble: { status: 'active', progress: 2 } }, killedUniques: [] })));

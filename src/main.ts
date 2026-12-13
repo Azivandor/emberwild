@@ -10,7 +10,7 @@ import { updateSeeThrough } from './engine/materials';
 import { cam, updateCamera } from './game/camera';
 import { updateProjectiles } from './game/combat';
 import { updateEffects } from './game/effects';
-import { enemies, spawnEnemies } from './game/enemies';
+import { boltsInAir, enemies, spawnEnemies, updateBolts } from './game/enemies';
 import { initInput } from './game/input';
 import { updatePickups } from './game/items';
 import { keys } from './game/keys';
@@ -22,7 +22,7 @@ import { equip } from './game/equipment';
 import { rollLoot, useItem } from './game/items';
 import { currentWeapon } from './game/weapons';
 import { cast, cooldowns, updateSpells } from './game/spells';
-import { catchUpQuests, initQuests, startNewGameQuests, talkTo } from './game/quests';
+import { catchUpQuests, initQuests, startNewGameQuests, talkTo, updateQuests } from './game/quests';
 import { applySave, clearSave, hasSave, loadSave, writeSave, SAVE_VERSION } from './game/save';
 import { maxHp, maxMp, state } from './game/state';
 import { $, toast } from './ui/dom';
@@ -142,6 +142,7 @@ function loop(): void {
     updatePlayer(dt);
     updateNpcs(dt, player.pos);
     for (const e of enemies) e.update(dt);
+    updateBolts(dt);
     updateProjectiles(dt);
     updateSpells(dt);
     updatePickups(dt);
@@ -151,7 +152,7 @@ function loop(): void {
     updateHorses(dt);
     updateRaces(dt);
     updateBuilding(dt, state.time);
-    updateCold(dt);
+    updateCold(dt); updateQuests(dt);
     { const m = mapPos(player.pos); updateWeather(dt, !state.indoors && frostAt(m.x, m.z) > 0.5); }
     chunkTimer += dt;
     if (chunkTimer > 0.25) { chunkTimer = 0; const m = mapPos(player.pos); updateChunks(m.x, m.z, 1); updateDiscovery(); }
@@ -163,7 +164,8 @@ function loop(): void {
   windTime.value = state.time;
   updateLighting(state.paused ? 0 : dt, state.time);
   { const m = mapPos(player.pos); applyRegionLook(m.x, m.z, dt); }
-  torchAt.copy(player.pos);
+  // the torch in dark rooms: between the hero and the camera, so it lights them evenly instead of burning out the top of their head
+  torchAt.copy(player.pos).lerp(camera.position, 0.75); torchAt.y = Math.min(player.pos.y + 3.6, Math.max(torchAt.y, player.pos.y + 2.4));
   applyIndoorLighting();
   updateWater(state.time, lightDir, sun, hemi);
   updateCamera(dt);
@@ -180,4 +182,4 @@ boot().catch(err => {
 
 // Hooks for automated tests (scripts/smoke.cjs). Not used by the game itself.
 declare global { interface Window { __game: unknown } }
-window.__game = { get ready() { return ready; }, mapPos, cold, setBlizzard, warmth, exposure, ICE_HOLES, races: { race, debug: raceDebug, COURSES }, horses: { debug: horseDebug, ride, get mine() { return mine; }, dismount, horseKey, mount, mounted, myHorse, riderHorse, rollHorse, startTaming, taming, tameAction, wildNear, syncPaddocks }, motes, setQuality, useItem, frostAt, gloomAt, meadowAt, roadDist, PLACES, fishing, fishSpot, startFishing, stopFishing, fishAction, pickFish, cam, day, state, openBag, closeBag, renderBag, equip, rebuildPlayer, rollLoot, currentWeapon, cast, cooldowns, player, enemies, heightAt, startGame, keys, talkTo, doorAt, useDoor, rooms, openShop, openJournal, openMap, fastTravel, treasureAt, openTreasure, nodeAt, nearestNode, gather, openCraft, craft, openUpdates, closeUpdates, updatesOpen, build, buildTarget, canPlace, placePiece, removePiece, selectPiece, toggleBuild, usableAt, sleep, homePoint, groundAt, choose, writeSave, loadSave, SAVE_VERSION, loadedChunkCount };
+window.__game = { get ready() { return ready; }, mapPos, boltsInAir, cold, setBlizzard, warmth, exposure, ICE_HOLES, races: { race, debug: raceDebug, COURSES }, horses: { debug: horseDebug, ride, get mine() { return mine; }, dismount, horseKey, mount, mounted, myHorse, riderHorse, rollHorse, startTaming, taming, tameAction, wildNear, syncPaddocks }, motes, setQuality, useItem, frostAt, gloomAt, meadowAt, roadDist, PLACES, fishing, fishSpot, startFishing, stopFishing, fishAction, pickFish, cam, day, state, openBag, closeBag, renderBag, equip, rebuildPlayer, rollLoot, currentWeapon, cast, cooldowns, player, enemies, heightAt, startGame, keys, talkTo, doorAt, useDoor, rooms, openShop, openJournal, openMap, fastTravel, treasureAt, openTreasure, nodeAt, nearestNode, gather, openCraft, craft, openUpdates, closeUpdates, updatesOpen, build, buildTarget, canPlace, placePiece, removePiece, selectPiece, toggleBuild, usableAt, sleep, homePoint, groundAt, choose, writeSave, loadSave, SAVE_VERSION, loadedChunkCount };

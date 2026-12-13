@@ -17,6 +17,7 @@ import { hurtPlayer, player } from './player';
 import { gainXp } from './progression';
 import { writeSave } from './save';
 import { state } from './state';
+import { cold } from './cold';
 
 /** Enemies further than this from the player and not busy are frozen to save work. */
 const ACTIVE_RANGE = 160;
@@ -34,6 +35,36 @@ slamRing.visible = false;
 scene.add(slamRing);
 
 const tmp = new THREE.Vector3();
+
+/** Frost bolts thrown by casters (the `bolt` ability): they fly straight, and a hit hurts and chills. */
+interface Bolt { m: THREE.Mesh; vel: THREE.Vector3; t: number; dmg: number; room: Room | null }
+const bolts: Bolt[] = [];
+const boltGeo = new THREE.IcosahedronGeometry(0.32, 0);
+const boltMat = new THREE.MeshBasicMaterial({ color: 0xc8f2ff });
+const BOLT_SPEED = 13;
+
+function throwBolt(from: Enemy): void {
+  const start = from.chest(new THREE.Vector3()), aim = new THREE.Vector3(player.pos.x, player.pos.y + 1.1, player.pos.z);
+  const m = new THREE.Mesh(boltGeo, boltMat); m.position.copy(start); scene.add(m);
+  const d = from.def.bolt ?? [10, 14];
+  bolts.push({ m, vel: aim.sub(start).normalize().multiplyScalar(BOLT_SPEED), t: 0, dmg: rint(d[0], d[1]), room: from.room });
+  SFX.cast();
+}
+
+/** How many frost bolts are in the air (for tests). */
+export const boltsInAir = () => bolts.length;
+
+/** Move frost bolts; called once a frame. */
+export function updateBolts(dt: number): void {
+  for (let i = bolts.length - 1; i >= 0; i--) {
+    const b = bolts[i], p = b.m.position;
+    p.addScaledVector(b.vel, dt); b.t += dt; b.m.rotation.x += dt * 9; b.m.rotation.y += dt * 7;
+    const hit = !player.dead && Math.hypot(p.x - player.pos.x, p.z - player.pos.z) < 0.8 && Math.abs(p.y - (player.pos.y + 1)) < 1.3;
+    const gone = b.t > 2.6 || p.y < groundUnder(p.x, p.z) || (b.room && (Math.abs(p.x - b.room.ox) > b.room.w / 2 || Math.abs(p.z - b.room.oz) > b.room.d / 2));
+    if (hit) { hurtPlayer(b.dmg); cold.level = Math.min(100, cold.level + 10); }
+    if (hit || gone) { spawnBurst(p.clone(), 0xbfefff, 1.2, 0.3); scene.remove(b.m); bolts.splice(i, 1); }
+  }
+}
 
 const iceGeo = new THREE.IcosahedronGeometry(0.5, 0).translate(0, 0.5, 0);
 const iceMat = new THREE.MeshStandardMaterial({ color: 0xbfe8ff, transparent: true, opacity: 0.5, roughness: 0.1, metalness: 0.1, flatShading: true, depthWrite: false });
@@ -66,6 +97,11 @@ export class Enemy {
   stunT = 0;
   /** Seconds left running away (wild game only). */
   scaredT = 0;
+  boltCd = 2;
+  blinkCd = 4;
+  /** How many of its two summons (at 2/3 and 1/3 health) it has made, and the helpers it called. */
+  summoned = 0;
+  helpers: Enemy[] = [];
   private ice: THREE.Mesh | null = null;
   /** The dungeon room this enemy lives in, if any: it never leaves it. */
   readonly room: Room | null;
@@ -88,7 +124,7 @@ export class Enemy {
     this.hp = this.def.hp; this.dead = false; this.deadT = 0; this.state = 'idle';
     this.pos.copy(this.home); this.facing = rnd(0, 6.28); this.phase = rnd(0, 6);
     this.wanderT = rnd(0, 4); this.wander = null; this.atkT = -1; this.cd = 0; this.pop = 0;
-    this.slamCd = 5; this.slamT = -1; this.slamHit = false;
+    this.slamCd = 5; this.slamT = -1; this.slamHit = false; this.boltCd = 2; this.blinkCd = 4; this.summoned = 0;
     this.hitT = 0; this.slowT = 0; this.freezeT = 0; this.stunT = 0; this.scaredT = 0;
     if (this.ice) this.ice.visible = false;
     const c = this.char;
@@ -171,6 +207,7 @@ export class Enemy {
     if (g > 0) { state.gold += g; setTimeout(() => floatText(top, '+' + g + ' gold', 'gold'), 250); }
     if (d.loot) rollLoot(d.loot).forEach((it, i) => spawnPickup(it, this.pos.x + rnd(-0.8, 0.8) + i * 0.6, this.pos.z + rnd(-0.8, 0.8)));
     if (this.unique) state.killedUniques.push(this.unique);
+    for (const h of this.helpers) if (!h.dead) h.takeDamage(h.hp, false); // the spell holding its helpers breaks
     events.emit('enemyKilled', { enemy: this.type, unique: this.unique });
     writeSave();
   }
@@ -218,8 +255,11 @@ export class Enemy {
     if (this.state === 'chase') {
       this.facing = angleLerp(this.facing, Math.atan2(dx, dz), Math.min(1, dt * 8));
       if (d.abilities?.includes('slam')) this.updateSlam(dt, dist);
+      if (d.abilities) this.updateSpells(dt, dist);
       if (this.atkT < 0 && this.slamT < 0) {
-        if (dist > d.range) { mx = dx / dist; mz = dz / dist; speed = d.speed; }
+        if (d.kite && dist > d.range + 1 && dist < d.kite + 2) { /* in casting range: hold ground */ }
+        else if (d.kite && dist < d.kite - 3 && dist > d.range + 1) { mx = -dx / dist; mz = -dz / dist; speed = d.speed * 0.6; }
+        else if (dist > d.range) { mx = dx / dist; mz = dz / dist; speed = d.speed; }
         else if (this.cd <= 0) {
           this.atkT = 0; this.atkHit = false;
           this.char.play(Math.random() < 0.5 ? 'attack' : 'attack2', { duration: d.windup + 0.45, restart: true, fade: 0.08 });
@@ -301,13 +341,53 @@ export class Enemy {
     c.update(dt);
   }
 
+  /** Casters: frost bolts from range, a blink away when crowded, helpers called at 2/3 and 1/3 health. */
+  private updateSpells(dt: number, dist: number): void {
+    const d = this.def, ab = d.abilities!;
+    const free = this.atkT < 0 && this.slamT < 0 && !player.dead;
+    if (ab.includes('bolt')) {
+      this.boltCd -= dt;
+      if (free && this.boltCd <= 0 && dist > d.range + 0.5 && dist < 22) {
+        this.char.play('attack', { duration: 0.6, restart: true, fade: 0.08 }); this.hitT = 0.5;
+        throwBolt(this); this.boltCd = rnd(2.4, 3.6);
+      }
+    }
+    if (ab.includes('blink')) {
+      this.blinkCd -= dt;
+      if (free && this.blinkCd <= 0 && dist < 3.2) {
+        // a flash of frost, and she is ten metres away
+        let a = Math.atan2(this.pos.x - player.pos.x, this.pos.z - player.pos.z) + rnd(-0.8, 0.8), nx = 0, nz = 0;
+        for (let k = 0; k < 6; k++, a += 1.05) {
+          nx = player.pos.x + Math.sin(a) * 10; nz = player.pos.z + Math.cos(a) * 10;
+          const p = { x: nx, z: nz }; if (this.room) clampInRoom(p, this.room, d.radius + 1); nx = p.x; nz = p.z;
+          if (Math.hypot(nx - player.pos.x, nz - player.pos.z) > 6) break;
+        }
+        spawnBurst(this.chest(new THREE.Vector3()), 0xbfefff, 2, 0.4);
+        this.pos.x = nx; this.pos.z = nz; this.pos.y = groundUnder(nx, nz);
+        spawnBurst(this.chest(new THREE.Vector3()), 0xbfefff, 2, 0.4);
+        this.blinkCd = rnd(7, 10); this.boltCd = Math.min(this.boltCd, 0.6);
+      }
+    }
+    if (ab.includes('summon') && d.summon && this.summoned < 2 && this.hp < d.hp * (this.summoned ? 1 / 3 : 2 / 3)) {
+      this.summoned++;
+      toast('', `${d.name.split(',')[0]} calls for help!`, 1.6);
+      for (let k = 0; k < d.summon.count; k++) {
+        const a = (k / d.summon.count) * Math.PI * 2 + rnd(0, 1), p = { x: this.pos.x + Math.cos(a) * 4, z: this.pos.z + Math.sin(a) * 4 };
+        if (this.room) clampInRoom(p, this.room, 1.5);
+        const h = new Enemy(d.summon.enemy, p.x, p.z);
+        h.state = 'chase'; this.helpers.push(h);
+        spawnBurst(h.chest(new THREE.Vector3()), 0xbfefff, 1.6, 0.4);
+      }
+    }
+  }
+
   /** Boss ability: telegraphed ground slam. Jumping avoids it. */
   private updateSlam(dt: number, dist: number): void {
     this.slamCd -= dt;
     if (this.slamT < 0 && this.atkT < 0 && this.slamCd <= 0 && dist < 9) {
       this.slamT = 0; this.slamHit = false; slamRing.visible = true;
       this.char.play('slam', { duration: SLAM_WINDUP + 0.4, restart: true });
-      toast('', `${this.def.name.split(',')[0]} raises his club! Jump!`, 1.2);
+      toast('', this.def.slamText ?? `${this.def.name.split(',')[0]} is about to strike the ground! Jump!`, 1.2);
     }
     if (this.slamT < 0) return;
     this.slamT += dt;

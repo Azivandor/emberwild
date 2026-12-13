@@ -23,6 +23,8 @@ import { raceMenu, raceTarget } from './races';
  *   talk: speak to an NPC; completes immediately when you do
  *   kill: defeat N enemies of a type, then return to the giver
  *   collect: kills of an enemy type sometimes yield a quest item (or, with no enemy, items found in the world); bring N to the giver
+ *   visit: reach a place outdoors
+ * A quest with a `speaker` needs no hand-in: it completes where the player is once its objective is met.
  * Main quests start from `start` or a previous quest's `next`. Side quests (`side`) are offered from the giver's
  * dialogue menu, once their `after` quest is done.
  * Finishing a quest grants its reward and starts its `next` quest, whose `offer` lines are said in the same conversation.
@@ -41,6 +43,15 @@ export function catchUpQuests(): void {
     const next = quest(id)?.next;
     if (p.status === 'done' && next && Q[next] && !state.quests[next]) startQuest(next, true);
   }
+  // a boss beaten before its quest asked for it (in an older version, which kept the quest waiting forever)
+  for (const id of Object.keys(state.quests)) if (state.quests[id].status === 'active') bossAlreadyBeaten(id);
+}
+
+/** A kill quest for a boss the player has already beaten is ready to hand in: bosses never come back. */
+function bossAlreadyBeaten(id: string): void {
+  const o = quest(id)?.objective;
+  if (o?.type === 'kill' && SPAWNS.some(s => s.enemy === o.enemy && s.unique && state.killedUniques.includes(s.unique)))
+    state.quests[id] = { status: 'ready', progress: o.count };
 }
 
 export function startNewGameQuests(): void {
@@ -51,10 +62,7 @@ export function startNewGameQuests(): void {
 function startQuest(id: string, announce: boolean): void {
   state.quests[id] = { status: 'active', progress: 0 };
   syncCollect(id);
-  // a boss that was already beaten before the quest asked for it counts straight away
-  const o = quest(id).objective;
-  if (o.type === 'kill' && SPAWNS.some(s => s.enemy === o.enemy && s.unique && state.killedUniques.includes(s.unique)))
-    state.quests[id] = { status: 'ready', progress: o.count };
+  bossAlreadyBeaten(id);
   if (announce) { toast('New quest', quest(id).title); SFX.quest(); }
   events.emit('questChanged', { id });
 }
@@ -63,6 +71,7 @@ function completeQuest(id: string): void {
   const q = quest(id), r = q.reward;
   state.quests[id].status = 'done';
   if (q.objective.type === 'collect') removeItem(q.objective.item, q.objective.count);
+  if (q.objective.type === 'visit' && q.objective.take) removeItem(q.objective.take, 1);
   if (r) {
     state.gold += r.gold ?? 0;
     for (const [item, n] of Object.entries(r.items ?? {})) addItem(item, n);
@@ -91,7 +100,7 @@ export function itemFound(item: string): void {
     const o = quest(id).objective;
     if (o.type !== 'collect' || o.item !== item || p.status !== 'active') continue;
     syncCollect(id);
-    if (state.quests[id].status === 'ready') { SFX.quest(); toast('Objective complete', `Return to ${npcById(quest(id).giver).def.name}.`); }
+    if (state.quests[id].status === 'ready') readyToast(id);
     events.emit('questChanged', { id });
   }
 }
@@ -104,7 +113,7 @@ export function initQuests(): void {
         addItem(o.item);
         syncCollect(id);
         SFX.pickup();
-        if (state.quests[id].status === 'ready') { SFX.quest(); toast('Objective complete', `Return to ${npcById(quest(id).giver).def.name}.`); }
+        if (state.quests[id].status === 'ready') readyToast(id);
         else toast('', `+1 ${ITEMS[o.item].name} (${p.progress}/${o.count})`, 1.6);
         continue;
       }
@@ -112,12 +121,39 @@ export function initQuests(): void {
       p.progress++;
       if (p.progress >= o.count) {
         p.status = 'ready';
-        SFX.quest();
-        toast('Objective complete', `Return to ${npcById(quest(id).giver).def.name}.`);
+        readyToast(id);
       }
     }
     writeSave();
   });
+}
+
+/** "Objective complete": go back to the giver, unless the quest completes by itself (it has a `speaker`). */
+function readyToast(id: string): void {
+  SFX.quest();
+  if (!quest(id).speaker) toast('Objective complete', `Return to ${npcById(quest(id).giver).def.name}.`);
+}
+
+let speakIn = 0;
+/**
+ * Each frame: a `visit` objective is met when the player reaches its place (outdoors); a ready quest with a `speaker`
+ * then completes where the player is, after a short pause (to let a boss fall), unless a conversation is open.
+ */
+export function updateQuests(dt: number): void {
+  if (state.dialog || player.dead) return;
+  for (const [id, p] of entries()) {
+    const q = quest(id), o = q.objective;
+    if (p.status !== 'active' || o.type !== 'visit' || state.indoors) continue;
+    const pl = PLACES[o.place];
+    if (Math.hypot(player.pos.x - pl.x, player.pos.z - pl.z) > (o.r ?? 20)) continue;
+    state.quests[id] = { status: 'ready', progress: 1 };
+    events.emit('questChanged', { id });
+  }
+  const ready = entries().find(([id, p]) => p.status === 'ready' && quest(id).speaker);
+  if (!ready) { speakIn = 1.0; return; }
+  if ((speakIn -= dt) > 0) return;
+  const [id] = ready, q = quest(id), next = q.next ? quest(q.next) : undefined;
+  openDialog(q.speaker!, [...q.complete, ...(next?.offer ?? [])], () => completeQuest(id));
 }
 
 /** What an NPC says when the player talks to them, with any quest hand-ins. */
@@ -219,8 +255,8 @@ export function trackedQuest(): { title: string; text: string } {
 /** What to do next for a quest, e.g. "Slay goblins at the camps (2/6)". */
 export function questLine(id: string): string {
   const q = quest(id), p = state.quests[id];
-  if (p.status === 'ready') return `Return to ${npcById(q.giver).def.name}.`;
-  const count = q.objective.type === 'talk' ? 1 : q.objective.count;
+  if (p.status === 'ready') return q.speaker ? 'Done!' : `Return to ${npcById(q.giver).def.name}.`;
+  const count = q.objective.type === 'talk' || q.objective.type === 'visit' ? 1 : q.objective.count;
   return q.text.replace('{progress}', String(p.progress)).replace('{count}', String(count));
 }
 
@@ -229,8 +265,9 @@ export function questTarget(): { x: number; z: number } | null {
   const gate = raceTarget(); if (gate) return gate;
   const id = trackedId(); if (!id) return null;
   const q = quest(id), p = state.quests[id];
-  if (p.status === 'ready') return npcById(q.giver).mapPos;
+  if (p.status === 'ready') return q.speaker ? null : npcById(q.giver).mapPos;
   if (q.objective.type === 'talk') return npcById(q.objective.npc).mapPos;
+  if (q.objective.type === 'visit') return PLACES[q.objective.place];
   if (!q.marker) return null;
   let places = q.marker.places.map(k => PLACES[k]);
   const enemy = q.marker.enemy;

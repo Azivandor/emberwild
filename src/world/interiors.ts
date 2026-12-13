@@ -38,7 +38,7 @@ export interface Room {
   /** Cold underground: how cold it is in here (0 for none; 1 is a highland day; see game/cold.ts). */
   cold: number;
   /** A lower level: its door leads back up into this room, at local (x, z), not out to the street. */
-  parent: { id: string; x: number; z: number } | null;
+  parent: { id: string; x: number; z: number; up: boolean } | null;
 }
 
 interface RoomDef {
@@ -51,6 +51,8 @@ interface RoomDef {
   cold?: number;
   /** Entered from inside another room, at its local (x, z) (a shaft down), instead of from the street. */
   under?: { room: string; x: number; z: number };
+  /** With `under`: this level is above the other one (a stair up), not below it. */
+  up?: boolean;
   floor?: string;
 }
 
@@ -68,6 +70,15 @@ const DEFS: Record<string, RoomDef> = {
     name: 'The Deep Workings', tw: 7, td: 7, build: buildDeepMine, combat: true, dark: true, cold: 1.6,
     floor: 'floor_tile_large_rocks', under: { room: 'mine', x: -7, z: -12 },
   },
+  spire: { name: 'The Rime Spire', tw: 6, td: 6, build: buildSpireHall, combat: true, dark: true, cold: 1.3, floor: 'floor_tile_large' },
+  spirestair: {
+    name: 'The Frozen Stair', tw: 5, td: 7, build: buildSpireStair, combat: true, dark: true, cold: 1.6,
+    floor: 'floor_tile_large', under: { room: 'spire', x: 0, z: -9 }, up: true,
+  },
+  spirecrown: {
+    name: 'The Crown of the Spire', tw: 6, td: 6, build: buildSpireCrown, combat: true, dark: true, cold: 2,
+    floor: 'floor_tile_large', under: { room: 'spirestair', x: 5, z: -11 }, up: true,
+  },
 };
 
 /** Braziers in cold rooms: standing near one warms you (game/cold.ts), like a campfire outdoors. */
@@ -78,7 +89,7 @@ Object.entries(DEFS).forEach(([id, def], i) => {
   const w = def.tw * TILE, d = def.td * TILE;
   rooms[id] = {
     id, name: def.name, ox: 1500 + i * 80, oz: 1500, w, d, door: { x: doorX(def.tw), z: d / 2 - 1.4 }, outside: null,
-    combat: !!def.combat, dark: !!def.dark, cold: def.cold ?? 0, parent: def.under ? { id: def.under.room, ...def.under } : null,
+    combat: !!def.combat, dark: !!def.dark, cold: def.cold ?? 0, parent: def.under ? { id: def.under.room, x: def.under.x, z: def.under.z, up: !!def.up } : null,
   };
 });
 
@@ -215,7 +226,7 @@ lamp.position.set(0, -500, 0);
 scene.add(lamp);
 const WARM_SKY = new THREE.Color(0xfff0dc), WARM_GROUND = new THREE.Color(0x5a4636);
 const COLD_SKY = new THREE.Color(0x9aa6c8), COLD_GROUND = new THREE.Color(0x3a3430);
-/** Where the player is, for the carried torch in dark rooms (set by the game loop). */
+/** Where the torch the player carries is, in dark rooms (set by the game loop each frame). */
 export const torchAt = new THREE.Vector3();
 
 /** After the day/night update: indoors, swap daylight for warm lamplight. */
@@ -225,8 +236,8 @@ export function applyIndoorLighting(): void {
   sun.intensity = 0;
   if (r.dark) {
     // a torch the player carries
-    lamp.position.set(torchAt.x, torchAt.y + 2.6, torchAt.z);
-    lamp.intensity = 22 + Math.sin(performance.now() * 0.013) * 1.5;
+    lamp.position.copy(torchAt);
+    lamp.intensity = 13 + Math.sin(performance.now() * 0.013) * 1;
     lamp.color.setHex(r.cold ? 0xffdcc0 : 0xffc68a);
     hemi.color.copy(COLD_SKY); hemi.groundColor.copy(COLD_GROUND); hemi.intensity = r.cold ? 0.8 : 0.55;
     if (r.cold) hemi.color.setHex(0x8fb4e0);
@@ -700,6 +711,129 @@ function buildDeepMine(r: Room): void {
     line.position.set(r.ox + Math.sin(a) * 2.1, FLOOR_Y + 0.18, r.oz - 7 + Math.cos(a) * 2.1); line.rotation.y = a; scene.add(line);
   }
   const glow = new THREE.PointLight(0x7fd0ff, 14, 18, 1.6); glow.position.set(r.ox, 2.2, r.oz - D + 3); scene.add(glow);
+}
+
+/** Ice steps climbing towards the north wall from local (x, z): the way up to the floor above. */
+function iceStair(r: Room, x: number, z: number): void {
+  for (let i = 0; i < 6; i++) {
+    const st = new THREE.Mesh(new THREE.BoxGeometry(3, 0.5 + i * 0.55, 0.8), roomIce());
+    st.position.set(r.ox + x, FLOOR_Y + (0.5 + i * 0.55) / 2, r.oz + z - 1.6 - i * 0.75); scene.add(st);
+  }
+  for (const s2 of [-1, 1]) addCollider({ x: r.ox + x + s2 * 1.9, z: r.oz + z - 3, r: 0.5 });
+  addCollider({ x: r.ox + x, z: r.oz + z - 4.2, r: 1.2 });
+}
+
+/** A traveller (or a soldier, or an acolyte who failed her) frozen standing inside a block of ice. */
+function frozenFigure(r: Room, x: number, z: number, rot: number): void {
+  const g = new THREE.Group(); g.position.set(r.ox + x, FLOOR_Y, r.oz + z); g.rotation.y = rot;
+  const body = box(0.6, 1.5, 0.4, 0x243038); body.position.y = 0.9; g.add(body);
+  const head = box(0.4, 0.4, 0.4, 0x243038); head.position.y = 1.85; g.add(head);
+  const block = new THREE.Mesh(new THREE.BoxGeometry(1.3, 2.4, 1.1), new THREE.MeshStandardMaterial({ color: 0xcdeaf6, transparent: true, opacity: 0.55, roughness: 0.1, emissive: 0x2a4a5a, emissiveIntensity: 0.3 }));
+  block.position.y = 1.2; g.add(block);
+  scene.add(g); addCollider({ x: r.ox + x, z: r.oz + z, r: 0.85 });
+}
+
+/** A sigil on a room's floor at local (x, z). */
+function roomSigil(r: Room, x: number, z: number, rad: number): void {
+  const m = new THREE.MeshBasicMaterial({ color: 0x9fe0ff, transparent: true, opacity: 0.75 });
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(rad, 0.08, 6, 40), m); ring.rotation.x = -Math.PI / 2; ring.position.set(r.ox + x, FLOOR_Y + 0.18, r.oz + z); scene.add(ring);
+  for (let i = 0; i < 7; i++) {
+    const a = (i / 7) * Math.PI * 2, line = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.02, rad * 0.7), m);
+    line.position.set(r.ox + x + Math.sin(a) * rad * 0.65, FLOOR_Y + 0.18, r.oz + z + Math.cos(a) * rad * 0.65); line.rotation.y = a; scene.add(line);
+  }
+}
+
+/** Walls of ice over the stone: blades leaning on every wall, so the Spire's rooms look grown, not built. */
+function iceWalls(r: Room, rng: () => number): void {
+  const W = r.w / 2, D = r.d / 2;
+  const blade = (x: number, z: number) => {
+    if (Math.abs(x - r.door.x) < 2.4 && z > D - 2) return;
+    const h = 1.5 + rng() * 2.4, c = new THREE.Mesh(new THREE.ConeGeometry(0.35 + rng() * 0.35, h, 5), roomIce());
+    c.position.set(r.ox + x, FLOOR_Y + h / 2 - 0.1, r.oz + z); c.rotation.set((rng() - 0.5) * 0.3, rng() * 3, (rng() - 0.5) * 0.3); scene.add(c);
+  };
+  // a skin of ice over the stone walls (with a gap for the door) and a glaze over the floor tiles
+  const sheet = new THREE.MeshStandardMaterial({ color: 0xcfeaf6, emissive: 0x2a5a74, emissiveIntensity: 0.35, roughness: 0.1, transparent: true, opacity: 0.78, flatShading: true });
+  const panel = (x0: number, x1: number, z: number, along: 'x' | 'z') => {
+    const len = x1 - x0; if (len <= 0.1) return;
+    const m = new THREE.Mesh(new THREE.BoxGeometry(along === 'x' ? len : 0.12, WALL_H, along === 'x' ? 0.12 : len), sheet);
+    if (along === 'x') m.position.set(r.ox + (x0 + x1) / 2, FLOOR_Y + WALL_H / 2, r.oz + z); else m.position.set(r.ox + z, FLOOR_Y + WALL_H / 2, r.oz + (x0 + x1) / 2);
+    scene.add(m);
+  };
+  panel(-W, W, -D + 0.12, 'x');
+  panel(-W, r.door.x - 1.8, D - 0.12, 'x'); panel(r.door.x + 1.8, W, D - 0.12, 'x');
+  panel(-D, D, -W + 0.12, 'z'); panel(-D, D, W - 0.12, 'z');
+  const glaze = new THREE.Mesh(new THREE.PlaneGeometry(r.w - 0.3, r.d - 0.3), new THREE.MeshStandardMaterial({ color: 0x9cc4dc, roughness: 0.08, metalness: 0.1, transparent: true, opacity: 0.4 }));
+  glaze.rotation.x = -Math.PI / 2; glaze.position.set(r.ox, FLOOR_Y + 0.12, r.oz); scene.add(glaze);
+  for (let x = -W + 0.8; x < W; x += 1.2 + rng()) { blade(x, -D + 0.5); blade(x, D - 0.5); }
+  for (let z = -D + 0.8; z < D; z += 1.2 + rng()) { blade(-W + 0.5, z); blade(W - 0.5, z); }
+}
+
+/**
+ * The Rime Spire, its hall (24 x 24 m): pillars of ice, the people Morwen froze standing where they stood, her sigil in
+ * the middle, and ice steps up to the next floor at the north end. Guards and acolytes in spawns.json (room "spire").
+ */
+function buildSpireHall(r: Room): void {
+  const D = r.d / 2, rng = mulberry32(901);
+  iceWalls(r, rng);
+  roomSigil(r, 0, 0, 3.5);
+  for (const [x, z] of [[-6, -5], [6, -5], [-6, 5], [6, 5]]) {
+    const col = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 1.1, WALL_H, 6), roomIce());
+    col.position.set(r.ox + x, FLOOR_Y + WALL_H / 2, r.oz + z); scene.add(col); addCollider({ x: r.ox + x, z: r.oz + z, r: 1.0 });
+  }
+  for (const [x, z, rot] of [[-9.5, 1, 0.6], [9.5, -1.5, -0.5], [-3.5, -8.5, 0.2], [9, 8.5, -2.4]] as const) frozenFigure(r, x, z, rot);
+  for (const [x, z, sz] of [[-9.6, -9.6, 1.6], [9.6, -9.6, 1.5], [-9.8, 9, 1.2]]) iceCluster(r, x, z, sz, rng);
+  icicles(r, -r.w / 2, r.w / 2, -D, D, 26, rng);
+  iceStair(r, 0, -9 + 1.6);
+}
+
+/** The Frozen Stair (20 x 28 m): a long climbing gallery, ice falls down the walls, the next steps at the far end. */
+function buildSpireStair(r: Room): void {
+  const W = r.w / 2, D = r.d / 2, rng = mulberry32(902);
+  iceWalls(r, rng);
+  innerWall(r, -W, 2, 5, false, [1, 3]);   // a wall across the gallery with two arches
+  for (const [x, z, sz] of [[-7.5, 9, 1.5], [7.4, 7, 1.3], [-7.5, -4, 1.8], [-1, -12.5, 1.4], [-7.5, -12, 1.6], [2, -5, 0.9]]) iceCluster(r, x, z, sz, rng);
+  for (const [x, z, rot] of [[7.6, -2.5, -0.7], [-3, 6.5, 0.4]] as const) frozenFigure(r, x, z, rot);
+  // a frozen fall down the east wall
+  for (let i = 0; i < 8; i++) {
+    const c = new THREE.Mesh(new THREE.CylinderGeometry(0.3 + rng() * 0.3, 0.6 + rng() * 0.3, WALL_H, 6), roomIce());
+    c.position.set(r.ox + W - 0.7, FLOOR_Y + WALL_H / 2, r.oz + 9 - i * 0.7); scene.add(c);
+  }
+  addCollider({ x: r.ox + W - 0.8, z: r.oz + 6.5, r: 1.6 });
+  icicles(r, -W, W, -D, D, 30, rng);
+  iceStair(r, 5, -11 + 1.6);
+}
+
+let stolenFire: THREE.Group | null = null;
+/** Each frame: the caged blue fire in the Crown is there until Morwen is beaten (the player carries it home). */
+export function updateStolenFire(): void {
+  if (stolenFire) stolenFire.visible = !state.killedUniques.includes('morwen');
+}
+
+/**
+ * The Crown of the Spire (24 x 24 m), where Morwen waits: a great sigil on the floor, and at the north end the stolen
+ * North Fire, burning cold and blue inside a cage of ice. Morwen and the hoard in spawns.json and treasure.json.
+ */
+function buildSpireCrown(r: Room): void {
+  const W = r.w / 2, D = r.d / 2, rng = mulberry32(903);
+  iceWalls(r, rng);
+  roomSigil(r, 0, -2, 5.5);
+  for (const [x, z] of [[-8, -6], [8, -6], [-8, 4], [8, 4]]) {
+    const col = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 1.0, WALL_H, 6), roomIce());
+    col.position.set(r.ox + x, FLOOR_Y + WALL_H / 2, r.oz + z); scene.add(col); addCollider({ x: r.ox + x, z: r.oz + z, r: 0.9 });
+  }
+  // the stolen fire: a cold blue flame on a plinth, in a cage of ice blades (gone once Morwen falls: see updateStolenFire)
+  const plinth = box(2.6, 1.0, 2.6, 0x2a3a4a); plinth.position.set(r.ox, FLOOR_Y + 0.5, r.oz - D + 2.2); scene.add(plinth);
+  const cage = new THREE.Group(); cage.position.set(r.ox, FLOOR_Y, r.oz - D + 2.2); scene.add(cage);
+  const fire = new THREE.Mesh(new THREE.ConeGeometry(0.8, 2.4, 7), new THREE.MeshBasicMaterial({ color: 0x9fe8ff, transparent: true, opacity: 0.9 }));
+  fire.position.y = 2.2; cage.add(fire);
+  for (let i = 0; i < 7; i++) {
+    const a = (i / 7) * Math.PI * 2, c = new THREE.Mesh(new THREE.ConeGeometry(0.22, 3.2, 5), roomIce());
+    c.position.set(Math.cos(a) * 1.6, 1.6, Math.sin(a) * 1.6); c.rotation.set(Math.sin(a) * -0.2, 0, Math.cos(a) * 0.2); cage.add(c);
+  }
+  stolenFire = cage;
+  addCollider({ x: r.ox, z: r.oz - D + 2.2, r: 1.9 });
+  for (const [x, z, sz] of [[-W + 1.4, -D + 1.4, 1.8], [W - 1.4, -D + 1.4, 1.8], [-W + 1.3, 6, 1.2]]) iceCluster(r, x, z, sz, rng);
+  icicles(r, -W, W, -D, D, 30, rng);
 }
 
 /**

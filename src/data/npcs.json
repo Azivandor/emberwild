@@ -614,6 +614,14 @@
         ]
       },
       {
+        "label": "What's that black tower in the north?",
+        "say": [
+          "The Spire? It came up out of the snow the winter the mine went quiet. Ice over something dark. You can see it from Hearthold on a clear day.",
+          "There's a light at the top that never goes out. Blue. Cold-looking. I don't care for it.",
+          "The hooded folk walk up there from the stones. None of them ever walk back down."
+        ]
+      },
+      {
         "label": "Any white horses about?",
         "say": [
           "Aye, a herd of snow-coated ones, out on the high fells north-east of the temple. Pale as the drifts. You'll see them when they move."
@@ -682,6 +690,14 @@
         "say": [
           "You don't, much. It's cold as the high fells in the upper workings, and worse below. Fur helps.",
           "Da kept braziers burning down there: one by the mouth, one at the bottom of the shaft. If the coals still glow, stand by them a while."
+        ]
+      },
+      {
+        "label": "Who is Morwen?",
+        "say": [
+          "The woman in Da's ledger. Paid them silver to dig toward the cold.",
+          "I asked in Hearthold. Old Holt remembers a girl by that name, years back, a scholar's apprentice who went up to the temple to study the North Fire and never came down.",
+          "If that's her, she's had a long time to get cold."
         ]
       },
       {

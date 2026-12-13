@@ -16,7 +16,7 @@ A large open-world fantasy RPG that runs in the browser. The long-term goal incl
 - Building
 - Good-looking stylized graphics (polished indie quality, not photorealism)
 
-## Current state (v0.15)
+## Current state (v0.20)
 
 One region with a village (Ashvale), two goblin camps, a wolf den and ruins with a boss (Grukk, the Troll King).
 A four-step main quest from Elder Maren. Sword attack, fireball, potions, XP and levels, gold, death and respawn,
@@ -241,7 +241,13 @@ playable:
   with braziers to warm up by, frostbound miners, rime crawlers, a rimestone golem and the boss Rimeheart; main quests
   The Sealed Mine, Cold Iron and The Deep Mine; Foreman Brisk's ledger (a third lore page set) and Dagny's side quest;
   cold iron gear at Ragna's forge. Morwen's mark in the deep cavern leads on to v0.20
-- [ ] v0.20 The Rime Spire: the last dungeon and Act 2's final boss, Morwen the Rimecaller; new finale
+- [x] v0.20 The Rime Spire: Morwen's four marks on the fells (rings of standing stones with her notes, a fourth lore
+  page set, guarded by rime acolytes who keep their distance and throw frost bolts), the Rime Spire in the far north
+  (three dungeon floors climbing upward: `up` rooms in `interiors.ts`), rimeguards and frost wisps, and the boss Morwen
+  the Rimecaller (frost bolts, blinking away, summoning wisps, a ground slam: enemy `abilities` bolt, blink, summon,
+  slam). Main quests The Hunter's Eye, The Rimecaller's Trail, The Rime Spire and The North Fire (a `visit` objective;
+  quests with a `speaker` complete where the player is); carrying the fire home relights the temple and ends Act 2.
+  Fix: a kill quest whose unique boss was already beaten becomes ready to hand in, also when an older save loads
 - [ ] After Act 2: a depth pass on Ashvale and its surroundings (the owner asked for this), then the Gloomwood
 
 Act 2 story (draft): after Vael falls, snow starts falling in summer. Iselde suspects Vael did not wake on its own: someone
@@ -249,8 +255,8 @@ wanted the Ember shrines cold. The trail leads to Hearthold, a mining town cut o
 for help clearing the pass, then reopening the mine, where the miners dug into something frozen. Morwen the Rimecaller,
 a frost sorceress, woke Vael to put out the last warm fire, so that the cold under the mountains could spread south.
 Quests (main): A Chill from the North (talk), Wolves of the Ridge (kill), The Sealed Mine (talk to Dagny), Cold Iron
-(collect from the mine's creatures), The Deep Mine (mine boss), The Rimecaller's Trail (find her notes), The Rime Spire
-(final boss).
+(collect from the mine's creatures), The Deep Mine (mine boss), The Hunter's Eye (talk to Ansel), The Rimecaller's
+Trail (find her notes), The Rime Spire (final boss), The North Fire (carry it home to the temple).
 
 ## Known risks
 

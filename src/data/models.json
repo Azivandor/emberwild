@@ -596,5 +596,62 @@
       "Mug",
       "Barbarian_Cape"
     ]
+  },
+  "rimeguard": {
+    "file": "kaykit/Skeleton_Warrior.glb",
+    "clips": "kaykit/anims.glb",
+    "profile": "kaykit",
+    "scale": 1.0,
+    "tint": "#cfe6f4",
+    "glow": "#7fd0ff",
+    "glowStrength": 0.12,
+    "attach": {
+      "handslotr": "skeleton_blade",
+      "handslotl": "skeleton_shield"
+    },
+    "anims": {
+      "walk": "Walking_D_Skeletons",
+      "idle": "Idle_Combat",
+      "death": "Death_C_Skeletons"
+    }
+  },
+  "rime_acolyte": {
+    "file": "kaykit/Rogue_Hooded.glb",
+    "clips": "kaykit/anims.glb",
+    "profile": "kaykit",
+    "scale": 0.9,
+    "tint": "#d8e6f2",
+    "glow": "#6fc8ff",
+    "glowStrength": 0.2,
+    "hide": [
+      "Knife",
+      "Knife_Offhand",
+      "1H_Crossbow",
+      "2H_Crossbow",
+      "Throwable"
+    ]
+  },
+  "frost_wisp": {
+    "file": "quaternius/Ghost.glb",
+    "profile": "flyer",
+    "scale": 0.55,
+    "tint": "#e0f4ff",
+    "glow": "#8fe0ff",
+    "glowStrength": 0.6,
+    "opacity": 0.7
+  },
+  "morwen": {
+    "file": "kaykit/Mage.glb",
+    "clips": "kaykit/anims.glb",
+    "profile": "kaykit",
+    "scale": 1.25,
+    "tint": "#e8f2fa",
+    "glow": "#7fd8ff",
+    "glowStrength": 0.3,
+    "hide": [
+      "Spellbook",
+      "Spellbook_open",
+      "1H_Wand"
+    ]
   }
 }

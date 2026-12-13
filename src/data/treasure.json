@@ -11,6 +11,10 @@
     "ledger": {
       "name": "Foreman Brisk's ledger",
       "item": "ledger_page"
+    },
+    "rimecaller": {
+      "name": "Morwen's notes",
+      "item": "rime_note"
     }
   },
   "chests": {
@@ -288,6 +292,42 @@
         280
       ],
       "loot": "chest_epic"
+    },
+    "spire_hall": {
+      "room": "spire",
+      "x": -9.4,
+      "z": -6.4,
+      "rot": 0.6,
+      "tier": "rare",
+      "gold": [
+        90,
+        150
+      ],
+      "loot": "chest_spire"
+    },
+    "spire_stair": {
+      "room": "spirestair",
+      "x": -7.8,
+      "z": -8,
+      "rot": 1.2,
+      "tier": "rare",
+      "gold": [
+        90,
+        150
+      ],
+      "loot": "chest_spire"
+    },
+    "spire_hoard": {
+      "room": "spirecrown",
+      "x": 5.6,
+      "z": -10.2,
+      "rot": 0,
+      "tier": "epic",
+      "gold": [
+        250,
+        380
+      ],
+      "loot": "chest_epic"
     }
   },
   "pages": {
@@ -493,6 +533,46 @@
         "She is here. She was here before us. There is a ring cut into the ice round the heart, with seven lines, and she stands in it and sings.",
         "The lads have stopped moving. I can't feel my hands. She says the mountain's heart will wake and walk, and the cold will go south to put out the last fire.",
         "Morwen. That is her name. Write it down, someone. Wall it up. Wall it"
+      ]
+    },
+    "rime_1": {
+      "x": -98.2,
+      "z": -594.2,
+      "set": "rimecaller",
+      "title": "I. The First Stone",
+      "text": [
+        "The first stone, under the mountains. The old temple is a short walk east, and I can feel the hollow where its fire used to be.",
+        "A fire that size leaves a hole in the world when you take it away. I find I like the hole."
+      ]
+    },
+    "rime_2": {
+      "x": 46.8,
+      "z": -489.2,
+      "set": "rimecaller",
+      "title": "II. The Glen",
+      "text": [
+        "The second stone. From here I can see Hearthold's smoke. Eleven chimneys tonight. Last winter there were fourteen.",
+        "Patience. Cold is only patience that has learned to wait outside the door."
+      ]
+    },
+    "rime_3": {
+      "x": 236.8,
+      "z": -429.2,
+      "set": "rimecaller",
+      "title": "III. The Miners",
+      "text": [
+        "The third stone. The heart under the mountain did not wake as it should. The foreman walled it up before it was ready: a brave, stubborn, foolish man.",
+        "I left him and his crew standing where they stood. They keep the heart company. It will wake again in its own time."
+      ]
+    },
+    "rime_4": {
+      "x": 236.8,
+      "z": -619.2,
+      "set": "rimecaller",
+      "title": "IV. The Last Stone",
+      "text": [
+        "The fourth stone, the last. With all four sung, the cold runs in a ring round the highlands, and the Spire drinks from it.",
+        "I keep their fire at the top, under the ice, where I can watch it turn blue. When it is blue all the way through, the north is mine."
       ]
     }
   }

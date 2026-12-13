@@ -7,7 +7,7 @@ import { PLACES } from '../data';
 import type { PlaceDef } from '../data/types';
 import { addCollider } from './collision';
 import { heightAt } from './terrain';
-import { setDoor } from './interiors';
+import { setDoor, updateStolenFire } from './interiors';
 import { state } from '../game/state';
 
 /** Hand-placed buildings and landmarks. Each place kind in places.json has a builder here. */
@@ -17,6 +17,17 @@ interface Flicker { flame: THREE.Object3D; light?: THREE.PointLight; base: numbe
 interface ShrineFire { unique: string; mats: THREE.MeshBasicMaterial[]; lights: THREE.PointLight[]; lit: boolean }
 const shrineFires: ShrineFire[] = [];
 const flickers: Flicker[] = [];
+/** The North Fire in the cold temple: dead ash under ice until the quest "the_north_fire" is done, then a gold flame. */
+let northFire: { x: number; z: number; flame: THREE.Group; light: THREE.PointLight; crust: THREE.Object3D; lit: boolean } | null = null;
+/** Morwen's sigil: a ring with seven spokes lying on the ground at (x, y, z), glowing pale blue. */
+function sigil(x: number, y: number, z: number, r: number): void {
+  const m = new THREE.MeshBasicMaterial({ color: 0x9fe0ff, transparent: true, opacity: 0.8 });
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(r, 0.07 * r / 3, 6, 40), m); ring.rotation.x = -Math.PI / 2; ring.position.set(x, y + 0.12, z); scene.add(ring);
+  for (let i = 0; i < 7; i++) {
+    const a = (i / 7) * Math.PI * 2, line = new THREE.Mesh(new THREE.BoxGeometry(0.07 * r / 3, 0.02, r * 0.7), m);
+    line.position.set(x + Math.sin(a) * r * 0.65, y + 0.12, z + Math.cos(a) * r * 0.65); line.rotation.y = a; scene.add(line);
+  }
+}
 /** Every campfire and hearth outdoors: standing near one warms you (game/cold.ts). */
 export const FIRES: { x: number; z: number }[] = [];
 /** Holes cut in the ice of Glassmere: fish through them (game/fishing.ts). y is the ice surface. */
@@ -469,6 +480,12 @@ const BUILDERS: Record<string, (p: PlaceDef, rng: () => number) => void> = {
     const ash = mesh(new THREE.CylinderGeometry(1.9, 1.9, 0.12, 10), 0x2f3236); ash.position.set(p.x, y + 1.68, p.z); scene.add(ash);
     const crust = new THREE.Mesh(new THREE.IcosahedronGeometry(1.4, 0), iceMat()); crust.scale.set(1.3, 0.45, 1.3); crust.position.set(p.x, y + 1.85, p.z); scene.add(crust);
     addCollider({ x: p.x, z: p.z, r: 2.4 });
+    // the flame that comes back at the end of Act 2 (hidden until then)
+    const flame = new THREE.Group(); flame.position.set(p.x, y + 1.7, p.z); flame.visible = false; scene.add(flame);
+    const outer = new THREE.Mesh(new THREE.ConeGeometry(1.2, 3.2, 7), new THREE.MeshBasicMaterial({ color: 0xffa23a })); outer.position.y = 1.5; flame.add(outer);
+    const core = new THREE.Mesh(new THREE.ConeGeometry(0.7, 2.2, 7), new THREE.MeshBasicMaterial({ color: 0xfff0a0 })); core.position.y = 1.1; flame.add(core);
+    const light = new THREE.PointLight(0xffa040, 0, 40, 1.4); light.position.set(p.x, y + 4, p.z); scene.add(light);
+    northFire = { x: p.x, z: p.z, flame, light, crust, lit: false };
     // the keeper's seat on the north side, half buried in a drift, and a fallen roof slab
     const seat = box(3, 3.6, 1.8, 0x7a828a); seat.position.set(p.x, y + 1.8, p.z - 9); scene.add(seat);
     const drift = mesh(new THREE.SphereGeometry(2.4, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2), 0xeef3f7, { flatShading: true });
@@ -632,6 +649,65 @@ const BUILDERS: Record<string, (p: PlaceDef, rng: () => number) => void> = {
     const board = box(0.12, 0.9, 1.6, 0x8a6a48); board.position.set(X + 15, heightAt(X + 15, Z + 4) + 1.9, Z + 4); scene.add(board);
     addCollider({ x: X + 15, z: Z + 4, r: 0.4 });
   },
+  /**
+   * Morwen's mark: a ring of leaning standing stones round her sigil cut into the frozen ground, rime growing on
+   * everything, and a flat stone in the middle where she left a note (a lore page in treasure.json).
+   */
+  rimemark(p, rng) {
+    const y = heightAt(p.x, p.z);
+    sigil(p.x, y, p.z, 3.2);
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2 + rng() * 0.3, x = p.x + Math.cos(a) * 5.4, z = p.z + Math.sin(a) * 5.4, h = 2.6 + rng() * 1.6;
+      const st = mesh(new THREE.BoxGeometry(0.9, h, 0.6), 0x6c7178, { flatShading: true });
+      st.position.set(x, heightAt(x, z) + h / 2 - 0.2, z); st.rotation.set((rng() - 0.5) * 0.25, -a, (rng() - 0.5) * 0.25); scene.add(st);
+      addCollider({ x, z, r: 0.6 });
+      rime(x, z, heightAt(x, z) + h - 0.4, 0.9, rng);
+    }
+    const altar = box(1.6, 0.7, 1.1, 0x7a8088); altar.position.set(p.x, y + 0.35, p.z); scene.add(altar);
+    addCollider({ x: p.x, z: p.z, r: 0.9 });
+    for (let i = 0; i < 4; i++) rime(p.x + (rng() - 0.5) * 9, p.z + (rng() - 0.5) * 9, y, 0.8 + rng() * 0.6, rng);
+  },
+  /**
+   * The Rime Spire: Morwen's tower of ice on the high fell north-east of the temple, tall enough to see from Hearthold.
+   * Stacked, tapering prisms of glassy ice round a dark core, a cold light at the top, shards ringing the foot, and a
+   * door on the south side (room "spire" in interiors.ts; its upper floors are "spirestair" and "spirecrown").
+   */
+  spire(p, rng) {
+    const y = heightAt(p.x, p.z);
+    const ice = new THREE.MeshStandardMaterial({ color: 0xbfe6f6, emissive: 0x3a7a9a, emissiveIntensity: 0.4, roughness: 0.12, metalness: 0.1, transparent: true, opacity: 0.88, flatShading: true });
+    const core = new THREE.MeshStandardMaterial({ color: 0x1e2c3a, emissive: 0x0c2a3a, emissiveIntensity: 0.6, roughness: 0.2, flatShading: true });
+    const base = mesh(new THREE.CylinderGeometry(13, 14.5, 1.2, 8), 0x2a3a4a, { flatShading: true }); base.position.set(p.x, y + 0.2, p.z); scene.add(base);
+    // the tower: a dark core, wrapped in leaning blades of ice that narrow to a point
+    let h0 = 0;
+    for (const [rad, h] of [[8, 12], [6.5, 11], [5, 10], [3.6, 9], [2.2, 8]] as const) {
+      const c = new THREE.Mesh(new THREE.CylinderGeometry(rad * 0.85, rad, h, 6), core); c.position.set(p.x, y + h0 + h / 2, p.z); c.rotation.y = h0 * 0.07; scene.add(c);
+      for (let i = 0; i < 7; i++) {
+        const a = (i / 7) * Math.PI * 2 + h0 * 0.11, bl = h * (1.05 + rng() * 0.3);
+        const b = new THREE.Mesh(new THREE.ConeGeometry(rad * 0.38, bl, 5), ice);
+        b.position.set(p.x + Math.cos(a) * rad * 0.95, y + h0 + bl * 0.45, p.z + Math.sin(a) * rad * 0.95);
+        b.rotation.set(Math.sin(a) * 0.14, rng() * 3, -Math.cos(a) * 0.14); scene.add(b);
+      }
+      h0 += h * 0.92;
+    }
+    const tip = new THREE.Mesh(new THREE.ConeGeometry(1.4, 9, 6), ice); tip.position.set(p.x, y + h0 + 4, p.z); scene.add(tip);
+    const beacon = new THREE.Mesh(new THREE.IcosahedronGeometry(1.1, 0), new THREE.MeshBasicMaterial({ color: 0x9fe8ff }));
+    beacon.position.set(p.x, y + h0 + 1, p.z); scene.add(beacon);
+    flickers.push({ flame: beacon, base: 0 });
+    addCollider({ x: p.x, z: p.z, r: 8.6, cam: true });
+    for (let a = 0; a < Math.PI * 2; a += 0.5) if (Math.abs(Math.atan2(Math.sin(a - Math.PI / 2), Math.cos(a - Math.PI / 2))) > 0.4) addCollider({ x: p.x + Math.cos(a) * 8.2, z: p.z + Math.sin(a) * 8.2, r: 1.6, cam: true });
+    // shards round the foot, the sigil before the door, and the door itself: a dark arch on the south side
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2 + rng() * 0.2; if (Math.abs(Math.atan2(Math.sin(a - Math.PI / 2), Math.cos(a - Math.PI / 2))) < 0.5) continue;
+      const d = 12 + rng() * 5, x = p.x + Math.cos(a) * d, z = p.z + Math.sin(a) * d, sz = 1.4 + rng() * 1.6;
+      rime(x, z, heightAt(x, z), sz, rng); addCollider({ x, z, r: sz * 0.5 });
+    }
+    sigil(p.x, y + 0.5, p.z + 13, 3);
+    const door = box(3.2, 4.4, 0.6, 0x060a10); door.position.set(p.x, y + 2.6, p.z + 8.3); scene.add(door);
+    for (const s2 of [-1, 1]) {
+      const post = new THREE.Mesh(new THREE.ConeGeometry(0.7, 7, 5), ice); post.position.set(p.x + s2 * 2.3, y + 3.4, p.z + 8.6); post.rotation.z = -s2 * 0.12; scene.add(post);
+    }
+    setDoor('spire', p.x, p.z + 10.6, 0);
+  },
   /** The hunters' lodge: a cabin with a fire, drying racks hung with pelts, antlers over the door and a woodpile. */
   hunters(p, rng) {
     const X = p.x, Z = p.z;
@@ -684,6 +760,7 @@ export function buildStructures(): void {
 
 const GOLD = new THREE.Color(0xffb347), COLD = new THREE.Color(0x6fb4ff);
 export function updateStructures(time: number): void {
+  updateStolenFire();
   for (const f of shrineFires) {
     const lit = state.killedUniques.includes(f.unique);
     if (lit === f.lit) continue;
@@ -696,6 +773,12 @@ export function updateStructures(time: number): void {
     st.m.position.set(st.x + Math.sin(time * 0.7 + st.t0) * k * 0.8, st.y + k * 4.5, st.z);
     st.m.scale.setScalar(st.s * (0.4 + k * 1.1));
     (st.m.material as THREE.MeshBasicMaterial).opacity = 0.16 * Math.sin(k * Math.PI);
+  }
+  if (northFire && !northFire.lit && state.quests.the_north_fire?.status === 'done') {
+    const f = northFire; f.lit = true;
+    f.crust.visible = false; f.flame.visible = true;
+    FIRES.push({ x: f.x, z: f.z });
+    flickers.push({ flame: f.flame, light: f.light, base: 45 });
   }
   for (const f of flickers) {
     const s = 1 + Math.sin(time * 13) * 0.08 + Math.sin(time * 7.3) * 0.06;

@@ -937,7 +937,7 @@
       "complete": [
         "The mountain's gone quiet. I felt it up here: like a held breath let go.",
         "You found his ledger? Then you know. They didn't break through by chance. A woman in a pale cloak paid them in silver to dig that way. Morwen, she called herself.",
-        "That mark you saw on the ice: a ring, seven lines. Ansel's seen it too, cut into the rocks on the far fells. She's not finished. Take his pick: it struck that heart first, it should have the last word too. And go and tell the warden."
+        "Take his pick: it struck that heart first, it should have the last word too. Then go and find Ansel, at his hunting camp out west past Glassmere. He'll know where she's been."
       ],
       "reward": {
         "xp": 1100,
@@ -947,12 +947,7 @@
           "pick_of_the_deep": 1
         }
       },
-      "finale": {
-        "toast": "The mountain is quiet!",
-        "subtitle": "But Morwen the Rimecaller is still out there. Act 2 continues in a coming update.",
-        "title": "Delver of the Deep",
-        "text": "The deep mine is quiet. Explore the Frozen Highlands while the snow falls."
-      }
+      "next": "the_hunters_eye"
     },
     "the_lost_shift": {
       "title": "The Lost Shift",
@@ -982,6 +977,142 @@
         "items": {
           "frostbloom_tea": 3
         }
+      }
+    },
+    "the_hunters_eye": {
+      "title": "The Hunter's Eye",
+      "giver": "dagny",
+      "main": true,
+      "objective": {
+        "type": "talk",
+        "npc": "ansel"
+      },
+      "text": "Find Ansel the hunter at his camp west of Glassmere, and ask him about the ringed marks on the fells.",
+      "offer": [
+        "He's out there most of the year. If anyone's seen where she goes, it's him."
+      ],
+      "complete": [
+        "A ring with seven lines? Aye. I know it.",
+        "I've found four of them this past year, cut into standing stones out on the fells. Fresh cuts, every one, and the snow melted round them in a perfect circle.",
+        "There's folk at them now, in pale hoods. They stand round the stones and sing. The deer won't go near, and neither will I."
+      ],
+      "reward": {
+        "xp": 300
+      },
+      "next": "the_rimecallers_trail"
+    },
+    "the_rimecallers_trail": {
+      "title": "The Rimecaller's Trail",
+      "giver": "ansel",
+      "main": true,
+      "objective": {
+        "type": "collect",
+        "item": "rime_note",
+        "count": 4
+      },
+      "text": "Find Morwen's notes at her four marks on the fells. ({progress}/{count})",
+      "marker": {
+        "places": [
+          "markWest",
+          "markGlen",
+          "markEast",
+          "markNorth"
+        ],
+        "enemy": "rime_acolyte"
+      },
+      "offer": [
+        "There's one under the mountains west of the old temple. One in the glen north of Hearthold. One out on the eastern fells, and one right up in the far north-east, where nobody goes.",
+        "I watched one of the hooded lot writing on a sheet that wouldn't blow away, then tuck it under the stone. She leaves something at each. Bring me what you find.",
+        "And mind their hands. They throw the cold like you'd throw a stone."
+      ],
+      "progress": [
+        "Morwen's marks are rings of standing stones: west of the old temple, in the glen north of Hearthold, on the eastern fells, and in the far north-east. Her notes lie by the altar stone at each."
+      ],
+      "complete": [
+        "She writes like a clerk. Listen: 'The mountain's heart was to walk south. It did not. No matter.'",
+        "'The North Fire is mine. I keep it in the Spire, under ice, where it cannot warm them. When the last hearth in Hearthold gutters out, the cold will need no army.'",
+        "The Spire. That black needle between the peaks in the far north. It wasn't there when I was a boy. I always thought it was only ice."
+      ],
+      "reward": {
+        "xp": 900,
+        "gold": 200,
+        "items": {
+          "greater_potion": 2,
+          "frostbloom_tea": 2
+        }
+      },
+      "next": "the_rime_spire"
+    },
+    "the_rime_spire": {
+      "title": "The Rime Spire",
+      "giver": "ansel",
+      "main": true,
+      "objective": {
+        "type": "kill",
+        "enemy": "morwen",
+        "count": 1
+      },
+      "text": "Climb the Rime Spire in the far north and defeat Morwen the Rimecaller.",
+      "marker": {
+        "places": [
+          "rimeSpire"
+        ]
+      },
+      "speaker": "The North Fire",
+      "offer": [
+        "She stole the North Fire. That's why the temple's been cold all these years, and why the snow came down when the mine broke open.",
+        "Go up the Spire. All the way to the top. Take the fire back from her.",
+        "I'm too old to climb, and she'd freeze me where I stood. You, I'm not so sure about. Wrap up warm: it'll be colder up there than anywhere you've been."
+      ],
+      "progress": [
+        "The Rime Spire stands between the peaks in the far north. Climb it to the top and face Morwen. When she calls the frost up through the floor, jump."
+      ],
+      "complete": [
+        "As Morwen falls, the ice cage round the plinth cracks from top to bottom.",
+        "Inside, a small gold flame stirs. The air goes warm, then warmer, and the frost on the walls begins to run.",
+        "It leans toward you, the way a fire leans toward an open door. It wants to go home."
+      ],
+      "reward": {
+        "xp": 2000,
+        "gold": 400,
+        "items": {
+          "north_flame": 1
+        }
+      },
+      "next": "the_north_fire"
+    },
+    "the_north_fire": {
+      "title": "The North Fire",
+      "giver": "ansel",
+      "main": true,
+      "objective": {
+        "type": "visit",
+        "place": "northTemple",
+        "r": 14,
+        "take": "north_flame"
+      },
+      "speaker": "The North Fire",
+      "text": "Carry the North Fire home to its temple on the hill, north of Hearthold.",
+      "offer": [
+        "Carry it south to the old temple on the hill north of Hearthold, and set it back in its hearth."
+      ],
+      "complete": [
+        "You set the little flame down in the old hearth. For a moment nothing happens.",
+        "Then it catches, and climbs, and roars up gold through the broken roof. The snow on the temple steps hisses away to water.",
+        "Far to the south, in Hearthold, every hearth flares at once. Even from here you can hear the cheering."
+      ],
+      "reward": {
+        "xp": 1500,
+        "gold": 300,
+        "items": {
+          "emberbearer_cloak": 1
+        }
+      },
+      "finale": {
+        "toast": "The North Fire burns again!",
+        "subtitle": "Act 2 is complete. The story continues in a coming update.",
+        "title": "Bearer of the North Fire",
+        "text": "The North Fire burns again. Explore the Frozen Highlands, or ride south to warmer lands."
       }
     }
   }

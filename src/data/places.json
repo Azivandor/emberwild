@@ -343,5 +343,70 @@
     },
     "mapLabel": true,
     "discover": 60
+  },
+  "markWest": {
+    "name": "Morwen's mark",
+    "kind": "rimemark",
+    "x": -100,
+    "z": -595,
+    "flat": {
+      "r": 11,
+      "R": 20,
+      "h": 17.7
+    },
+    "mapLabel": true,
+    "discover": 30
+  },
+  "markGlen": {
+    "name": "Morwen's mark",
+    "kind": "rimemark",
+    "x": 45,
+    "z": -490,
+    "flat": {
+      "r": 11,
+      "R": 20,
+      "h": 12
+    },
+    "mapLabel": true,
+    "discover": 30
+  },
+  "markEast": {
+    "name": "Morwen's mark",
+    "kind": "rimemark",
+    "x": 235,
+    "z": -430,
+    "flat": {
+      "r": 11,
+      "R": 20,
+      "h": 17.5
+    },
+    "mapLabel": true,
+    "discover": 30
+  },
+  "markNorth": {
+    "name": "Morwen's mark",
+    "kind": "rimemark",
+    "x": 235,
+    "z": -620,
+    "flat": {
+      "r": 11,
+      "R": 20,
+      "h": 7.7
+    },
+    "mapLabel": true,
+    "discover": 30
+  },
+  "rimeSpire": {
+    "name": "The Rime Spire",
+    "kind": "spire",
+    "x": 106,
+    "z": -626,
+    "flat": {
+      "r": 26,
+      "R": 44,
+      "h": 31
+    },
+    "mapLabel": true,
+    "discover": 90
   }
 }
