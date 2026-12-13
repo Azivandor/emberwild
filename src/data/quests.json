@@ -643,6 +643,206 @@
         "title": "Hearthold's friend",
         "text": "The wagons roll again. Explore the Frozen Highlands while the snow falls."
       }
+    },
+    "silver_in_the_stone": {
+      "title": "Silver in the Stone",
+      "giver": "ragna",
+      "side": true,
+      "after": "chill_from_the_north",
+      "objective": {
+        "type": "collect",
+        "item": "silver_ore",
+        "count": 6
+      },
+      "text": "Mine six lumps of silver ore from the highland rocks for Ragna. ({progress}/{count})",
+      "offer": [
+        "Hearthold was built on silver, and now the mine's shut I've none to work. The rocks out on the fells still have it, if you've the arms to dig.",
+        "Six lumps. Pale grey, shines blue when it's wet. Bring them and I'll make you something to keep the cold out."
+      ],
+      "progress": [
+        "Silver shows in the rocks up high, out on the hills and near the mountains. Stand over it and press E."
+      ],
+      "complete": [
+        "Good clean ore. Here, a pendant from the last of my old stock. Wear it next to your skin, it holds the heat.",
+        "And the forge is yours whenever you've the makings. Silver, pelts, hides: I can turn them into something."
+      ],
+      "reward": {
+        "xp": 200,
+        "gold": 60,
+        "items": {
+          "silver_pendant": 1
+        }
+      }
+    },
+    "pelts_for_sella": {
+      "title": "Pelts for Sella",
+      "giver": "sella",
+      "side": true,
+      "after": "chill_from_the_north",
+      "objective": {
+        "type": "collect",
+        "item": "frost_pelt",
+        "count": 5
+      },
+      "text": "Bring Sella five frost pelts from the frost wolves. ({progress}/{count})",
+      "marker": {
+        "places": [
+          "passDen"
+        ],
+        "enemy": "frost_wolf"
+      },
+      "offer": [
+        "Every miner in town needs a new coat, and every coat needs pelts. The wolves have them. You have a sword. I see a business.",
+        "Five frost pelts. Not every wolf gives a good one, so you may have to work for it."
+      ],
+      "progress": [
+        "Frost wolves run in packs on the ridge and up at Frostfang Den. Five good pelts."
+      ],
+      "complete": [
+        "Beautiful. These will make three coats, and you get the first one. Try it on, go on."
+      ],
+      "reward": {
+        "xp": 180,
+        "gold": 50,
+        "items": {
+          "fur_coat": 1
+        }
+      }
+    },
+    "firewood_for_the_hearth": {
+      "title": "Firewood for the Hearth",
+      "giver": "holt",
+      "side": true,
+      "after": "chill_from_the_north",
+      "objective": {
+        "type": "collect",
+        "item": "timber",
+        "count": 8
+      },
+      "text": "Chop eight lots of timber for the Last Hearth's fire. ({progress}/{count})",
+      "offer": [
+        "Four hundred years this fire's been lit, and I'll not be the one to let it go out. But the woodpile's down to splinters.",
+        "Eight lots of timber. There are fallen logs out on the hills, if the snow hasn't buried them. Bring it and you'll never pay for a drink here again. Well. For a few drinks."
+      ],
+      "progress": [
+        "Fallen logs, out in the snow. Stand over one and press E to chop."
+      ],
+      "complete": [
+        "That'll see us through the week. Here, hot cider, on the house. You'll want it out there."
+      ],
+      "reward": {
+        "xp": 120,
+        "gold": 40,
+        "items": {
+          "spiced_cider": 5
+        }
+      }
+    },
+    "ice_on_the_line": {
+      "title": "Ice on the Line",
+      "giver": "tobin",
+      "side": true,
+      "after": "chill_from_the_north",
+      "objective": {
+        "type": "collect",
+        "item": "icefin",
+        "count": 3
+      },
+      "text": "Catch three icefin through the ice of Glassmere for Old Tobin. ({progress}/{count})",
+      "marker": {
+        "places": [
+          "glassmere"
+        ]
+      },
+      "offer": [
+        "When I was a lad we fished Glassmere through the ice every winter. Icefin broth, best thing in the world when your hands are froze.",
+        "My knees won't take the walk now. Catch me three icefin? The old holes are still cut in the ice, far as I know. You'll need a rod."
+      ],
+      "progress": [
+        "Glassmere is north-west, a long walk. Stand by one of the holes in the ice, face it and cast."
+      ],
+      "complete": [
+        "Icefin! Just like my mother used to catch. Here's how she made the broth, and a little something for your trouble."
+      ],
+      "reward": {
+        "xp": 150,
+        "gold": 45,
+        "items": {
+          "icefin_broth": 2
+        }
+      }
+    },
+    "raiders_on_the_road": {
+      "title": "Raiders on the Road",
+      "giver": "edda",
+      "side": true,
+      "after": "wolves_of_the_ridge",
+      "objective": {
+        "type": "kill",
+        "enemy": "frost_raider",
+        "count": 6
+      },
+      "text": "Drive off the frost raiders from their camps west and east of Hearthold. ({progress}/{count})",
+      "marker": {
+        "places": [
+          "raiderCamp",
+          "raiderCampEast"
+        ],
+        "enemy": "frost_raider"
+      },
+      "offer": [
+        "The raiders used to trade with us. Now they wait by the roads and take what they like. I have six guards and a town to keep.",
+        "There is a camp to the west and another to the east. Thin them out. Six should make them think again."
+      ],
+      "progress": [
+        "One camp west of town, one east, both up on the high ground. Six raiders."
+      ],
+      "complete": [
+        "Good. They will think twice before they come down the road again. Take this, and Hearthold's thanks."
+      ],
+      "reward": {
+        "xp": 300,
+        "gold": 110,
+        "items": {
+          "greater_potion": 2
+        }
+      }
+    },
+    "the_old_stag": {
+      "title": "Greyhorn",
+      "giver": "ansel",
+      "side": true,
+      "after": "chill_from_the_north",
+      "objective": {
+        "type": "kill",
+        "enemy": "old_stag",
+        "count": 1
+      },
+      "text": "Hunt down Greyhorn, the great old stag of the western fells. ({progress}/{count})",
+      "marker": {
+        "places": [
+          "rimefall"
+        ],
+        "enemy": "old_stag"
+      },
+      "offer": [
+        "There's a stag out on the western fells, near the mountains. Grey as a ghost, antlers like a dead oak. Greyhorn, I call him.",
+        "Twenty years I've hunted him. He's put two of my dogs in the ground and me in bed for a month. I'm too old now. You're not."
+      ],
+      "progress": [
+        "Greyhorn walks the fells north-west, between Glassmere and Rimefall. He won't run. He'll come for you once you start it."
+      ],
+      "complete": [
+        "You got him. Twenty years... I'll admit I'm half sorry.",
+        "Here. I carved this from one of his old antlers, years back, when he shed them. It's his. Now it's yours."
+      ],
+      "reward": {
+        "xp": 350,
+        "gold": 90,
+        "items": {
+          "greyhorn_charm": 1
+        }
+      }
     }
   }
 }

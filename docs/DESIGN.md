@@ -231,9 +231,11 @@ playable:
   Steamwell Springs, Rimefall (a frozen waterfall with an ice cave dungeon behind it), the Hunters' Lodge (Ansel,
   cooking) and Ridge Watch; deer and stags (wild game: `passive` enemies), a Snowcoat horse herd, six chests and
   Keeper Halden's diary (a second lore page set)
-- [ ] v0.18 Living in the cold: 4-6 Hearthold side quests and a smith, fur gear from pelts and hides, a light
-  cold/warmth mechanic (fires and the hot springs warm you), blizzards, ice fishing on Glassmere, a highland herb and
-  silver ore
+- [x] v0.18 Living in the cold: a cold meter in the highlands (`src/game/cold.ts`: exposure from night and blizzards,
+  warmth from gear and hot drinks, campfires, the springs, Hearthold and indoors warm you; freezing slows you and
+  drains health down to 20%), blizzards, ice fishing through holes on Glassmere (icefin, glass pike), frostbloom and
+  silver ore, Ragna the Hearthold smith (fur and silver gear), Holt's hot drinks, Greyhorn the old stag, and six side
+  quests
 - [ ] v0.19 The Frozen Mine: Hearthold's old silver mine, a dark dungeon with a boss; the middle of Act 2
 - [ ] v0.20 The Rime Spire: the last dungeon and Act 2's final boss, Morwen the Rimecaller; new finale
 - [ ] After Act 2: a depth pass on Ashvale and its surroundings (the owner asked for this), then the Gloomwood

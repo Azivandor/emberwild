@@ -7,6 +7,7 @@ import { equip, unequip, dressCharacter } from '../game/equipment';
 import { RARITY_COLOR, rarityOf, useItem } from '../game/items';
 import { player } from '../game/player';
 import { writeSave } from '../game/save';
+import { warmth } from '../game/cold';
 import { armor, ATTRS, attrs, critChance, maxHp, maxMp, spellPower, state } from '../game/state';
 import { currentWeapon, twoHanded, WEAPON_KINDS, weaponDamage } from '../game/weapons';
 import { $, toast } from './dom';
@@ -58,6 +59,8 @@ export function statLines(it: ItemDef, compare?: ItemDef): HTMLElement[] {
   const line = (text: string, diff = 0) => { const d = el('div', diff > 0 ? 'up' : diff < 0 ? 'down' : '', text); lines.push(d); };
   if (it.damage) line(`Damage ${it.damage[0]}–${it.damage[1]}`, compare?.damage ? it.damage[0] + it.damage[1] - compare.damage[0] - compare.damage[1] : 0);
   if (it.armor) line(`Armour +${it.armor}`, compare ? it.armor - (compare.armor ?? 0) : 0);
+  if (it.warmth) line(`Warmth +${it.warmth}`, compare ? it.warmth - (compare.warmth ?? 0) : 0);
+  if (it.warm) line(`Keeps the cold off for ${Math.round(it.warm / 60)} minutes`, 0);
   if (it.spellPower) line(`Spell power +${Math.round(it.spellPower * 100)}%`);
   for (const [a, v] of Object.entries(it.bonus ?? {})) line(`${ATTR_INFO[a as Attr][0]} ${v > 0 ? '+' : ''}${v}`, v);
   if (it.type === 'tome') { const sp = SPELLS[it.spell!]; line(`Teaches ${sp.name}: ${sp.desc}`); if (state.spells.includes(it.spell!)) line('You already know this spell.', -1); }
@@ -108,7 +111,7 @@ export function renderBag(): void {
   const der = $('derived'); der.replaceChildren();
   const stat = (k: string, v: string) => { const d = el('div', '', k); d.append(el('b', '', v)); der.append(d); };
   stat('Health', String(maxHp())); stat('Mana', String(maxMp()));
-  stat(kind.label + ' damage', String(Math.round(weaponDamage()))); stat('Armour', String(armor()));
+  stat(kind.label + ' damage', String(Math.round(weaponDamage()))); stat('Armour', String(armor())); stat('Warmth', String(warmth()));
   stat('Critical hits', Math.round(critChance() * 100) + '%'); stat('Spell power', '+' + Math.round(spellPower() * 100) + '%');
 
   // bag

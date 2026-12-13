@@ -17,8 +17,15 @@ interface Flicker { flame: THREE.Object3D; light?: THREE.PointLight; base: numbe
 interface ShrineFire { unique: string; mats: THREE.MeshBasicMaterial[]; lights: THREE.PointLight[]; lit: boolean }
 const shrineFires: ShrineFire[] = [];
 const flickers: Flicker[] = [];
+/** Every campfire and hearth outdoors: standing near one warms you (game/cold.ts). */
+export const FIRES: { x: number; z: number }[] = [];
+/** Holes cut in the ice of Glassmere: fish through them (game/fishing.ts). y is the ice surface. */
+export const ICE_HOLES: { x: number; z: number; y: number }[] = [];
+/** The hot spring pools: bathing in one warms and mends you. */
+export const SPRING_POOLS: { x: number; z: number; r: number }[] = [];
 
 function campfire(x: number, z: number, withLight: boolean) {
+  FIRES.push({ x, z });
   const g = new THREE.Group(); g.position.set(x, heightAt(x, z), z);
   for (let i = 0; i < 6; i++) {
     const s = box(0.35, 0.25, 0.3, 0x77736c), a = (i / 6) * Math.PI * 2;
@@ -499,6 +506,17 @@ const BUILDERS: Record<string, (p: PlaceDef, rng: () => number) => void> = {
       const drift = mesh(new THREE.SphereGeometry(1.6 + rng() * 1.6, 8, 5, 0, Math.PI * 2, 0, Math.PI / 2), 0xf2f6f9, { flatShading: true });
       drift.scale.set(1.6, 0.25, 1); drift.rotation.y = rng() * 3; drift.position.set(x, y, z); scene.add(drift);
     }
+    // fishing holes: dark water in a rim of broken ice, each with a stool and a bucket left by the hunters
+    const holeMat = new THREE.MeshStandardMaterial({ color: 0x163646, roughness: 0.05 });
+    for (let i = 0; i < 5; i++) {
+      const a = 0.6 + i * 1.257, d = 9 + (i % 2) * 6, hx = p.x + Math.cos(a) * d, hz = p.z + Math.sin(a) * d;
+      const hole = new THREE.Mesh(new THREE.CircleGeometry(0.75, 14).rotateX(-Math.PI / 2), holeMat); hole.position.set(hx, y + 0.07, hz); scene.add(hole);
+      const rim = mesh(new THREE.TorusGeometry(0.85, 0.16, 5, 14).rotateX(Math.PI / 2), 0xe4f0f6, { flatShading: true }); rim.position.set(hx, y + 0.08, hz); scene.add(rim);
+      const sx = hx + Math.cos(a) * 1.6, sz = hz + Math.sin(a) * 1.6;
+      const stool = box(0.45, 0.4, 0.45, 0x6e5034); stool.position.set(sx, y + 0.24, sz); scene.add(stool);
+      const bucket = mesh(new THREE.CylinderGeometry(0.22, 0.18, 0.34, 8), 0x8a6a48); bucket.position.set(sx + Math.sin(a) * 0.7, y + 0.2, sz - Math.cos(a) * 0.7); scene.add(bucket);
+      ICE_HOLES.push({ x: hx, z: hz, y: y + 0.07 });
+    }
     for (let i = 0; i < 3; i++) {
       const a = rng() * 6.28, d = r * (0.3 + rng() * 0.4);
       place('rock_single_C', p.x + Math.cos(a) * d, p.z + Math.sin(a) * d, rng() * 6.28, 6 + rng() * 4, 0.7, 0.6);
@@ -511,6 +529,7 @@ const BUILDERS: Record<string, (p: PlaceDef, rng: () => number) => void> = {
     const pools: [number, number, number][] = [[0, 0, 5], [7.5, 4, 3], [-6, 5, 2.6], [3, -7, 3.2]];
     for (const [dx, dz, r] of pools) {
       const x = p.x + dx, z = p.z + dz;
+      SPRING_POOLS.push({ x, z, r });
       const rim = mesh(new THREE.CylinderGeometry(r + 0.7, r + 1.1, 0.35, 16), 0x8b8478); rim.position.set(x, y + 0.12, z); scene.add(rim);
       const pool = new THREE.Mesh(new THREE.CircleGeometry(r, 20).rotateX(-Math.PI / 2), water); pool.position.set(x, y + 0.32, z); scene.add(pool);
       for (let i = 0; i < Math.round(r * 2.4); i++) {

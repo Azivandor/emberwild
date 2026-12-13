@@ -222,6 +222,34 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
     check(await g(() => window.__game.craft('roast_venison') && window.__game.state.inventory.roast_venison === 1 && !window.__game.state.inventory.venison), 'Ansel the hunter lets you roast venison');
     await page.keyboard.press('Escape'); await page.waitForTimeout(200);
 
+    // --- v0.18: living in the cold ---
+    const gear0 = await g(() => { const G = window.__game, e = G.state.equipped, was = { head: e.head, armor: e.armor, trinket: e.trinket }; e.head = null; e.armor = null; e.trinket = null; G.cold.drinkT = 0; G.setBlizzard(false); G.cold.level = 60; G.player.pos.set(20, G.heightAt(20, -470), -470); return was; });
+    await page.waitForTimeout(3000);
+    check(await g(() => { const G = window.__game; return G.cold.level > 60 && G.warmth() === 0 && G.cold.source === ''; }), 'out in the snow with no warm clothes, the cold builds');
+    check(await page.isVisible('#coldBar') && /Chilled|Freezing/.test(await page.textContent('#coldText')), 'the cold meter shows on the HUD');
+    check(await g(() => { const G = window.__game, e0 = G.exposure(20, -470); G.setBlizzard(true); const e1 = G.exposure(20, -470); G.setBlizzard(false); return e1 > e0 + 1; }), 'a blizzard makes it much colder');
+    await g(() => { const G = window.__game; G.player.pos.set(84, G.heightAt(84, -285), -285); G.cold.level = 60; });
+    await page.waitForTimeout(2500);
+    check(await g(() => { const G = window.__game; return G.cold.source === 'fire' && G.cold.level < 60; }), "Hearthold's fire warms you up");
+    check(await g(() => { const G = window.__game; G.state.inventory.spiced_cider = 1; const ok = G.useItem('spiced_cider'); return ok && G.cold.drinkT > 0 && G.warmth() >= 2; }), 'hot cider keeps the cold off');
+    check(await g(() => { const G = window.__game; G.cold.drinkT = 0; G.state.equipped.armor = 'fur_coat'; G.state.equipped.head = 'fur_hood'; const w = G.warmth(); return w === 3; }), 'fur clothes are warm');
+    await g(was => { const G = window.__game; Object.assign(G.state.equipped, was); G.cold.level = 0; }, gear0);
+    await g(() => { const G = window.__game; G.state.gold += 50; G.state.inventory.frost_pelt = 1; G.state.inventory.deer_hide = 1; G.talkTo('ragna'); }); await pick('Use the forge');
+    check((await page.textContent('#craftName')) === 'The Hearthold forge' && await g(() => window.__game.craft('fur_hood') && window.__game.state.inventory.fur_hood === 1), 'Ragna the smith makes a fur hood');
+    await page.keyboard.press('Escape'); await page.waitForTimeout(200);
+    await g(() => window.__game.talkTo('ragna')); await pick('Do you need anything'); await pick('I will do it'); await closeDialogs();
+    check(await quest('silver_in_the_stone') === 'active', 'Ragna offers a side quest');
+    await g(() => { const G = window.__game; G.state.inventory.silver_ore = 6; Object.assign(G.state.quests.silver_in_the_stone, { status: 'ready', progress: 6 }); }); await g(() => { const G = window.__game; G.player.pos.set(66, G.heightAt(66, -287), -287); });
+    await talkAll('ragna'); await talkAll('ragna');
+    check(await quest('silver_in_the_stone') === 'done' && await g(() => window.__game.state.inventory.silver_pendant === 1), 'six silver ore win a Hearth pendant');
+    check(await g(() => { const G = window.__game, h = G.ICE_HOLES[0]; G.state.inventory.fishing_rod = 1; G.player.pos.set(h.x + 2.5, G.heightAt(h.x + 2.5, h.z), h.z); const s = G.fishSpot(G.player.pos, -Math.PI / 2);
+      const at = s && s.clone(); let ice = 0, other = 0; for (let k = 0; k < 200; k++) { const f = G.pickFish(at); if (f === 'icefin' || f === 'glass_pike') ice++; else other++; }
+      let lake = 0; for (let k = 0; k < 200; k++) if (['icefin', 'glass_pike'].includes(G.pickFish({ x: -18.5, y: -1.2, z: -72 }))) lake++;
+      return !!s && Math.hypot(s.x - h.x, s.z - h.z) < 0.1 && ice === 200 && other === 0 && lake === 0; }), 'ice fishing: only icefin and glass pike bite through the holes in Glassmere');
+    check(await g(() => { const G = window.__game; for (const q of ['pelts_for_sella', 'firewood_for_the_hearth', 'ice_on_the_line', 'the_old_stag', 'raiders_on_the_road']) if (G.state.quests[q]) return false;
+      const labels = n => { G.talkTo(n); const d = G.state.dialog; const l = (d?.choices ?? []).map(c => c.label).join('|'); G.state.dialog = null; return l; };
+      return labels('sella').includes('Need any more pelts') && labels('tobin').includes('Can I do anything') && labels('ansel').includes('Any hunting work'); }), 'Hearthold folk offer side quests');
+
 
     // --- Treasure: chests, lore pages, the Ember Chronicle ---
     await g(() => { const G = window.__game; G.state.indoors = null; G.player.pos.set(48, G.heightAt(48, -16), -16); });

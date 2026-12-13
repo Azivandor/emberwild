@@ -49,6 +49,8 @@ import { dismount, horseDebug, horseKey, mine, mount, mounted, myHorse, resetHor
 import { preloadModels } from './engine/assets';
 import { modelFiles } from './models/characters';
 import { CLASSES, COURSES, ENEMIES, ITEM_FILES, NPCS, PLACES, RACES } from './data';
+import { cold, exposure, setBlizzard, updateCold, updateWeather, warmth } from './game/cold';
+import { ICE_HOLES } from './world/structures';
 import { race, raceDebug, resetRaces, updateRaces } from './game/races';
 
 let ready = false;
@@ -149,6 +151,8 @@ function loop(): void {
     updateHorses(dt);
     updateRaces(dt);
     updateBuilding(dt, state.time);
+    updateCold(dt);
+    { const m = mapPos(player.pos); updateWeather(dt, !state.indoors && frostAt(m.x, m.z) > 0.5); }
     chunkTimer += dt;
     if (chunkTimer > 0.25) { chunkTimer = 0; const m = mapPos(player.pos); updateChunks(m.x, m.z, 1); updateDiscovery(); }
     saveTimer += dt;
@@ -176,4 +180,4 @@ boot().catch(err => {
 
 // Hooks for automated tests (scripts/smoke.cjs). Not used by the game itself.
 declare global { interface Window { __game: unknown } }
-window.__game = { get ready() { return ready; }, races: { race, debug: raceDebug, COURSES }, horses: { debug: horseDebug, ride, get mine() { return mine; }, dismount, horseKey, mount, mounted, myHorse, riderHorse, rollHorse, startTaming, taming, tameAction, wildNear, syncPaddocks }, motes, setQuality, useItem, frostAt, gloomAt, meadowAt, roadDist, PLACES, fishing, fishSpot, startFishing, stopFishing, fishAction, pickFish, cam, day, state, openBag, closeBag, renderBag, equip, rebuildPlayer, rollLoot, currentWeapon, cast, cooldowns, player, enemies, heightAt, startGame, keys, talkTo, doorAt, useDoor, rooms, openShop, openJournal, openMap, fastTravel, treasureAt, openTreasure, nodeAt, nearestNode, gather, openCraft, craft, openUpdates, closeUpdates, updatesOpen, build, buildTarget, canPlace, placePiece, removePiece, selectPiece, toggleBuild, usableAt, sleep, homePoint, groundAt, choose, writeSave, loadSave, SAVE_VERSION, loadedChunkCount };
+window.__game = { get ready() { return ready; }, cold, setBlizzard, warmth, exposure, ICE_HOLES, races: { race, debug: raceDebug, COURSES }, horses: { debug: horseDebug, ride, get mine() { return mine; }, dismount, horseKey, mount, mounted, myHorse, riderHorse, rollHorse, startTaming, taming, tameAction, wildNear, syncPaddocks }, motes, setQuality, useItem, frostAt, gloomAt, meadowAt, roadDist, PLACES, fishing, fishSpot, startFishing, stopFishing, fishAction, pickFish, cam, day, state, openBag, closeBag, renderBag, equip, rebuildPlayer, rollLoot, currentWeapon, cast, cooldowns, player, enemies, heightAt, startGame, keys, talkTo, doorAt, useDoor, rooms, openShop, openJournal, openMap, fastTravel, treasureAt, openTreasure, nodeAt, nearestNode, gather, openCraft, craft, openUpdates, closeUpdates, updatesOpen, build, buildTarget, canPlace, placePiece, removePiece, selectPiece, toggleBuild, usableAt, sleep, homePoint, groundAt, choose, writeSave, loadSave, SAVE_VERSION, loadedChunkCount };

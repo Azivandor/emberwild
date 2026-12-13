@@ -12,6 +12,7 @@ import { horseNear, mounted, taming, wildNear } from '../game/horses';
 import { trackedQuest } from '../game/quests';
 import { CLASSES, ITEMS, RACES } from '../data';
 import { currentWeapon } from '../game/weapons';
+import { cold, exposure, warmth } from '../game/cold';
 import { itemCount, maxHp, maxMp, state, xpNeed } from '../game/state';
 import { $, updateToast } from './dom';
 
@@ -57,7 +58,22 @@ export function updateHUD(dt: number): void {
     slot.classList.toggle('empty', !sp || state.mp < sp.mana);
     (slot.querySelector('.cd') as HTMLElement).style.height = sp ? ((cooldowns[id!] ?? 0) / sp.cooldown) * 100 + '%' : '0';
   }
-  const buffs = Object.entries(state.buffs).map(([id, t]) => `${SPELLS[id].icon} ${Math.ceil(t)}s`).join('|');
+  // the cold meter shows in the highlands, or while you still have a chill on you
+  {
+    const exp = exposure(player.pos.x, player.pos.z), show = exp > 0 || cold.level > 0.5;
+    const text = !show ? '' : cold.source && cold.level > 0.5 ? `Warming up${cold.source === 'fire' ? ' by the fire' : cold.source === 'springs' ? ' in the springs' : ''}`
+      : cold.level >= 100 ? 'Freezing!' : cold.level >= 50 ? 'Chilled' : warmth() >= exp ? 'Warm enough' : 'Cold';
+    const cb = $('coldBar'), ck = `${show}|${Math.round(cold.level)}|${text}`;
+    if (cb.dataset.k !== ck) {
+      cb.dataset.k = ck;
+      cb.classList.toggle('hidden', !show);
+      cb.classList.toggle('warming', !!cold.source && cold.level > 0.5);
+      cb.classList.toggle('freezing', cold.level >= 100);
+      $('coldFill').style.width = cold.level + '%';
+      $('coldText').textContent = `❄ ${text}`;
+    }
+  }
+  const buffs = [...Object.entries(state.buffs).map(([id, t]) => `${SPELLS[id].icon} ${Math.ceil(t)}s`), ...(cold.drinkT > 0 ? [`☕ ${Math.ceil(cold.drinkT)}s`] : [])].join('|');
   const bEl = $('buffs');
   if (bEl.dataset.k !== buffs) {
     bEl.dataset.k = buffs;

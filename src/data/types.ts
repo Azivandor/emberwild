@@ -105,8 +105,12 @@ export interface ItemDef {
   /** Weapons */
   kind?: WeaponKind;
   damage?: [number, number];
+  /** Consumables: a hot drink, warm against the highland cold for this many seconds. */
+  warm?: number;
   /** Equipment */
   armor?: number;
+  /** Keeps out the highland cold (game/cold.ts): fur clothes 1-2. */
+  warmth?: number;
   bonus?: Partial<Attrs>;
   /** Extra spell damage, 0.25 = +25%. */
   spellPower?: number;
@@ -154,6 +158,8 @@ export interface FishDef {
   deep?: boolean;
   night?: boolean;
   gloom?: boolean;
+  /** Only through a hole in the ice (Glassmere), and those holes give nothing else. */
+  ice?: boolean;
 }
 export interface FishingFile {
   /** Seconds before a bite: [min, max]. */

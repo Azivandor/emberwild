@@ -3,7 +3,8 @@
     "alchemy": { "name": "Alchemy", "greeting": "Herbs from the meadows, a little patience, and a clean pot." },
     "workbench": { "name": "Your workbench", "greeting": "Your own tools and your own bench: everything you know how to make." },
     "cooking": { "name": "Cooking", "greeting": "A fire, a pan, and whatever you pulled out of the water." },
-    "smithing": { "name": "Smithing", "greeting": "Bring me the stuff and I'll put it on the anvil. Small fee for the coal." }
+    "smithing": { "name": "Smithing", "greeting": "Bring me the stuff and I'll put it on the anvil. Small fee for the coal." },
+    "hearthforge": { "name": "The Hearthold forge", "greeting": "Silver from the rocks, fur off the wolves. Everything up here is for keeping warm or keeping alive." }
   },
   "recipes": {
     "potion":            { "station": "alchemy",  "needs": { "redcap": 2 } },
@@ -27,6 +28,13 @@
     "eel_skewer":        { "station": "cooking",  "needs": { "gloom_eel": 1, "redcap": 1 } },
     "anglers_stew":      { "station": "cooking",  "needs": { "silverfin": 2, "reed_pike": 1, "redcap": 1 } },
     "roast_venison":     { "station": "cooking",  "needs": { "venison": 1 } },
-    "venison_stew":      { "station": "cooking",  "needs": { "venison": 2, "redcap": 1 } }
+    "venison_stew":      { "station": "cooking",  "needs": { "venison": 2, "redcap": 1 } },
+    "frostbloom_tea":    { "station": "cooking",  "needs": { "frostbloom": 1 } },
+    "icefin_broth":      { "station": "cooking",  "needs": { "icefin": 1, "frostbloom": 1 } },
+    "glass_pike_supper": { "station": "cooking",  "needs": { "glass_pike": 1, "venison": 1 } },
+    "fur_hood":          { "station": "hearthforge", "needs": { "frost_pelt": 1, "deer_hide": 1 }, "gold": 10 },
+    "fur_coat":          { "station": "hearthforge", "needs": { "frost_pelt": 3, "deer_hide": 2 }, "gold": 30 },
+    "silver_sword":      { "station": "hearthforge", "needs": { "silver_ore": 5, "timber": 1 }, "gold": 60 },
+    "silver_pendant":    { "station": "hearthforge", "needs": { "silver_ore": 3, "frostbloom": 2 }, "gold": 40 }
   }
 }

@@ -513,5 +513,27 @@
       "Knife",
       "Throwable"
     ]
+  },
+  "old_stag": {
+    "file": "quaternius/Stag.glb",
+    "profile": "deer",
+    "scale": 0.72,
+    "tint": "#cfcac2"
+  },
+  "npc_ragna": {
+    "file": "kaykit/Barbarian.glb",
+    "clips": "kaykit/anims.glb",
+    "profile": "kaykit",
+    "scale": 0.9,
+    "tint": "#e6d2c0",
+    "hide": [
+      "1H_Axe_Offhand",
+      "Barbarian_Round_Shield",
+      "1H_Axe",
+      "2H_Axe",
+      "Mug",
+      "Barbarian_Hat",
+      "Barbarian_Cape"
+    ]
   }
 }

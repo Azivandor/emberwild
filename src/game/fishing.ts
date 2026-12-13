@@ -5,6 +5,7 @@ import { scene } from '../engine/renderer';
 import { day } from '../engine/sky';
 import { $, floatText, toast } from '../ui/dom';
 import { gloomAt, heightAt, WATER } from '../world/terrain';
+import { ICE_HOLES } from '../world/structures';
 import { spawnBurst } from './effects';
 import { keys } from './keys';
 import { player, playerAction } from './player';
@@ -48,6 +49,11 @@ export function fishSpot(p: THREE.Vector3, facing: number): THREE.Vector3 | null
   for (let d = 2.5; d <= 7.5; d += 1) {
     const x = p.x + sx * d, z = p.z + sz * d;
     if (heightAt(x, z) < WATER - MIN_DEPTH) return new THREE.Vector3(x, WATER, z);
+  }
+  // a hole in the ice, close by and in front
+  for (const h of ICE_HOLES) {
+    const dx = h.x - p.x, dz = h.z - p.z, d = Math.hypot(dx, dz);
+    if (d > 0.9 && d < 4 && (dx * sx + dz * sz) / d > 0.5) return new THREE.Vector3(h.x, h.y, h.z);
   }
   return null;
 }
@@ -161,8 +167,9 @@ function newWait(): void {
 
 /** Which fish bites here and now. */
 export function pickFish(at: THREE.Vector3): string {
+  const ice = ICE_HOLES.some(h => Math.hypot(h.x - at.x, h.z - at.z) < 0.5);
   const deep = WATER - heightAt(at.x, at.z) > 2.5, night = day.night > 0.5, gloom = gloomAt(at.x, at.z) > 0.4;
-  const ok = Object.entries(FISHING.fish).filter(([, f]) => (!f.deep || deep) && (!f.night || night) && (!f.gloom || gloom));
+  const ok = Object.entries(FISHING.fish).filter(([, f]) => !!f.ice === ice && (!f.deep || deep) && (!f.night || night) && (!f.gloom || gloom));
   let w = Math.random() * ok.reduce((s, [, f]) => s + f.weight, 0);
   for (const [id, f] of ok) { w -= f.weight; if (w <= 0) return id; }
   return ok[0][0];
@@ -245,7 +252,7 @@ export function updateFishing(dt: number, time: number): void {
   }
   aimRod(fishing.phase === 'wait' ? 1.15 + Math.sin(time * 0.7) * 0.03 : fishing.phase === 'bite' ? 0.8 : 0.55 + Math.sin(fishing.t * 14) * 0.08);
   float.position.set(b.x, b.y + dip, b.z);
-  ring.position.set(b.x, WATER + 0.02, b.z);
+  ring.position.set(b.x, b.y + 0.02, b.z);
   const rk = (time * 0.8) % 1;
   ring.scale.setScalar(0.6 + rk * 2.2);
   (ring.material as THREE.MeshBasicMaterial).opacity = (1 - rk) * (fishing.phase === 'wait' ? 0.25 : 0.6);

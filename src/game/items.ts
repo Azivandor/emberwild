@@ -11,6 +11,7 @@ import { spawnBurst } from './effects';
 import { player, playerAction } from './player';
 import { itemFound } from './quests';
 import { writeSave } from './save';
+import { drinkWarm } from './cold';
 import { addItem, itemCount, maxHp, maxMp, removeItem, state } from './state';
 
 export const RARITY_COLOR: Record<Rarity, string> = { common: '#e8e2d4', uncommon: '#6fdc6a', rare: '#5ab0ff', epic: '#c47dff' };
@@ -22,10 +23,15 @@ export function useItem(id: string): boolean {
   if (!def || def.type !== 'consumable' || player.dead || state.dialog) return false;
   if (itemCount(id) <= 0) { SFX.nope(); toast('', `No ${def.name.toLowerCase()}s left.`, 1); return false; }
   const at = player.pos.clone().setY(player.pos.y + 2.4);
-  if (!def.heal && !def.mana) return false;
+  if (!def.heal && !def.mana && !def.warm) return false;
   const needHp = !!def.heal && state.hp < maxHp(), needMp = !!def.mana && state.mp < maxMp();
-  if (!needHp && !needMp) { toast('', def.heal ? 'Already at full health.' : 'Already at full mana.', 1); return false; }
-  if (def.heal) {
+  if (def.warm) {
+    drinkWarm(def.warm);
+    floatText(at, '☕ warm', 'heal');
+    spawnBurst(player.pos.clone().setY(player.pos.y + 1), 0xffb070, 1.4, 0.4);
+    if (def.heal) state.hp = Math.min(maxHp(), state.hp + def.heal);
+  } else if (!needHp && !needMp) { toast('', def.heal ? 'Already at full health.' : 'Already at full mana.', 1); return false; }
+  if (def.heal && !def.warm) {
     const heal = Math.min(maxHp() - state.hp, def.heal);
     state.hp += heal;
     if (heal > 0) floatText(at, '+' + heal, 'heal');

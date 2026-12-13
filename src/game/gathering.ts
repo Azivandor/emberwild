@@ -5,7 +5,7 @@ import { GATHERING, ITEMS, PLACES } from '../data';
 import type { NodeDef } from '../data/types';
 import { toast } from '../ui/dom';
 import { resolveCollisions } from '../world/collision';
-import { WATER, inBounds, gloomAt, heightAt, nearPlace, normalAt, roadDist, trackDist } from '../world/terrain';
+import { WATER, inBounds, frostAt, gloomAt, heightAt, nearPlace, normalAt, roadDist, trackDist } from '../world/terrain';
 import { playerAction } from './player';
 import { itemFound } from './quests';
 import { writeSave } from './save';
@@ -83,13 +83,19 @@ function nodeMesh(def: NodeDef, rng: () => number): THREE.Group {
 }
 
 // ---- Placement ----
-/** What grows here: crystals around the Shardfall, ore on high ground, moonpetal on hills and in the Gloomwood, redcap in meadows. */
+/** What grows here: crystals around the Shardfall, ore on high ground, moonpetal on hills and in the Gloomwood, redcap in meadows; silver and frostbloom in the highlands. */
 function kindAt(x: number, z: number, h: number, rng: () => number): string | null {
   const sf = PLACES.shardfall;
   if (sf && Math.hypot(x - sf.x, z - sf.z) < 24) return rng() < 0.7 ? 'crystal' : 'iron';
   if (nearPlace(x, z, 1.05) || roadDist(x, z) < 3 || trackDist(x, z) < 4) return null;
   const slope = 1 - normalAt(x, z, new THREE.Vector3()).y, g = gloomAt(x, z);
   const roll = rng();
+  // the Frozen Highlands: silver in the rocks, frostbloom in the snow
+  if (frostAt(x, z) > 0.5) {
+    if (slope > 0.2 && h <= 9) return null;
+    if (h > 12 || slope > 0.12) return roll < 0.3 ? 'silver' : roll < 0.45 ? 'iron' : roll < 0.7 ? 'boulder' : 'frostbloom';
+    return roll < 0.25 ? 'log' : roll < 0.35 ? 'boulder' : roll < 0.9 ? 'frostbloom' : 'silver';
+  }
   if (h > 9 || slope > 0.12) return roll < 0.4 ? 'iron' : roll < 0.7 ? 'boulder' : 'moonpetal';
   if (slope > 0.2) return null;
   if (roll < 0.3) return 'log';

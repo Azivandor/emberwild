@@ -14,6 +14,11 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0e1116; fon
 .bar span { position: absolute; inset: 0; font: 11px/16px system-ui, sans-serif; text-align: center; text-shadow: 0 1px 2px #000; }
 .bar.hp .fill { background: linear-gradient(180deg, #e2574c, #a3261d); }
 .bar.mp .fill { background: linear-gradient(180deg, #5d8ff0, #2c4fb0); }
+.bar.cold .fill { background: linear-gradient(180deg, #e6f4ff, #8fbde0); transition: width .4s linear; }
+.bar.cold.warming .fill { background: linear-gradient(180deg, #ffd9a8, #e08a4a); }
+.bar.cold.freezing { animation: freezePulse 1s ease-in-out infinite; }
+.bar.cold span { color: #10243a; text-shadow: 0 1px 1px rgba(255,255,255,.6); }
+@keyframes freezePulse { 50% { border-color: #9fd8ff; box-shadow: 0 0 6px #9fd8ff; } }
 .bar.xp { height: 6px; }
 .bar.xp .fill { background: linear-gradient(90deg, #c9a227, #f3d36b); }
 .gold { font: 13px system-ui, sans-serif; color: #f1d48a; margin-top: 2px; }

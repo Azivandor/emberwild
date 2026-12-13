@@ -16,6 +16,7 @@ import { homePoint } from './building';
 import { CLASSES, PLACES, RACES } from '../data';
 import { dressCharacter } from './equipment';
 import { damageTaken, maxHp, maxMp, state } from './state';
+import { coldSpeed } from './cold';
 import { riderHorse, rideStep, taming } from './horses';
 
 export const SPAWN_POINT = { x: 2, z: 9 };
@@ -146,7 +147,7 @@ export function updatePlayer(dt: number): void {
     regenerate(dt);
     return;
   }
-  let speed = sprinting ? 10 : 6.2;
+  let speed = (sprinting ? 10 : 6.2) * coldSpeed();
   if (player.attackT >= 0 || player.castT >= 0) speed *= 0.35;
   if (il > 0) {
     ix /= il; iz /= il;

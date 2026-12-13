@@ -486,6 +486,10 @@
           "Frost wolves, bigger than any wolf has a right to be. Raiders from the high camps, who used to trade with us and now only take.",
           "And snowmaws. Great white brutes that pound the ground before they charge. When the snow round one starts to glow, get clear."
         ]
+      },
+      {
+        "label": "Is there more I can do?",
+        "quest": "raiders_on_the_road"
       }
     ]
   },
@@ -505,11 +509,19 @@
         "rest": 20
       },
       {
+        "label": "Something hot to drink",
+        "shop": "lodge"
+      },
+      {
         "label": "Any news?",
         "say": [
           "The mine's shut. Has been since the spring, when the deep crews came up white as ghosts and wouldn't say what they'd found down there.",
           "Tobin was one of them. Old fool sits by the gate all day staring at the mountain. Ask him, if you've the patience."
         ]
+      },
+      {
+        "label": "Anything I can do?",
+        "quest": "firewood_for_the_hearth"
       }
     ]
   },
@@ -533,6 +545,10 @@
           "Frost pelts? Always. Bring them to me and I'll pay fair, which is more than the raiders will.",
           "When the smith's hammer is warm again, he'll want them too. Good fur makes good armour up here."
         ]
+      },
+      {
+        "label": "Need any more pelts?",
+        "quest": "pelts_for_sella"
       }
     ]
   },
@@ -560,6 +576,10 @@
           "Up the mountain road, north and west of town. The warden's had the gate barred. She'll unbar it when she's someone daft enough to go in.",
           "That'll be you, by the look of you."
         ]
+      },
+      {
+        "label": "Can I do anything for you?",
+        "quest": "ice_on_the_line"
       }
     ]
   },
@@ -597,6 +617,44 @@
         "label": "Any white horses about?",
         "say": [
           "Aye, a herd of snow-coated ones, out on the high fells north-east of the temple. Pale as the drifts. You'll see them when they move."
+        ]
+      },
+      {
+        "label": "Any hunting work?",
+        "quest": "the_old_stag"
+      }
+    ]
+  },
+  "ragna": {
+    "name": "Ragna the Smith",
+    "model": "npc_ragna",
+    "x": 66.5,
+    "z": -289,
+    "facing": 1.27,
+    "idle": [
+      "Mind the sparks. And the anvil. And me."
+    ],
+    "menu": [
+      {
+        "label": "Use the forge",
+        "craft": "hearthforge"
+      },
+      {
+        "label": "Do you need anything?",
+        "quest": "silver_in_the_stone"
+      },
+      {
+        "label": "How do I keep warm out there?",
+        "say": [
+          "Fur. Fur on your head, fur on your back. A frost wolf pelt and a deer hide make a hood; three pelts and two hides make a coat that'll see you through anything short of a blizzard.",
+          "Stand by a fire when you can. Drink something hot: Holt's cider, or frostbloom tea if you can find the flowers. And if you're out in a blizzard with no fur on, don't be brave. Be quick."
+        ]
+      },
+      {
+        "label": "Tell me about the silver",
+        "say": [
+          "Hearthsilver, we call it. Pale, and it holds warmth like nothing else. The mine was full of it, before.",
+          "There's still plenty in the rocks out on the fells, if you look. I can work it into a blade that'll put a wolf down in two cuts."
         ]
       }
     ]

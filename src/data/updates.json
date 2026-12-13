@@ -1,5 +1,49 @@
 [
   {
+    "version": "0.18",
+    "title": "Living in the cold",
+    "intro": "The Frozen Highlands are cold now, properly cold. Dress warm, find a fire, and the people of Hearthold have work for you.",
+    "sections": [
+      {
+        "heading": "The cold",
+        "items": [
+          "Up in the highlands a **cold meter** appears under your mana. It fills slowly out in the snow, faster at night.",
+          "When it gets high you're **Chilled**; when it's full you're **Freezing**: you move slower and lose health (it won't kill you, but it hurts).",
+          "Warm up by any **campfire**, in the **Steamwell Springs** (they heal you too), indoors, or in the streets of Hearthold.",
+          "Warm clothes help: gear with **Warmth** slows the cold down. Fur and hides are what you want.",
+          "**Hot drinks** keep the cold off for a few minutes. Holt at the inn sells spiced cider."
+        ]
+      },
+      {
+        "heading": "Blizzards",
+        "items": [
+          "Now and then a **blizzard** sweeps over the highlands: thick snow, wind, and you can barely see. It gets cold fast. Find shelter or ride it out."
+        ]
+      },
+      {
+        "heading": "Ragna the smith",
+        "items": [
+          "Hearthold has a smith now. **Ragna** works the forge by the blacksmith's and makes **fur hoods and coats** from pelts and hides, plus a **silver sword** and a **silver pendant**."
+        ]
+      },
+      {
+        "heading": "New things to gather and catch",
+        "items": [
+          "**Frostbloom**: a pale flower that grows in the snow. Brew it into a warming tea.",
+          "**Silver ore** in the highland rocks.",
+          "**Ice fishing**: there are holes cut in the ice on Glassmere. Fish through them for **icefin** and, at night, the rare **glass pike**. Cook them for hot meals that also warm you."
+        ]
+      },
+      {
+        "heading": "Six new side quests",
+        "items": [
+          "Ragna, Sella, Holt, Old Tobin and Warden Edda all have work for you once you've reached Hearthold.",
+          "Ansel the hunter asks you to bring down **Greyhorn**, an old stag who's been fighting off hunters for years. He's tough. The reward is worth it."
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.17",
     "title": "The Far North",
     "intro": "The Frozen Highlands are much bigger now. The world goes a long way further north, and there's a lot more to find up there.",

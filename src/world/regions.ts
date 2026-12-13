@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { hemi, scene, sun } from '../engine/renderer';
+import { cold } from '../game/cold';
 import { state } from '../game/state';
 import { frostAt, gloomAt, heightAt } from './terrain';
 
@@ -40,26 +41,31 @@ const snow = new THREE.Points(flakeGeo, flakeMat);
 snow.frustumCulled = false;
 scene.add(snow);
 export const frostLevel = () => f;
+let windX = 0;
 
 function applyFrost(x: number, z: number, dt: number): void {
   const target = state.indoors ? 0 : frostAt(x, z);
   f += (target - f) * Math.min(1, dt * 1.2);
   snow.visible = f > 0.02;
   if (!snow.visible) return;
+  // a blizzard: the world closes in to a white blur, and the snow races sideways on the wind
+  const b = cold.blizzard * f;
   const fog = scene.fog as THREE.Fog;
-  fog.near *= 1 - f * 0.45;
-  fog.far *= 1 - f * 0.3;
-  fog.color.lerp(FROST_FOG, f * 0.55);
-  sun.intensity *= 1 - f * 0.12;
+  fog.near *= (1 - f * 0.45) * (1 - b * 0.85);
+  fog.far *= (1 - f * 0.3) * (1 - b * 0.7);
+  fog.color.lerp(FROST_FOG, f * 0.55 + b * 0.35);
+  sun.intensity *= (1 - f * 0.12) * (1 - b * 0.4);
   hemi.color.lerp(FROST_SKY, f * 0.4);
   flakeMat.opacity = f * 0.9;
-  const t = state.time, h = SNOW_BOX / 2, base = heightAt(x, z) - 4;
+  flakeMat.size = 0.14 + b * 0.1;
+  const t = state.time, h = SNOW_BOX / 2, base = heightAt(x, z) - 4, wind = 0.7 + b * 9;
+  windX += dt * wind; // wind carries the whole pattern; kept as a sum so it doesn't jump when the wind changes
   for (let i = 0; i < FLAKES; i++) {
     const s = flakeSeed[i];
     // each flake falls and drifts; the pattern wraps around the player so it never runs out
-    let fx = s.x + Math.sin(t * 0.6 + s.w) * 0.8 + t * 0.7 - x, fz = s.z + Math.cos(t * 0.5 + s.w) * 0.8 - z;
+    let fx = s.x + Math.sin(t * 0.6 + s.w) * 0.8 + windX - x, fz = s.z + Math.cos(t * 0.5 + s.w) * 0.8 - z;
     fx = ((fx % SNOW_BOX) + SNOW_BOX) % SNOW_BOX - h; fz = ((fz % SNOW_BOX) + SNOW_BOX) % SNOW_BOX - h;
-    const fy = SNOW_TOP - (((s.y + t * s.v) % SNOW_TOP) + SNOW_TOP) % SNOW_TOP;
+    const fy = SNOW_TOP - (((s.y + t * s.v * (1 + b)) % SNOW_TOP) + SNOW_TOP) % SNOW_TOP;
     flakePos[i * 3] = x + fx; flakePos[i * 3 + 1] = base + fy; flakePos[i * 3 + 2] = z + fz;
   }
   flakeGeo.attributes.position.needsUpdate = true;

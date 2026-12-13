@@ -75,6 +75,8 @@
       "potion",
       "mana_potion",
       "greater_potion",
+      "fur_hood",
+      "spiced_cider",
       "snowmaw_hood",
       "highland_mail",
       "rimebite_axe",
@@ -84,6 +86,17 @@
       "timber",
       "stone",
       "fishing_rod"
+    ]
+  },
+  "lodge": {
+    "name": "The Last Hearth",
+    "greeting": "Something hot? You look like you need it.",
+    "stock": [
+      "spiced_cider",
+      "frostbloom_tea",
+      "roast_venison",
+      "venison_stew",
+      "potion"
     ]
   }
 }
