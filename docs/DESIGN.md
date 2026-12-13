@@ -118,6 +118,17 @@ one. The first three win gold, the first win on a course gives a rosette (a trin
 saved per course (`state.courses`, save version 10). Getting off, straying far from the course or running out of time
 ends the race.
 
+Phase 8 started in v0.16 with the Frozen Highlands. `frostAt()` in `terrain.ts` is 0 in the south and 1 north of a
+ridge (about z -215, wandering with x); `highlandLift()` raises the ridge (lower at the pass, x 104) and a plateau behind
+it. In the highlands the ground is snow (town squares and roads show as trodden earth), pines use snow-dusted copies of
+their materials, there is no grass, lakes are cold slate with drifting ice floes (a second channel in the water depth
+texture), and `regions.ts` adds pale fog, colder light and falling snow around the player. Hearthold (kind `hold`, blue
+KayKit buildings, the Last Hearth lodge interior) sits just past the pass, joined to the ruins by a road. New monsters:
+frost wolves (tinted Quaternius wolf), snowmaws (white yeti, slam), rime slimes, frost raiders (goblin body plan, spear)
+at two camps, plus Frostfang Den. The main story continues from the Hollow Flame: `catchUpQuests()` starts a finished
+quest's new `next` when an older save is loaded, and the journal's "free roam" text uses the latest finale. Act 2 so
+far ends after Wolves of the Ridge. Nothing new is saved, so the save version stays 10.
+
 Phase 1 (foundation) is done: TypeScript modules, content in JSON data files, chunk streaming, versioned saves,
 and an automated smoke test.
 
@@ -201,6 +212,26 @@ Each phase should leave the game playable.
 - [x] Horses: wild herds, taming, riding, coats and star stats, stables near Ashvale and Fernhold (v0.14)
 - [x] Horse races at both stables, with rival riders, prizes, rosettes and best times (v0.15)
 - [ ] More activities (ideas: a fish collection log, card or dice game at the tavern, archery contest)
+
+### Phase 8: Act 2, the Frozen Highlands
+
+A new region across the north of the map (z below about -215), behind a ridge of hills crossed by a pass north of the
+old ruins. Snow on the ground, pines only, pale fog, falling snow, colder light. Built in three releases so each one is
+playable:
+
+- [x] v0.16 The land: raised snowy plateau and ridge, the pass road from the ruins, the region look (fog, snowfall),
+  Hearthold (a blue-roofed mining town with an inn, a fast-travel stop), new monsters in the wild (frost wolves, snowmaws,
+  rime slimes, frost raiders), and the first two quests of Act 2
+- [ ] v0.17 The Frozen Mine: Hearthold's old silver mine, a dark dungeon with a boss; the middle of Act 2; Hearthold
+  side quests; warm fur gear
+- [ ] v0.18 The Rime Spire: the last dungeon and Act 2's final boss, Morwen the Rimecaller; new finale
+
+Act 2 story (draft): after Vael falls, snow starts falling in summer. Iselde suspects Vael did not wake on its own: someone
+wanted the Ember shrines cold. The trail leads to Hearthold, a mining town cut off by wolves and storms. Its warden asks
+for help clearing the pass, then reopening the mine, where the miners dug into something frozen. Morwen the Rimecaller,
+a frost sorceress, woke Vael to put out the last warm fire, so that the cold under the mountains could spread south.
+Quests (main): A Chill from the North (talk), Wolves of the Ridge (kill), Cold Iron (collect from the mine's creatures),
+The Deep Mine (mine boss), The Rimecaller's Trail (find her notes), The Rime Spire (final boss).
 
 ## Known risks
 

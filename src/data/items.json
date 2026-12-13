@@ -150,5 +150,12 @@
   "eel_skewer": { "name": "Eel skewer", "type": "consumable", "food": true, "icon": "🍡", "heal": 80, "mana": 40, "value": 30, "desc": "Restores 80 health and 40 mana." },
   "anglers_stew": { "name": "Angler's stew", "type": "consumable", "food": true, "icon": "🍲", "heal": 150, "value": 24, "desc": "Restores 150 health." },
   "rosette_meadow": { "name": "Meadow Run rosette", "type": "trinket", "icon": "🏅", "bonus": { "dex": 1, "vit": 1 }, "rarity": "uncommon", "value": 30, "desc": "Blue ribbon for winning the Meadow Run at Ashvale." },
-  "rosette_fernhold": { "name": "Fernhold Chase rosette", "type": "trinket", "icon": "🏆", "bonus": { "dex": 2, "vit": 2 }, "rarity": "rare", "value": 90, "desc": "Gold ribbon for winning the Fernhold Chase: two laps against the best riders in the west." }
+  "rosette_fernhold": { "name": "Fernhold Chase rosette", "type": "trinket", "icon": "🏆", "bonus": { "dex": 2, "vit": 2 }, "rarity": "rare", "value": 90, "desc": "Gold ribbon for winning the Fernhold Chase: two laps against the best riders in the west." },
+  "frost_pelt": {"name": "Frost pelt", "type": "material", "icon": "🐺", "value": 8, "desc": "Thick white fur from a frost wolf. Warm, and much prized in Hearthold."},
+  "rime_gel": {"name": "Rime gel", "type": "material", "icon": "🧊", "value": 6, "desc": "Jelly from a rime slime, cold enough to sting your fingers."},
+  "snowmaw_fang": {"name": "Snowmaw fang", "type": "material", "icon": "🦷", "value": 20, "desc": "A tusk as long as your hand. Smiths can work it like bone steel."},
+  "rimebite_axe": {"name": "Rimebite axe", "type": "weapon", "kind": "heavy", "icon": "🪓", "damage": [28, 36], "rarity": "rare", "value": 220, "bonus": {"str": 3}, "model": {"file": "kaykit/Barbarian.glb", "node": "2H_Axe", "tint": "#bfe6ff"}},
+  "snowmaw_hood": {"name": "Snowmaw hood", "type": "head", "icon": "🐻‍❄️", "armor": 4, "bonus": {"vit": 2}, "rarity": "uncommon", "value": 70, "model": {"file": "kaykit/Barbarian.glb", "node": "Barbarian_Hat", "tint": "#eef4ff"}},
+  "highland_mail": {"name": "Highland mail", "type": "armor", "icon": "🧥", "armor": 15, "bonus": {"vit": 2, "str": 1}, "rarity": "rare", "value": 260, "look": {"file": "kaykit/Knight.glb", "tint": "#bcd2e8"}},
+  "frostfang_charm": {"name": "Frostfang charm", "type": "trinket", "icon": "❄️", "bonus": {"dex": 3, "vit": 1}, "rarity": "rare", "value": 120, "desc": "A frost wolf's fang on a braided cord. Cold to the touch, always."}
 }

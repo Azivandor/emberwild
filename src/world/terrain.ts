@@ -21,6 +21,29 @@ export function gloomAt(x: number, z: number): number {
   return g;
 }
 
+/**
+ * The Frozen Highlands: the north of the map, behind a ridge of hills with a pass north of the old ruins.
+ * The edge wanders a little with x. 0 south of it, rising to 1 a little way north of the ridge.
+ */
+const FROST_EDGE = -215, PASS_X = 104;
+const frostEdge = (x: number) => FROST_EDGE + fbm(x * 0.008 + 9, 3.1) * 30;
+const EDGE_WOBBLE = 30; // fbm stays within about +-1, so the edge stays within FROST_EDGE +- 30
+export function frostAt(x: number, z: number): number {
+  if (z > FROST_EDGE + EDGE_WOBBLE + 6) return 0; // quick answers far from the edge
+  if (z < FROST_EDGE - EDGE_WOBBLE - 30) return 1;
+  const e = frostEdge(x);
+  return 1 - smooth(e - 30, e + 6, z);
+}
+/** Extra height in the north: the ridge along the edge (lower at the pass) and the plateau behind it. */
+function highlandLift(x: number, z: number): number {
+  if (z > FROST_EDGE + EDGE_WOBBLE + 60) return 0; // the south: nothing to add (heightAt is called a lot)
+  const e = frostEdge(x), f = frostAt(x, z);
+  if (z > e + 60) return 0;
+  const along = (z - e) / 16, pass = Math.exp(-(((x - PASS_X) / 22) ** 2));
+  const ridge = Math.exp(-along * along) * (11 + fbm(x * 0.03, 7.7) * 6) * (1 - pass * 0.85);
+  return ridge + f * (8 + fbm(x * 0.022 - 5, z * 0.022 + 11) * 7);
+}
+
 /** Dirt roads between places: straight segments. */
 const SEGMENTS = ROADS.flatMap(r => r.points.slice(1).map((b, i) => {
   const a = r.points[i], dx = b[0] - a[0], dz = b[1] - a[1];
@@ -58,6 +81,7 @@ function rawHeight(x: number, z: number): number {
   let h = fbm(x * 0.012, z * 0.012) * 16 + fbm(x * 0.045, z * 0.045) * 2.5 + 3;
   const e = Math.max(Math.abs(x), Math.abs(z));
   h += Math.pow(Math.max(0, e - HALF * 0.86), 1.6) * 0.15; // mountains at the edge of the world
+  h += highlandLift(x, z);
   return h;
 }
 
@@ -93,15 +117,19 @@ const rock = new THREE.Color().setRGB(0.47, 0.45, 0.42, THREE.SRGBColorSpace);
 const snow = new THREE.Color().setRGB(0.93, 0.95, 0.97, THREE.SRGBColorSpace);
 const dirt = new THREE.Color().setRGB(0.55, 0.42, 0.28, THREE.SRGBColorSpace);
 const moss = new THREE.Color().setRGB(0.25, 0.34, 0.27, THREE.SRGBColorSpace);
+const ice = new THREE.Color().setRGB(0.72, 0.84, 0.9, THREE.SRGBColorSpace);
 const track = new THREE.Color().setRGB(0.5, 0.45, 0.28, THREE.SRGBColorSpace);
 const road = new THREE.Color().setRGB(0.6, 0.48, 0.32, THREE.SRGBColorSpace);
 
 export function terrainColor(x: number, y: number, z: number, ny: number, c: THREE.Color): THREE.Color {
   const n = fbm(x * 0.05 + 100, z * 0.05);
   c.setRGB(0.36 + n * 0.06, 0.56 + n * 0.1, 0.24 + n * 0.03, THREE.SRGBColorSpace);
+  // snow first, so town squares and roads show as trodden ground on top of it
+  const fr = frostAt(x, z);
+  if (fr > 0) c.lerp(snow, fr * (0.78 + n * 0.2));
   for (const f of FLATS) {
     const d = Math.hypot(x - f.x, z - f.z);
-    if (d < f.r) c.lerp(dirt, (1 - smooth(f.r * 0.35, f.r * 0.85, d)) * 0.8);
+    if (d < f.r) c.lerp(dirt, (1 - smooth(f.r * 0.35, f.r * 0.85, d)) * (0.8 - fr * 0.4));
   }
   const g = gloomAt(x, z);
   if (g > 0) c.lerp(moss, g * 0.75);
@@ -109,7 +137,7 @@ export function terrainColor(x: number, y: number, z: number, ny: number, c: THR
   if (rd < 4) c.lerp(road, (1 - smooth(1.8, 4, rd + (n - 0.5) * 1.5)) * 0.85);
   const td = trackDist(x, z);
   if (td < 5) c.lerp(track, (1 - smooth(2.5, 5, td + (n - 0.5) * 2)) * 0.55);
-  if (y < WATER + 0.7) c.lerp(sand, smooth(WATER + 0.7, WATER + 0.1, y));
+  if (y < WATER + 0.7) c.lerp(fr > 0.5 ? ice : sand, smooth(WATER + 0.7, WATER + 0.1, y));
   c.lerp(rock, smooth(0.86, 0.72, ny));
   if (y > 26) c.lerp(snow, smooth(26, 34, y) * smooth(0.6, 0.8, ny));
   return c;

@@ -22,7 +22,7 @@ import { equip } from './game/equipment';
 import { rollLoot, useItem } from './game/items';
 import { currentWeapon } from './game/weapons';
 import { cast, cooldowns, updateSpells } from './game/spells';
-import { initQuests, startNewGameQuests, talkTo } from './game/quests';
+import { catchUpQuests, initQuests, startNewGameQuests, talkTo } from './game/quests';
 import { applySave, clearSave, hasSave, loadSave, writeSave, SAVE_VERSION } from './game/save';
 import { maxHp, maxMp, state } from './game/state';
 import { $, toast } from './ui/dom';
@@ -44,7 +44,7 @@ import { initWorld, loadedChunkCount, updateChunks, windTime } from './world/chu
 import { buildStructures, updateStructures } from './world/structures';
 import { applyIndoorLighting, buildInteriors, doorAt, groundAt, mapPos, rooms, torchAt, useDoor } from './world/interiors';
 import { initTreasure, openTreasure, syncTreasure, treasureAt, updateTreasure } from './game/treasure';
-import { gloomAt, heightAt, meadowAt, roadDist } from './world/terrain';
+import { frostAt, gloomAt, heightAt, meadowAt, roadDist } from './world/terrain';
 import { dismount, horseDebug, horseKey, mine, mount, mounted, myHorse, resetHorses, ride, riderHorse, rollHorse, startTaming, taming, tameAction, updateHorses, wildNear, syncPaddocks } from './game/horses';
 import { preloadModels } from './engine/assets';
 import { modelFiles } from './models/characters';
@@ -90,6 +90,7 @@ function startGame(fromSave: boolean): void {
   const s = fromSave ? loadSave() : null;
   if (s) {
     applySave(s);
+    catchUpQuests();
     if (!RACES[state.race]) state.race = 'human';
     if (!CLASSES[state.cls]) state.cls = 'warrior';
   } else {
@@ -175,4 +176,4 @@ boot().catch(err => {
 
 // Hooks for automated tests (scripts/smoke.cjs). Not used by the game itself.
 declare global { interface Window { __game: unknown } }
-window.__game = { get ready() { return ready; }, races: { race, debug: raceDebug, COURSES }, horses: { debug: horseDebug, ride, get mine() { return mine; }, dismount, horseKey, mount, mounted, myHorse, riderHorse, rollHorse, startTaming, taming, tameAction, wildNear, syncPaddocks }, motes, setQuality, useItem, gloomAt, meadowAt, roadDist, PLACES, fishing, fishSpot, startFishing, stopFishing, fishAction, pickFish, cam, day, state, openBag, closeBag, renderBag, equip, rebuildPlayer, rollLoot, currentWeapon, cast, cooldowns, player, enemies, heightAt, startGame, keys, talkTo, doorAt, useDoor, rooms, openShop, openJournal, openMap, fastTravel, treasureAt, openTreasure, nodeAt, nearestNode, gather, openCraft, craft, openUpdates, closeUpdates, updatesOpen, build, buildTarget, canPlace, placePiece, removePiece, selectPiece, toggleBuild, usableAt, sleep, homePoint, groundAt, choose, writeSave, loadSave, SAVE_VERSION, loadedChunkCount };
+window.__game = { get ready() { return ready; }, races: { race, debug: raceDebug, COURSES }, horses: { debug: horseDebug, ride, get mine() { return mine; }, dismount, horseKey, mount, mounted, myHorse, riderHorse, rollHorse, startTaming, taming, tameAction, wildNear, syncPaddocks }, motes, setQuality, useItem, frostAt, gloomAt, meadowAt, roadDist, PLACES, fishing, fishSpot, startFishing, stopFishing, fishAction, pickFish, cam, day, state, openBag, closeBag, renderBag, equip, rebuildPlayer, rollLoot, currentWeapon, cast, cooldowns, player, enemies, heightAt, startGame, keys, talkTo, doorAt, useDoor, rooms, openShop, openJournal, openMap, fastTravel, treasureAt, openTreasure, nodeAt, nearestNode, gather, openCraft, craft, openUpdates, closeUpdates, updatesOpen, build, buildTarget, canPlace, placePiece, removePiece, selectPiece, toggleBuild, usableAt, sleep, homePoint, groundAt, choose, writeSave, loadSave, SAVE_VERSION, loadedChunkCount };

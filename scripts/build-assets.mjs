@@ -113,13 +113,16 @@ await propPack([
     // Fernhold, the green-roofed town
     'building_castle_green', 'building_tavern_green', 'building_home_A_green', 'building_home_B_green', 'building_market_green',
     'building_church_green', 'building_tower_A_green', 'building_archeryrange_green', 'building_well_green', 'building_blacksmith_green',
-    'building_windmill_green', 'building_scaffolding', 'wall_corner_A_outside', 'fence_stone_straight_gate']
+    'building_windmill_green', 'building_scaffolding', 'wall_corner_A_outside', 'fence_stone_straight_gate',
+    // Hearthold, the blue-roofed hold in the Frozen Highlands
+    'building_castle_blue', 'building_church_blue', 'building_blacksmith_blue', 'building_market_blue', 'building_barracks_blue',
+    'building_tower_A_blue', 'building_tower_B_blue', 'building_mine_blue', 'building_lumbermill_blue']
     .map(n => [n, `${SRC.med}/buildings/${n.match(/_(red|blue|green)$/) ? n.split('_').pop() : 'neutral'}/${n}.gltf`]),
   ...['tree_single_A', 'tree_single_B', 'trees_A_small', 'trees_B_small', 'rock_single_A', 'rock_single_B', 'rock_single_C',
     'rock_single_D', 'rock_single_E', 'waterlily_A', 'waterplant_A'].map(n => M('decoration/nature', n)),
   ...['barrel', 'crate_A_big', 'crate_B_small', 'sack', 'tent', 'flag_red',
     'bucket_water', 'resource_lumber', 'resource_stone', 'pallet', 'target', 'wheelbarrow', 'weaponrack', 'crate_open',
-    'crate_long_A', 'bucket_arrows', 'flag_yellow', 'ladder', 'flag_green'].map(n => M('decoration/props', n)),
+    'crate_long_A', 'bucket_arrows', 'flag_yellow', 'ladder', 'flag_green', 'flag_blue'].map(n => M('decoration/props', n)),
   // interiors: walls, floors and furnishings (dungeon pack files end in .gltf.glb, a few in .glb)
   ...['floor_wood_large', 'floor_wood_large_dark', 'floor_tile_large', 'wall', 'wall_doorway', 'wall_window_closed', 'wall_corner', 'wall_shelves',
     'pillar', 'table_long', 'table_long_tablecloth_decorated_A', 'table_medium', 'table_medium_tablecloth', 'table_small_decorated_A', 'chair', 'stool',

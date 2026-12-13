@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { skyUniforms } from '../engine/sky';
-import { HALF, WATER, WORLD, heightAt } from './terrain';
+import { HALF, WATER, WORLD, frostAt, heightAt } from './terrain';
 
 /**
  * Stylised water: turquoise in the shallows, deep blue further out, a foam line along the shore and sun glints.
@@ -9,13 +9,14 @@ import { HALF, WATER, WORLD, heightAt } from './terrain';
 const DEPTH_RES = 512, MAX_DEPTH = 6;
 
 function bakeDepth(): THREE.DataTexture {
-  const data = new Uint8Array(DEPTH_RES * DEPTH_RES);
+  const data = new Uint8Array(DEPTH_RES * DEPTH_RES * 2); // depth, and how far into the cold highlands
   for (let j = 0; j < DEPTH_RES; j++) for (let i = 0; i < DEPTH_RES; i++) {
     const x = -HALF + ((i + 0.5) / DEPTH_RES) * WORLD, z = -HALF + ((j + 0.5) / DEPTH_RES) * WORLD;
     const d = Math.min(MAX_DEPTH, Math.max(0, WATER - heightAt(x, z)));
-    data[j * DEPTH_RES + i] = Math.round((d / MAX_DEPTH) * 255);
+    data[(j * DEPTH_RES + i) * 2] = Math.round((d / MAX_DEPTH) * 255);
+    data[(j * DEPTH_RES + i) * 2 + 1] = d > 0 ? Math.round(frostAt(x, z) * 255) : 0;
   }
-  const t = new THREE.DataTexture(data, DEPTH_RES, DEPTH_RES, THREE.RedFormat, THREE.UnsignedByteType);
+  const t = new THREE.DataTexture(data, DEPTH_RES, DEPTH_RES, THREE.RGFormat, THREE.UnsignedByteType);
   t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearFilter;
   t.needsUpdate = true;
   return t;
@@ -48,8 +49,8 @@ float noise(vec2 p) {
 
 void main() {
   vec2 uv = (vWorld.xz + uHalf) / uWorld;
-  float depth = uMaxDepth;
-  if (uv.x > 0.0 && uv.x < 1.0 && uv.y > 0.0 && uv.y < 1.0) depth = texture2D(uDepth, uv).r * uMaxDepth;
+  float depth = uMaxDepth, frost = 0.0;
+  if (uv.x > 0.0 && uv.x < 1.0 && uv.y > 0.0 && uv.y < 1.0) { vec2 dt = texture2D(uDepth, uv).rg; depth = dt.r * uMaxDepth; frost = dt.g; }
 
   // rippling surface normal from two scrolling noise layers
   vec2 p = vWorld.xz * 0.35;
@@ -65,6 +66,9 @@ void main() {
   vec3 shallow = vec3(0.05, 0.42, 0.40), deep = vec3(0.008, 0.07, 0.26);
   float dk = smoothstep(0.0, 3.5, depth);
   vec3 col = mix(shallow, deep, dk);
+  // highland lakes: cold slate water with drifting ice floes
+  col = mix(col, mix(vec3(0.16, 0.3, 0.36), vec3(0.02, 0.08, 0.14), dk), frost);
+  float floe = smoothstep(0.62, 0.66, noise(vWorld.xz * 0.12 + vec2(uTime * 0.01, 0.0))) * frost;
 
   vec3 viewDir = normalize(cameraPosition - vWorld);
   // reflect the sky: more at grazing angles, broken up by the ripples
@@ -88,9 +92,10 @@ void main() {
   float lace = step(0.55, noise(vWorld.xz * 1.6 + uTime * 0.4)) * (1.0 - smoothstep(0.25, 0.6, edge));
   foam = max(foam, lace * 0.6);
   col = mix(col, (uAmbient + uSunCol * 0.4) * 0.9, foam);
+  col = mix(col, (uAmbient + uSunCol * 0.6) * vec3(0.85, 0.93, 1.0), floe * 0.9);
 
   float alpha = mix(0.72, 0.95, dk);
-  alpha = max(alpha, foam);
+  alpha = max(max(alpha, foam), floe);
   gl_FragColor = vec4(col, alpha);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>

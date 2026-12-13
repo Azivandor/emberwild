@@ -398,5 +398,96 @@
       "Knife",
       "Throwable"
     ]
+  },
+  "frost_wolf": {
+    "file": "quaternius/Wolf.glb",
+    "profile": "animal",
+    "scale": 0.5,
+    "tint": "#d2e2f6",
+    "glow": "#7fb8ff",
+    "glowStrength": 0.12
+  },
+  "snowmaw": {
+    "file": "quaternius/Yeti.glb",
+    "profile": "quaternius",
+    "scale": 1.05,
+    "tint": "#e8f0ff",
+    "animSpeed": 0.9
+  },
+  "rime_slime": {
+    "proc": "slime",
+    "profile": "creature",
+    "scale": 1,
+    "params": {
+      "color": "#9fe3ff"
+    }
+  },
+  "frost_raider": {
+    "proc": "goblin",
+    "profile": "creature",
+    "scale": 1,
+    "params": {
+      "skin": "#8fa9b0",
+      "cloth": "#35557a",
+      "leather": "#e6e0d2",
+      "eyes": "#7fe0ff",
+      "hair": "#e8eef2",
+      "weapon": "spear"
+    }
+  },
+  "npc_warden": {
+    "file": "kaykit/Knight.glb",
+    "clips": "kaykit/anims.glb",
+    "profile": "kaykit",
+    "scale": 0.95,
+    "tint": "#c9d8ee",
+    "hide": [
+      "2H_Sword",
+      "1H_Sword_Offhand",
+      "Rectangle_Shield",
+      "Spike_Shield",
+      "Round_Shield"
+    ]
+  },
+  "npc_lodgekeep": {
+    "file": "kaykit/Barbarian.glb",
+    "clips": "kaykit/anims.glb",
+    "profile": "kaykit",
+    "scale": 0.9,
+    "tint": "#f2e4d4",
+    "hide": [
+      "1H_Axe_Offhand",
+      "Barbarian_Round_Shield",
+      "1H_Axe",
+      "2H_Axe",
+      "Barbarian_Hat"
+    ]
+  },
+  "npc_furtrader": {
+    "file": "kaykit/Rogue_Hooded.glb",
+    "clips": "kaykit/anims.glb",
+    "profile": "kaykit",
+    "scale": 0.9,
+    "tint": "#e4ecf4",
+    "hide": [
+      "Knife_Offhand",
+      "1H_Crossbow",
+      "2H_Crossbow",
+      "Knife",
+      "Throwable"
+    ]
+  },
+  "npc_miner": {
+    "file": "kaykit/Barbarian.glb",
+    "clips": "kaykit/anims.glb",
+    "profile": "kaykit",
+    "scale": 0.82,
+    "tint": "#d8cfc0",
+    "hide": [
+      "1H_Axe_Offhand",
+      "Barbarian_Round_Shield",
+      "1H_Axe",
+      "2H_Axe"
+    ]
   }
 }

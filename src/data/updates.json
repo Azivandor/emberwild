@@ -1,5 +1,42 @@
 [
   {
+    "version": "0.16",
+    "title": "The Frozen Highlands",
+    "intro": "The story goes on. Snow has fallen on the north of the map, and a mining town there needs help.",
+    "sections": [
+      {
+        "heading": "A new region",
+        "items": [
+          "The whole north of the map is now the **Frozen Highlands**: snowy hills, frosted pines, icy lakes and snow that never stops falling.",
+          "Take the road north from the old ruins (where you fought Grukk) and over the mountain pass to get there."
+        ]
+      },
+      {
+        "heading": "Hearthold",
+        "items": [
+          "A blue-roofed mining town just over the pass, built round a fire that has never gone out. You can **fast travel** there once you've found it.",
+          "**Warden Edda** runs the town. **Sella** sells furs, potions and highland gear, **Holt** keeps the Last Hearth lodge (rest there for the night), and **Old Tobin** has a story about the mine."
+        ]
+      },
+      {
+        "heading": "Act 2 begins",
+        "items": [
+          "After you defeat Vael, Iselde has one more worry: a letter from the north, and snow at midsummer.",
+          "Two new story quests: **A Chill from the North** and **Wolves of the Ridge**.",
+          "**Already finished the story?** Load your save and the new quest starts by itself."
+        ]
+      },
+      {
+        "heading": "New monsters and loot",
+        "items": [
+          "**Frost wolves** hunt in packs, **frost raiders** hold two camps, **rime slimes** wobble round the frozen lake, and **snowmaws** (big white brutes) pound the ground before they charge.",
+          "They are tougher than anything in the south, so come prepared.",
+          "New things to find: frost pelts, rime gel, snowmaw fangs, the Rimebite axe, Highland mail, the Snowmaw hood and the Frostfang charm."
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.15",
     "title": "Horse Races",
     "intro": "Your horse's stars finally matter. Both stables now run races against local riders, with gold and ribbons for the winners.",

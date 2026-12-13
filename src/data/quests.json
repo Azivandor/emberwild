@@ -370,10 +370,11 @@
       },
       "finale": {
         "toast": "The Hollow Flame is quenched!",
-        "subtitle": "Thank you for playing Emberwild. More is coming.",
+        "subtitle": "But a cold wind is blowing from the north...",
         "title": "Emberbearer",
         "text": "The last Ember shrine burns true. The wilds are yours to roam."
-      }
+      },
+      "next": "chill_from_the_north"
     },
     "spore_blight": {
       "title": "Spore Blight",
@@ -565,6 +566,82 @@
         "items": {
           "potion": 3
         }
+      }
+    },
+    "chill_from_the_north": {
+      "title": "A Chill from the North",
+      "giver": "iselde",
+      "main": true,
+      "objective": {
+        "type": "talk",
+        "npc": "edda"
+      },
+      "text": "Take the road north past the old ruins, over the pass into the Frozen Highlands, and find Warden Edda in Hearthold.",
+      "marker": {
+        "places": [
+          "hearthold"
+        ]
+      },
+      "offer": [
+        "Before you rest on that, there is something I can't stop thinking about. Vael slept for centuries. Spirits like that don't wake on their own.",
+        "And there's a letter from the north. Snow fell on Hearthold at midsummer and has not stopped. The second Ember temple stood in those hills, long ago.",
+        "Take the north road past the ruins where you fought Grukk, and keep going over the pass. Find the warden there, Edda. Tell her I sent you."
+      ],
+      "progress": [
+        "Hearthold lies over the pass, north of the old ruins. Follow the road from the ruins up into the snow."
+      ],
+      "complete": [
+        "Iselde's errand-runner? I asked for an army and she sends me one person with a sword. Well. One is more than I had.",
+        "You came over the pass, so you've seen the snow. What you didn't see are the wolves. Frost wolves, a whole pack, denning on the ridge west of the road.",
+        "No wagon has made it through in a month. The town eats what it stored, and the store is running low."
+      ],
+      "reward": {
+        "xp": 300,
+        "gold": 60
+      },
+      "next": "wolves_of_the_ridge"
+    },
+    "wolves_of_the_ridge": {
+      "title": "Wolves of the Ridge",
+      "giver": "edda",
+      "main": true,
+      "objective": {
+        "type": "kill",
+        "enemy": "frost_wolf",
+        "count": 6
+      },
+      "text": "Kill frost wolves on the ridge west of the pass, at Frostfang Den. ({progress}/{count})",
+      "marker": {
+        "places": [
+          "passDen"
+        ],
+        "enemy": "frost_wolf"
+      },
+      "offer": [
+        "Clear the den and the wagons can come through again. Six wolves should break the pack. Leave by the southwest gate and follow the ridge west.",
+        "They hunt in packs and they call to each other. Never fight one without looking for the next."
+      ],
+      "progress": [
+        "Frostfang Den is on the ridge, west of the pass road. Six frost wolves, and watch your back."
+      ],
+      "complete": [
+        "Six! The carters will drink to you for a year, and so will I.",
+        "Take this, and keep that fur; Sella will want it. You've earned a bed at the Last Hearth, too.",
+        "I won't pretend that's the end of it. The wolves came down because something drove them from the high snows. Something in the mountain. When you're rested, come and find me."
+      ],
+      "reward": {
+        "xp": 700,
+        "gold": 150,
+        "items": {
+          "greater_potion": 3,
+          "frostfang_charm": 1
+        }
+      },
+      "finale": {
+        "toast": "The pass is open!",
+        "subtitle": "Act 2 of the story continues in a coming update.",
+        "title": "Hearthold's friend",
+        "text": "The wagons roll again. Explore the Frozen Highlands while the snow falls."
       }
     }
   }

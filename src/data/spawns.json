@@ -64,13 +64,13 @@
     "radius": 4.5
   },
   {
-    "enemy": "wolf",
+    "enemy": "frost_wolf",
     "place": "northDen",
-    "count": 5,
+    "count": 4,
     "radius": 5
   },
   {
-    "enemy": "wolf",
+    "enemy": "frost_wolf",
     "x": 120,
     "z": -250
   },
@@ -227,5 +227,88 @@
     "dz": -9,
     "count": 3,
     "radius": 3
+  },
+  {
+    "enemy": "frost_wolf",
+    "place": "passDen",
+    "count": 5,
+    "radius": 5
+  },
+  {
+    "enemy": "frost_wolf",
+    "x": 130,
+    "z": -232
+  },
+  {
+    "enemy": "frost_wolf",
+    "x": 40,
+    "z": -262
+  },
+  {
+    "enemy": "frost_wolf",
+    "x": -230,
+    "z": -300
+  },
+  {
+    "enemy": "frost_wolf",
+    "x": -220,
+    "z": -292
+  },
+  {
+    "enemy": "frost_raider",
+    "place": "raiderCamp",
+    "count": 4,
+    "radius": 4.5
+  },
+  {
+    "enemy": "frost_raider",
+    "place": "raiderCampEast",
+    "count": 4,
+    "radius": 4.5
+  },
+  {
+    "enemy": "frost_raider",
+    "x": -40,
+    "z": -285
+  },
+  {
+    "enemy": "snowmaw",
+    "x": -20,
+    "z": -335
+  },
+  {
+    "enemy": "snowmaw",
+    "x": -185,
+    "z": -335
+  },
+  {
+    "enemy": "snowmaw",
+    "x": 160,
+    "z": -355
+  },
+  {
+    "enemy": "snowmaw",
+    "x": 235,
+    "z": -235
+  },
+  {
+    "enemy": "rime_slime",
+    "x": 165,
+    "z": -305
+  },
+  {
+    "enemy": "rime_slime",
+    "x": 172,
+    "z": -312
+  },
+  {
+    "enemy": "rime_slime",
+    "x": 215,
+    "z": -262
+  },
+  {
+    "enemy": "rime_slime",
+    "x": -120,
+    "z": -350
   }
 ]

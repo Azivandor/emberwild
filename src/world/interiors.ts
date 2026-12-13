@@ -51,6 +51,7 @@ const DEFS: Record<string, RoomDef> = {
   inn: { name: 'The Green Lantern', tw: 4, td: 3, build: buildInn },
   keep: { name: 'Fernhold Keep', tw: 5, td: 4, build: buildKeep, floor: 'floor_tile_large' },
   barrow: { name: 'The Old Barrow', tw: 6, td: 7, build: buildBarrow, combat: true, dark: true, floor: 'floor_dirt_large' },
+  lodge: { name: 'The Last Hearth', tw: 4, td: 3, build: buildLodge, floor: 'floor_wood_large_dark' },
 };
 
 export const rooms: Record<string, Room> = {};
@@ -343,6 +344,29 @@ function buildInn(r: Room): void {
   }
   put(r, 'barrel_large', -W + 1.1, D - 2.4, 0, 0.9, 0.8);
   put(r, 'banner_thin_yellow', -W + 0.1, 0, Math.PI / 2, 1, 0);
+}
+
+/** Hearthold's lodge: long tables for the miners, kegs, a fur-strewn corner and a bed by the wall. */
+function buildLodge(r: Room): void {
+  const W = r.w / 2, D = r.d / 2;
+  put(r, 'table_long', -2, -0.6, 0, 1, 0.9);
+  put(r, 'table_long', 3, 1.6, 0, 1, 0.9);
+  for (const [x, z] of [[-2, -0.6], [3, 1.6]]) {
+    for (const dx of [-1.6, 0, 1.6]) for (const side of [-1, 1]) put(r, 'stool', x + dx, z + side * 1.1, 0, 1, 0);
+    put(r, 'plate_food_A', x - 0.8, z, 0.3, 0.7, 0, 1);
+    put(r, 'candle_lit', x + 0.6, z, 0, 0.6, 0, 1);
+    put(r, 'bottle_B_brown', x, z + 0.2, 0, 1, 0, 1);
+  }
+  put(r, 'keg_decorated', W - 0.9, -D + 1.2, -Math.PI / 2, 1, 0.8);
+  put(r, 'keg', W - 0.9, -D + 3.0, -Math.PI / 2, 1, 0.8);
+  put(r, 'barrel_small_stack', -W + 1.0, -D + 1.0, 0, 1, 0.8);
+  put(r, 'shelf_small_candles', 1.5, -D + 0.5, 0, 1, 0, 2.6);
+  put(r, 'banner_thin_yellow', -W + 0.1, -1, Math.PI / 2, 1, 0);
+  put(r, 'rug_rectangle_A', -3.5, 3.4, 0, 1, 0);
+  put(r, 'armchair', -4.6, 2.6, 2.4, 1, 0.8);
+  put(r, 'bed_floor', W - 1.6, D - 2.4, 0, 1, 0.8);
+  put(r, 'trunk_medium_A', -W + 1.0, D - 2.2, Math.PI / 2, 1, 0.8);
+  put(r, 'crates_stacked', W - 1.2, 0.6, 0.2, 1, 0.8);
 }
 
 function buildKeep(r: Room): void {

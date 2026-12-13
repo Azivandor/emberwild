@@ -360,5 +360,9 @@
     "callRadius": 10,
     "respawn": 50,
     "loot": "ember_slime"
-  }
+  },
+  "frost_wolf": {"name": "Frost wolf", "model": "frost_wolf", "hp": 110, "damage": [11, 16], "speed": 7.4, "xp": 60, "gold": [1, 5], "range": 1.9, "aggro": 18, "leash": 40, "windup": 0.3, "cooldown": 0.9, "radius": 0.65, "callRadius": 16, "respawn": 60, "height": 1.4, "loot": "frost_wolf"},
+  "snowmaw": {"name": "Snowmaw", "model": "snowmaw", "hp": 320, "damage": [18, 26], "speed": 4.3, "xp": 170, "gold": [10, 26], "range": 2.6, "aggro": 15, "leash": 32, "windup": 0.6, "cooldown": 1.6, "radius": 1.0, "callRadius": 0, "respawn": 120, "height": 2.8, "abilities": ["slam"], "loot": "snowmaw"},
+  "rime_slime": {"name": "Rime slime", "model": "rime_slime", "hp": 120, "damage": [12, 17], "speed": 3.6, "xp": 60, "gold": [3, 10], "range": 1.6, "aggro": 14, "leash": 40, "windup": 0.4, "cooldown": 1.1, "radius": 0.7, "callRadius": 8, "respawn": 60, "height": 1.1, "loot": "rime_slime"},
+  "frost_raider": {"name": "Frost raider", "model": "frost_raider", "hp": 140, "damage": [13, 18], "speed": 4.8, "xp": 75, "gold": [6, 16], "range": 2.0, "aggro": 18, "leash": 40, "windup": 0.4, "cooldown": 1.1, "radius": 0.6, "callRadius": 14, "respawn": 60, "height": 1.5, "loot": "frost_raider"}
 }

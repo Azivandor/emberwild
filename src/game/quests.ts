@@ -32,6 +32,17 @@ const Q = QUESTS.quests;
 const quest = (id: string): QuestDef => Q[id];
 const entries = () => Object.entries(state.quests);
 
+/**
+ * After loading a save: a finished quest whose `next` was added in a later update (a new chapter) starts now,
+ * so players who had already finished the story carry on with it.
+ */
+export function catchUpQuests(): void {
+  for (const [id, p] of entries()) {
+    const next = quest(id)?.next;
+    if (p.status === 'done' && next && Q[next] && !state.quests[next]) startQuest(next, true);
+  }
+}
+
 export function startNewGameQuests(): void {
   for (const id of QUESTS.start) state.quests[id] = { status: 'active', progress: 0 };
   for (const [item, n] of Object.entries(QUESTS.newGameItems)) addItem(item, n);
@@ -195,7 +206,7 @@ function trackedId(): string | null {
 export function trackedQuest(): { title: string; text: string } {
   const id = trackedId();
   if (!id) {
-    const fin = entries().map(([qid]) => quest(qid).finale).find(Boolean);
+    const fin = entries().map(([qid]) => quest(qid).finale).filter(Boolean).pop(); // the latest chapter's ending
     return fin ? { title: fin.title, text: fin.text } : { title: 'Free roam', text: 'Explore the wilds.' };
   }
   return { title: quest(id).title, text: questLine(id) };

@@ -82,14 +82,14 @@
     }
   },
   "northDen": {
-    "name": "Wolf den",
+    "name": "Old wolf den",
     "kind": "den",
     "x": -150,
     "z": -250,
     "flat": {
       "r": 14,
       "R": 30,
-      "h": 3
+      "h": 11
     }
   },
   "fernhold": {
@@ -202,5 +202,54 @@
     },
     "mapLabel": true,
     "discover": 50
+  },
+  "hearthold": {
+    "name": "Hearthold",
+    "kind": "hold",
+    "x": 80,
+    "z": -285,
+    "flat": {
+      "r": 46,
+      "R": 72,
+      "h": 5
+    },
+    "mapLabel": true,
+    "travel": true,
+    "discover": 80
+  },
+  "passDen": {
+    "name": "Frostfang Den",
+    "kind": "den",
+    "x": 0,
+    "z": -240,
+    "flat": {
+      "r": 14,
+      "R": 30,
+      "h": 14
+    },
+    "mapLabel": true,
+    "discover": 50
+  },
+  "raiderCamp": {
+    "name": "Raider camp",
+    "kind": "goblinCamp",
+    "x": -80,
+    "z": -300,
+    "flat": {
+      "r": 13,
+      "R": 28,
+      "h": 11
+    }
+  },
+  "raiderCampEast": {
+    "name": "Raider camp",
+    "kind": "goblinCamp",
+    "x": 275,
+    "z": -305,
+    "flat": {
+      "r": 13,
+      "R": 28,
+      "h": 12
+    }
   }
 }

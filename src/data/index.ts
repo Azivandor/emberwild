@@ -52,7 +52,7 @@ export function validateData(): void {
   for (const [id, c] of Object.entries(TREASURE.chests)) if (!LOOT[c.loot]) errors.push(`treasure.${id}: unknown loot table "${c.loot}"`);
   if (!ITEMS[TREASURE.pageItem]) errors.push(`treasure: unknown page item "${TREASURE.pageItem}"`);
   for (const s of [...Object.values(TREASURE.chests), ...Object.values(TREASURE.pages), ...SPAWNS])
-    if (s.room && !['tavern', 'smithy', 'store', 'inn', 'keep', 'barrow'].includes(s.room)) errors.push(`unknown room "${s.room}"`);
+    if (s.room && !['tavern', 'smithy', 'store', 'inn', 'keep', 'barrow', 'lodge'].includes(s.room)) errors.push(`unknown room "${s.room}"`);
   for (const s of SPAWNS) {
     if (!ENEMIES[s.enemy]) errors.push(`spawns: unknown enemy "${s.enemy}"`);
     if (s.place && !PLACES[s.place]) errors.push(`spawns: unknown place "${s.place}"`);
@@ -78,7 +78,7 @@ export function validateData(): void {
   }
   for (const [id, sh] of Object.entries(SHOPS)) for (const it of sh.stock) if (!ITEMS[it]) errors.push(`shops.${id}: unknown item "${it}"`);
   for (const [id, n] of Object.entries(NPCS)) {
-    if (n.room && !['tavern', 'smithy', 'store', 'inn', 'keep', 'barrow'].includes(n.room)) errors.push(`npcs.${id}: unknown room "${n.room}"`);
+    if (n.room && !['tavern', 'smithy', 'store', 'inn', 'keep', 'barrow', 'lodge'].includes(n.room)) errors.push(`npcs.${id}: unknown room "${n.room}"`);
     for (const m of n.menu ?? []) {
       if (m.shop && !SHOPS[m.shop]) errors.push(`npcs.${id}: unknown shop "${m.shop}"`);
       if (m.stable && !Object.values(PLACES).some(p => p.kind === 'stable')) errors.push(`npcs.${id}: a stable option needs a place of kind "stable"`);

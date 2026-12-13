@@ -462,5 +462,105 @@
         ]
       }
     ]
+  },
+  "edda": {
+    "name": "Warden Edda",
+    "model": "npc_warden",
+    "x": 80,
+    "z": -305,
+    "facing": 0.0,
+    "idle": [
+      "Hearthold stands. For now. Say what you came to say, stranger."
+    ],
+    "menu": [
+      {
+        "label": "Tell me about Hearthold",
+        "say": [
+          "A mining town, built round a fire that has never gone out in four hundred years. The silver paid for the walls. The fire keeps us alive in winter.",
+          "Winter used to end. This year it came in summer and stayed."
+        ]
+      },
+      {
+        "label": "What is out in the snow?",
+        "say": [
+          "Frost wolves, bigger than any wolf has a right to be. Raiders from the high camps, who used to trade with us and now only take.",
+          "And snowmaws. Great white brutes that pound the ground before they charge. When the snow round one starts to glow, get clear."
+        ]
+      }
+    ]
+  },
+  "holt": {
+    "name": "Holt the Lodgekeeper",
+    "model": "npc_lodgekeep",
+    "room": "lodge",
+    "x": 4.8,
+    "z": -3.4,
+    "facing": -1.2,
+    "idle": [
+      "Shut the door, shut the door! Welcome to the Last Hearth."
+    ],
+    "menu": [
+      {
+        "label": "A bed for the night",
+        "rest": 20
+      },
+      {
+        "label": "Any news?",
+        "say": [
+          "The mine's shut. Has been since the spring, when the deep crews came up white as ghosts and wouldn't say what they'd found down there.",
+          "Tobin was one of them. Old fool sits by the gate all day staring at the mountain. Ask him, if you've the patience."
+        ]
+      }
+    ]
+  },
+  "sella": {
+    "name": "Sella the Fur Trader",
+    "model": "npc_furtrader",
+    "x": 79,
+    "z": -271,
+    "facing": 3.07,
+    "idle": [
+      "Furs, steel and potions. Everything a body needs up here, and nothing it doesn't."
+    ],
+    "menu": [
+      {
+        "label": "Show me your wares",
+        "shop": "hearthold"
+      },
+      {
+        "label": "Do you buy pelts?",
+        "say": [
+          "Frost pelts? Always. Bring them to me and I'll pay fair, which is more than the raiders will.",
+          "When the smith's hammer is warm again, he'll want them too. Good fur makes good armour up here."
+        ]
+      }
+    ]
+  },
+  "tobin": {
+    "name": "Old Tobin",
+    "model": "npc_miner",
+    "x": 106,
+    "z": -262,
+    "facing": -2.3,
+    "idle": [
+      "Forty years I dug that mountain. Never once did it dig back."
+    ],
+    "menu": [
+      {
+        "label": "What happened in the mine?",
+        "say": [
+          "We broke into a hollow, deep down. Cold came out of it like breath. Not wind. Breath.",
+          "There was ice in there, blue ice, with shapes in it. And a light in the ice, very faint, like a lantern a long way off.",
+          "We ran. I'm not ashamed of it. Next morning it was snowing, and it's been snowing since."
+        ]
+      },
+      {
+        "label": "Where is the mine?",
+        "say": [
+          "Up the mountain road, north and west of town. The warden's had the gate barred. She'll unbar it when she's someone daft enough to go in.",
+          "That'll be you, by the look of you."
+        ]
+      }
+    ]
   }
 }

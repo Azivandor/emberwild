@@ -232,6 +232,33 @@ const BUILDERS: Record<string, (p: PlaceDef, rng: () => number) => void> = {
     gates('fence_stone_straight', 'flag_green', 4);
     treeRing();
   },
+  /** Hearthold: a blue-roofed mining hold in the Frozen Highlands, round a fire that never goes out. */
+  hold(p, rng) {
+    const { X, Z, house, clutter, gates } = townKit(p, rng);
+    house('building_castle_blue', 0, -34, 7);
+    house('building_tavern_blue', 22, -6, BUILDING, 'lodge');
+    house('building_blacksmith_blue', -19, -6);
+    house('building_market_blue', -2, 20, 6.5);
+    house('building_home_A_blue', 10, -19);
+    house('building_home_B_blue', 19, 14);
+    // outer ring: chapel, barracks, two watchtowers over the pass and the mine road, homes
+    house('building_church_blue', -34, -8);
+    house('building_barracks_blue', 30, -26);
+    house('building_tower_A_blue', 37, 12, 7);
+    house('building_tower_B_blue', -36, 14, 7);
+    house('building_home_B_blue', -12, 36);
+    house('building_home_A_blue', 12, 35);
+    house('building_home_A_blue', -22, -30);
+    house('building_lumbermill_blue', -38, -24);
+    place('building_well_blue', X + 9, Z + 4, 0.4, 3.2);
+    campfire(X, Z, true);
+    for (const [dx, dz] of [[-6, -26], [6, -26]]) { place('flag_blue', X + dx, Z + dz, 0, 7, 0, 0); addCollider({ x: X + dx, z: Z + dz, r: 0.3 }); }
+    place('weaponrack', X + 24, Z - 18, 2.6, 7, 0.5, 0);
+    for (const [dx, dz] of [[-7, 13], [4, 12]]) place('crate_long_A', X + dx, Z + dz, rng() * 6, 3.8, 0.6, 0);
+    for (const [dx, dz] of [[-27, -17], [-29, -14]]) place('resource_stone', X + dx, Z + dz, rng() * 6, 4, 0.7, 0);
+    clutter(['barrel', 'crate_A_big', 'crate_B_small', 'sack', 'resource_lumber', 'resource_stone', 'pallet', 'wheelbarrow']);
+    gates('fence_stone_straight', 'flag_blue', 4); // no tree ring: the snowy pines round the town are enough
+  },
   /** A crumbling tower on a rise, stones scattered round it. */
   watchtower(p, rng) {
     building('building_tower_A_green', p.x, p.z - 3, 0.4, 7);

@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { hemi, scene, sun } from '../engine/renderer';
 import { state } from '../game/state';
-import { gloomAt, heightAt } from './terrain';
+import { frostAt, gloomAt, heightAt } from './terrain';
 
 /**
  * The look of special regions, applied after the day/night update each frame.
@@ -23,7 +23,50 @@ const m = new THREE.Matrix4();
 
 export const gloomLevel = () => g;
 
+// The Frozen Highlands: pale cold haze, bluer light and snow falling around the player.
+const FROST_FOG = new THREE.Color(0xcfdbe6);
+const FROST_SKY = new THREE.Color(0xc4d6ee);
+let f = 0;
+const FLAKES = 900, SNOW_BOX = 44, SNOW_TOP = 22;
+const flakePos = new Float32Array(FLAKES * 3);
+const flakeSeed = Array.from({ length: FLAKES }, (_, i) => ({
+  x: (((i * 0.6180339) % 1) - 0.5) * SNOW_BOX, z: (((i * 0.4142135) % 1) - 0.5) * SNOW_BOX,
+  y: ((i * 0.7320508) % 1) * SNOW_TOP, v: 1.1 + ((i * 0.31) % 1) * 0.9, w: (i * 1.7) % 6.28,
+}));
+const flakeGeo = new THREE.BufferGeometry();
+flakeGeo.setAttribute('position', new THREE.BufferAttribute(flakePos, 3));
+const flakeMat = new THREE.PointsMaterial({ color: 0xffffff, size: 0.14, transparent: true, opacity: 0, depthWrite: false });
+const snow = new THREE.Points(flakeGeo, flakeMat);
+snow.frustumCulled = false;
+scene.add(snow);
+export const frostLevel = () => f;
+
+function applyFrost(x: number, z: number, dt: number): void {
+  const target = state.indoors ? 0 : frostAt(x, z);
+  f += (target - f) * Math.min(1, dt * 1.2);
+  snow.visible = f > 0.02;
+  if (!snow.visible) return;
+  const fog = scene.fog as THREE.Fog;
+  fog.near *= 1 - f * 0.45;
+  fog.far *= 1 - f * 0.3;
+  fog.color.lerp(FROST_FOG, f * 0.55);
+  sun.intensity *= 1 - f * 0.12;
+  hemi.color.lerp(FROST_SKY, f * 0.4);
+  flakeMat.opacity = f * 0.9;
+  const t = state.time, h = SNOW_BOX / 2, base = heightAt(x, z) - 4;
+  for (let i = 0; i < FLAKES; i++) {
+    const s = flakeSeed[i];
+    // each flake falls and drifts; the pattern wraps around the player so it never runs out
+    let fx = s.x + Math.sin(t * 0.6 + s.w) * 0.8 + t * 0.7 - x, fz = s.z + Math.cos(t * 0.5 + s.w) * 0.8 - z;
+    fx = ((fx % SNOW_BOX) + SNOW_BOX) % SNOW_BOX - h; fz = ((fz % SNOW_BOX) + SNOW_BOX) % SNOW_BOX - h;
+    const fy = SNOW_TOP - (((s.y + t * s.v) % SNOW_TOP) + SNOW_TOP) % SNOW_TOP;
+    flakePos[i * 3] = x + fx; flakePos[i * 3 + 1] = base + fy; flakePos[i * 3 + 2] = z + fz;
+  }
+  flakeGeo.attributes.position.needsUpdate = true;
+}
+
 export function applyRegionLook(x: number, z: number, dt: number): void {
+  applyFrost(x, z, dt);
   const target = state.indoors ? 0 : gloomAt(x, z);
   g += (target - g) * Math.min(1, dt * 1.5);
   wisps.visible = g > 0.02;

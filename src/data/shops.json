@@ -67,5 +67,23 @@
       "grilled_silverfin",
       "potion"
     ]
+  },
+  "hearthold": {
+    "name": "Sella's Furs and Steel",
+    "greeting": "Up here, the warm coat is worth more than the sharp sword. Most days.",
+    "stock": [
+      "potion",
+      "mana_potion",
+      "greater_potion",
+      "snowmaw_hood",
+      "highland_mail",
+      "rimebite_axe",
+      "frostfang_charm",
+      "chainmail",
+      "iron_helm",
+      "timber",
+      "stone",
+      "fishing_rod"
+    ]
   }
 }

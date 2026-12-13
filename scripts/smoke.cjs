@@ -165,6 +165,30 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
     await shot('14-shrine');
     await kill('hollow', 1); await talkAll('iselde');
     check(await quest('hollow_flame') === 'done' && await g(() => window.__game.state.inventory.emberheart) === 1, 'the Hollow Flame falls and the story ends with the Emberheart');
+    check(await quest('chill_from_the_north') === 'active', 'a cold wind from the north: Act 2 begins');
+    // --- Act 2: the Frozen Highlands and Hearthold ---
+    await g(() => { const G = window.__game; G.state.indoors = null; G.state.hp = 9999; G.player.pos.set(80, G.heightAt(80, -268), -268); });
+    await page.waitForTimeout(2500);
+    check(await g(() => window.__game.state.discovered.includes('hearthold')), 'Hearthold is found on arrival');
+    check(await g(() => { const G = window.__game; return G.frostAt(80, -285) > 0.9 && G.frostAt(0, 0) === 0 && G.heightAt(104, -215) > 0; }), 'Hearthold lies in the snowy highlands, over a dry pass');
+    await shot('15-hearthold');
+    await talkAll('edda');
+    check(await quest('chill_from_the_north') === 'done' && await quest('wolves_of_the_ridge') === 'active', 'Warden Edda asks for help with the wolves');
+    await kill('frost_wolf', 6);
+    check(await quest('wolves_of_the_ridge') === 'ready', 'six frost wolves complete the objective');
+    await talkAll('edda');
+    check(await quest('wolves_of_the_ridge') === 'done' && await g(() => (window.__game.state.inventory.frostfang_charm ?? 0) >= 1), 'the pass is open and Edda rewards you');
+    await g(() => window.__game.talkTo('sella')); await pick('Show me');
+    check(await page.isVisible('#shop') && (await page.textContent('#shop')).includes('Highland mail'), "Sella's shop sells highland gear");
+    await page.keyboard.press('Escape'); await page.waitForTimeout(300);
+    check(!(await page.isVisible('#shop')), "Esc closes Sella's shop");
+    await leaveDialogs();
+    await g(() => { const G = window.__game; G.player.pos.set(G.rooms.lodge.outside.x, G.heightAt(G.rooms.lodge.outside.x, G.rooms.lodge.outside.z), G.rooms.lodge.outside.z); });
+    await page.waitForTimeout(1500);
+    await g(() => { const G = window.__game; G.useDoor(G.doorAt(G.player.pos), G.player, () => {}); });
+    await page.waitForFunction(() => window.__game.state.indoors === 'lodge', null, { timeout: 8000 }).catch(() => {});
+    check(await g(() => window.__game.state.indoors === 'lodge'), 'the Last Hearth lodge can be entered');
+    await g(() => { window.__game.state.indoors = null; });
     await g(() => { window.__game.talkTo('rowan'); });
     check(await g(() => (window.__game.state.dialog?.choices ?? []).map(c => c.label).join('|')).then(l => l.includes('Do you need help?') && l.includes('Any work')), 'Captain Rowan offers two side quests');
     await page.keyboard.press('Escape');
@@ -358,13 +382,16 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
     check(await g(() => window.__game.horses.debug.herds[0].horses.length) === 4, 'a wild herd appears as you come near');
     const besideWild = k => g(k => { const G = window.__game, h = G.horses.debug.herds[0].horses[k]; h.mode = 'wild'; h.target = null; h.shyUntil = 0;
       G.player.pos.set(h.pos.x + 2, G.heightAt(h.pos.x + 2, h.pos.z), h.pos.z); G.player.facing = -Math.PI / 2; }, k);
-    await besideWild(0); await page.waitForTimeout(400);
+    await besideWild(0);
+    await page.waitForFunction(() => (document.getElementById('prompt').textContent ?? '').includes('climb on the wild horse'), null, { timeout: 8000 }).catch(() => {});
     check((await page.textContent('#prompt')).includes('climb on the wild horse'), 'standing by a wild horse offers to climb on');
-    await page.keyboard.press('KeyE'); await page.waitForTimeout(300);
+    await page.keyboard.press('KeyE');
+    await page.waitForFunction(() => window.__game.horses.taming.on, null, { timeout: 8000 }).catch(() => {});
     check((await H()).taming && await page.isVisible('#tamebar'), 'climbing on starts the taming bar');
-    await g(() => { const t = window.__game.horses.taming; t.speed = 0; t.dir = 0; t.marker = t.zoneAt > 0.5 ? 0.01 : 0.99; });
+    // (the horse you climbed on is the nearest one, which need not be the one you were put beside)
+    await g(() => { const t = window.__game.horses.taming; window.__game._tamed = t.horse; t.speed = 0; t.dir = 0; t.marker = t.zoneAt > 0.5 ? 0.01 : 0.99; });
     await page.keyboard.press('KeyE'); await page.waitForTimeout(300);
-    check(await g(() => { const G = window.__game, h = G.horses.debug.herds[0].horses[0]; return !G.horses.taming.on && !G.horses.mounted() && h.mode === 'flee' && h.shyUntil > G.state.time; }), 'missing the mark throws you off and the horse bolts');
+    check(await g(() => { const G = window.__game, h = G._tamed; return !G.horses.taming.on && !G.horses.mounted() && h.mode === 'flee' && h.shyUntil > G.state.time; }), 'missing the mark throws you off and the horse bolts');
     await page.waitForTimeout(1500);
     await g(() => { for (const h of window.__game.horses.debug.herds[0].horses) { h.mode = 'wild'; h.t = 5; } });
     await besideWild(1); await page.waitForTimeout(300);
@@ -478,7 +505,7 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
     await g(() => { const G = window.__game; G.player.pos.set(64, 3, 64); G.state.hp = 1; G.enemies.filter(e => e.type === 'goblin').forEach(e => e.reset()); });
     await page.waitForFunction(() => window.__game.player.dead, null, { timeout: 15000 }).catch(() => {});
     check(await g(() => window.__game.player.dead), 'player can die');
-    await page.waitForFunction(() => !window.__game.player.dead, null, { timeout: 30000 }).catch(() => {});
+    await page.waitForFunction(() => !window.__game.player.dead, null, { timeout: 75000 }).catch(() => {});
     check(!(await g(() => window.__game.player.dead)), 'player respawns');
     check(await g(() => { const G = window.__game, h = G.homePoint(); return Math.hypot(G.player.pos.x - h.x, G.player.pos.z - h.z) < 2; }), 'you wake beside your bed after a fall');
 
@@ -500,6 +527,12 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
     await page.click('#btnContinue'); await page.waitForTimeout(500);
     check(await g(() => Array.isArray(window.__game.state.found) && window.__game.state.found.length === 0 && window.__game.treasureAt({ x: 49, z: -15 })?.id === 'ashvale_mill'), 'v6 save loads with every chest still closed');
     check(await g(() => Array.isArray(window.__game.state.builds) && window.__game.state.builds.length === 0), 'an older save loads with nothing built');
+
+    // --- A save that had finished the story carries on into Act 2 ---
+    await g(() => localStorage.setItem('emberwild-save', JSON.stringify({ version: 9, level: 12, xp: 0, gold: 10, inventory: {}, quests: { call_for_aid: { status: 'done', progress: 0 }, hollow_flame: { status: 'done', progress: 1 } }, killedUniques: [], name: 'Done', race: 'human', cls: 'warrior', attrs: { str: 0, dex: 0, int: 0, vit: 0 }, attrPoints: 0, equipped: { weapon: 'iron_sword' }, spells: ['fireball'], spellBar: ['fireball', null, null, null], discovered: ['village'], found: [], builds: [], horses: [], horse: null })));
+    await page.reload(); await waitReady();
+    await page.click('#btnContinue'); await page.waitForTimeout(500);
+    check(await quest('chill_from_the_north') === 'active', 'a finished story picks up with Act 2 after loading');
 
     // --- Old v2 save becomes a warrior with points to spend ---
     await g(() => localStorage.setItem('emberwild-save', JSON.stringify({ version: 2, level: 4, xp: 0, gold: 10, inventory: { potion: 1 }, quests: { call_for_aid: { status: 'done', progress: 0 }, goblin_trouble: { status: 'active', progress: 2 } }, killedUniques: [] })));

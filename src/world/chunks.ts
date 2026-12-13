@@ -6,7 +6,7 @@ import { makeWater } from './water';
 import { scene } from '../engine/renderer';
 import { addCollider, removeCollider, type Collider } from './collision';
 import { buildNodes, dropNodes } from '../game/gathering';
-import { BOUND, HALF, WATER, WORLD, gloomAt, heightAt, inPlaceCore, meadowAt, nearPlace, normalAt, roadDist, terrainColor, trackDist } from './terrain';
+import { BOUND, HALF, WATER, WORLD, frostAt, gloomAt, heightAt, inPlaceCore, meadowAt, nearPlace, normalAt, roadDist, terrainColor, trackDist } from './terrain';
 
 /**
  * The world is split into square chunks. Each chunk owns its terrain mesh, trees, rocks and their colliders,
@@ -84,7 +84,7 @@ const faded = new Map<number, THREE.Material>();
 /** Scatter material that dissolves near the camera (its own copy, so other users of M() are unaffected). */
 const fadedM = (color: number) => faded.get(color) ?? faded.set(color, nearFade(M(color).clone())).get(color)!;
 
-interface Placement { x: number; y: number; z: number; s: number; r: number; g?: number }
+interface Placement { x: number; y: number; z: number; s: number; r: number; g?: number; f?: number }
 
 const mtx = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(), pv = new THREE.Vector3();
 const UP = new THREE.Vector3(0, 1, 0), col = new THREE.Color();
@@ -105,16 +105,40 @@ function instanced(geo: THREE.BufferGeometry, color: number, list: Placement[], 
   return im;
 }
 
+/**
+ * Snow-dusted copies of prop materials for the Frozen Highlands: surfaces facing up turn white, as if snow had
+ * settled on the branches. The copy keeps the original's shader changes (fading near the camera) and adds its own.
+ */
+const frosted = new Map<THREE.Material, THREE.Material>();
+function frostedMat(m: THREE.Material): THREE.Material {
+  let f = frosted.get(m);
+  if (f) return f;
+  const c = m.clone(), prev = m.onBeforeCompile, key = m.customProgramCacheKey.bind(m);
+  c.onBeforeCompile = (sh, r) => {
+    prev.call(c, sh, r);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+      {
+        vec3 upView = normalize((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz);
+        float snowy = smoothstep(0.15, 0.55, dot(normal, upView));
+        diffuseColor.rgb = mix(diffuseColor.rgb * vec3(0.85, 0.92, 0.95), vec3(0.9, 0.94, 0.97), snowy * 0.85);
+      }`);
+  };
+  c.customProgramCacheKey = () => key() + '|frost';
+  c.userData = { ...m.userData };
+  frosted.set(m, (f = c));
+  return f;
+}
+
 /** One InstancedMesh per material of a KayKit prop, all sharing the same placements. */
-function instancedProp(name: string, list: Placement[], scale: number, rng: () => number): THREE.InstancedMesh[] {
+function instancedProp(name: string, list: Placement[], scale: number, rng: () => number, frost = false): THREE.InstancedMesh[] {
   if (!list.length) return [];
   // pale green-grey tints; in gloomy woods darker and bluer
   const tints = list.map(t => {
-    const g = t.g ?? 0;
-    return col.setHSL(0.25 + (rng() - 0.5) * 0.08 + g * 0.2, 0.25 - g * 0.1, (0.82 + rng() * 0.2) * (1 - g * 0.25)).clone();
+    const g = t.g ?? 0, f = t.f ?? 0; // f: frosted in the highlands, paler and greyer
+    return col.setHSL(0.25 + (rng() - 0.5) * 0.08 + g * 0.2 + f * 0.1, (0.25 - g * 0.1) * (1 - f * 0.7), Math.min(1, (0.82 + rng() * 0.2) * (1 - g * 0.25) * (1 + f * 0.22))).clone();
   });
   return propParts(name).map(part => {
-    const im = new THREE.InstancedMesh(part.geometry, part.material, list.length);
+    const im = new THREE.InstancedMesh(part.geometry, frost ? frostedMat(part.material as THREE.Material) : part.material, list.length);
     list.forEach((t, i) => {
       q.setFromAxisAngle(UP, t.r); sc.setScalar(t.s * scale); pv.set(t.x, t.y, t.z);
       im.setMatrixAt(i, mtx.compose(pv, q, sc));
@@ -160,8 +184,9 @@ function buildChunk(i: number, j: number): Chunk {
     // open meadows between the woods; a few less in the Gloomwood
     if (meadowAt(x, z) < -g * 0.15 && rng() > 0.08) continue;
     const s = rr(0.8, 1.5) * (1 + g * 0.15);
-    const t = { x, z, y: h - 0.1, s, r: rr(0, Math.PI * 2), g };
-    if (h > 12 || g > 0.3 || rng() < 0.6) pines[Math.floor(rng() * PINES.length)].push(t); else oaks.push(t);
+    const f = frostAt(x, z);
+    const t = { x, z, y: h - 0.1, s, r: rr(0, Math.PI * 2), g, f };
+    if (h > 12 || g > 0.3 || f > 0.3 || rng() < 0.6) pines[Math.floor(rng() * PINES.length)].push(t); else oaks.push(t);
     colliders.push({ x, z, r: 0.5 * s });
   }
   for (let k = 0; k < 60; k++) {
@@ -170,7 +195,7 @@ function buildChunk(i: number, j: number): Chunk {
     const h = heightAt(x, z);
     if (h < WATER - 0.5 || nearPlace(x, z, 0.9) || roadDist(x, z) < 4 || trackDist(x, z) < 6) continue;
     const s = rr(0.4, 1.8);
-    rocks[Math.floor(rng() * ROCKS.length)].push({ x, z, y: h - s * 0.15, s, r: rr(0, 6), g: gloomAt(x, z) });
+    rocks[Math.floor(rng() * ROCKS.length)].push({ x, z, y: h - s * 0.15, s, r: rr(0, 6), g: gloomAt(x, z), f: frostAt(x, z) });
     if (s > 1) colliders.push({ x, z, r: s * 1.0 });
   }
   // Grass on gentle green slopes, thinning out near villages and shores
@@ -180,7 +205,7 @@ function buildChunk(i: number, j: number): Chunk {
     if (Math.abs(x) > lim || Math.abs(z) > lim) continue;
     const h = heightAt(x, z);
     if (h < WATER + 0.8 || h > 24 || inPlaceCore(x, z, 0.75) || roadDist(x, z) < 2.2 || trackDist(x, z) < 2.5) continue;
-    if (normalAt(x, z, n).y < 0.88 || fbm(x * 0.04 - 7, z * 0.04 + 3) < -0.25) continue;
+    if (normalAt(x, z, n).y < 0.88 || fbm(x * 0.04 - 7, z * 0.04 + 3) < -0.25 || frostAt(x, z) > 0.35) continue;
     grassAt.push({ x, z, y: h - 0.05, s: rr(0.7, 1.4), r: rr(0, 6.28) });
   }
   let grass: THREE.InstancedMesh | null = null;
@@ -200,7 +225,8 @@ function buildChunk(i: number, j: number): Chunk {
   for (const im of [
     instanced(trunkGeo, 0x6b4a2e, oaks, rng, false),
     instanced(roundG, 0x3f9a4c, oaks, rng, true),
-    ...PINES.flatMap((n, k) => instancedProp(n, pines[k], PINE_SCALE, rng)),
+    ...PINES.flatMap((n, k) => instancedProp(n, pines[k].filter(t => (t.f ?? 0) <= 0.5), PINE_SCALE, rng)),
+    ...PINES.flatMap((n, k) => instancedProp(n, pines[k].filter(t => (t.f ?? 0) > 0.5), PINE_SCALE, rng, true)),
     ...ROCKS.flatMap((n, k) => instancedProp(n, rocks[k], ROCK_SCALE, rng)),
   ]) if (im) group.add(im);
 
