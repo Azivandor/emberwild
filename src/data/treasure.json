@@ -7,6 +7,10 @@
     "halden": {
       "name": "Keeper Halden's diary",
       "item": "keeper_page"
+    },
+    "ledger": {
+      "name": "Foreman Brisk's ledger",
+      "item": "ledger_page"
     }
   },
   "chests": {
@@ -248,6 +252,42 @@
       ],
       "loot": "chest_rare",
       "hidden": true
+    },
+    "mine_gallery": {
+      "room": "mine",
+      "x": -10.4,
+      "z": 0,
+      "rot": 1.57,
+      "tier": "rare",
+      "gold": [
+        60,
+        110
+      ],
+      "loot": "chest_mine"
+    },
+    "mine_breach": {
+      "room": "mine",
+      "x": -10.4,
+      "z": -14.6,
+      "rot": 0.8,
+      "tier": "rare",
+      "gold": [
+        70,
+        120
+      ],
+      "loot": "chest_mine"
+    },
+    "deep_hoard": {
+      "room": "deepmine",
+      "x": 8.5,
+      "z": -9.5,
+      "rot": -0.9,
+      "tier": "epic",
+      "gold": [
+        180,
+        280
+      ],
+      "loot": "chest_epic"
     }
   },
   "pages": {
@@ -386,6 +426,73 @@
         "She was here. Rimecaller, the hunters call her now. There are marks on these walls in a hand I do not know, and a cold that does not come from the ice.",
         "She has gone under the mountain, where the old mine broke through. The North Fire is out. I could not keep it.",
         "Whoever reads this: a fire can be lit again. Brother Aldwyn wrote that, long ago. I believe it still."
+      ]
+    },
+    "ledger_1": {
+      "room": "mine",
+      "x": -9.5,
+      "z": 12.6,
+      "set": "ledger",
+      "title": "I. The Good Seam",
+      "text": [
+        "Spring. Silver running thick as a man's arm in the east drift. Best seam in forty years. Seven carts today, eight tomorrow if the props hold.",
+        "Paid the crew double. Tobin says I'm soft. Tobin is right."
+      ]
+    },
+    "ledger_2": {
+      "room": "mine",
+      "x": 7.6,
+      "z": 4.8,
+      "set": "ledger",
+      "title": "II. The Lady in the Pale Cloak",
+      "text": [
+        "A woman came up the mine road today in a pale cloak, alone, with no snow on her boots. She asked for the foreman.",
+        "She wants us to follow the seam down and west, past the old limit. She paid in silver, and the silver was cold. I said I'd think on it. I've thought. The crew needs the pay."
+      ]
+    },
+    "ledger_3": {
+      "room": "mine",
+      "x": 6.5,
+      "z": -14.6,
+      "set": "ledger",
+      "title": "III. Down and West",
+      "text": [
+        "Past the old limit now. The rock sweats frost. The lanterns burn blue at the edges and the men won't sing.",
+        "Found iron in the silver, blue-black, so cold it took the skin off Harl's palm. The lady was pleased. She said, 'Closer.'"
+      ]
+    },
+    "ledger_4": {
+      "room": "deepmine",
+      "x": -10,
+      "z": 8.6,
+      "set": "ledger",
+      "title": "IV. The Hollow",
+      "text": [
+        "We broke through into a hollow this morning. Black ice, wall to wall, and something in the middle of it, like a heart in a fist, beating once a minute.",
+        "The cold came out after us like breath. The crew ran. I don't blame them. I ran too."
+      ]
+    },
+    "ledger_5": {
+      "room": "deepmine",
+      "x": -6.6,
+      "z": 11.8,
+      "set": "ledger",
+      "title": "V. Seven Lanterns",
+      "text": [
+        "Going back down with six volunteers and a cart of brick. A hole like that has to be walled, or the cold will follow us home.",
+        "Seven men, seven lanterns. Dagny, if you read this, I told you I'd be back for supper. Keep it warm."
+      ]
+    },
+    "ledger_6": {
+      "room": "deepmine",
+      "x": -1.4,
+      "z": -9.4,
+      "set": "ledger",
+      "title": "VI. Her Mark",
+      "text": [
+        "She is here. She was here before us. There is a ring cut into the ice round the heart, with seven lines, and she stands in it and sings.",
+        "The lads have stopped moving. I can't feel my hands. She says the mountain's heart will wake and walk, and the cold will go south to put out the last fire.",
+        "Morwen. That is her name. Write it down, someone. Wall it up. Wall it"
       ]
     }
   }

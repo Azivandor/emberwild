@@ -573,8 +573,8 @@
       {
         "label": "Where is the mine?",
         "say": [
-          "Up the mountain road, north and west of town. The warden's had the gate barred. She'll unbar it when she's someone daft enough to go in.",
-          "That'll be you, by the look of you."
+          "Up the mountain road, north and west of town. Dagny sits at the gate, Brisk's girl. She won't leave it.",
+          "Ask her about her da. Then don't ask again."
         ]
       },
       {
@@ -656,6 +656,37 @@
           "Hearthsilver, we call it. Pale, and it holds warmth like nothing else. The mine was full of it, before.",
           "There's still plenty in the rocks out on the fells, if you look. I can work it into a blade that'll put a wolf down in two cuts."
         ]
+      }
+    ]
+  },
+  "dagny": {
+    "name": "Dagny the Miner",
+    "model": "npc_dagny",
+    "x": -1.5,
+    "z": -309,
+    "facing": 1.57,
+    "idle": [
+      "My da's down there. What's left of him. Mind the cold inside: it's worse than out here."
+    ],
+    "menu": [
+      {
+        "label": "What happened down there?",
+        "say": [
+          "Spring, the deep crew broke into a hollow. Cold came out of it like breath. They ran, and who'd blame them.",
+          "My da, Brisk, was foreman. He said a hole like that has to be walled up proper, or the cold will come up after us. He took six volunteers back down with bricks and mortar.",
+          "None of them came up. Next morning it was snowing. The warden had the gate barred, and I've sat out here since."
+        ]
+      },
+      {
+        "label": "How do I keep warm in the mine?",
+        "say": [
+          "You don't, much. It's cold as the high fells in the upper workings, and worse below. Fur helps.",
+          "Da kept braziers burning down there: one by the mouth, one at the bottom of the shaft. If the coals still glow, stand by them a while."
+        ]
+      },
+      {
+        "label": "Is there anything else I can do?",
+        "quest": "the_lost_shift"
       }
     ]
   }

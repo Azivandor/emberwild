@@ -35,6 +35,9 @@
     "fur_hood":          { "station": "hearthforge", "needs": { "frost_pelt": 1, "deer_hide": 1 }, "gold": 10 },
     "fur_coat":          { "station": "hearthforge", "needs": { "frost_pelt": 3, "deer_hide": 2 }, "gold": 30 },
     "silver_sword":      { "station": "hearthforge", "needs": { "silver_ore": 5, "timber": 1 }, "gold": 60 },
-    "silver_pendant":    { "station": "hearthforge", "needs": { "silver_ore": 3, "frostbloom": 2 }, "gold": 40 }
+    "silver_pendant":    { "station": "hearthforge", "needs": { "silver_ore": 3, "frostbloom": 2 }, "gold": 40 },
+    "coldiron_helm":     { "station": "hearthforge", "needs": { "cold_iron": 3, "frost_pelt": 1 }, "gold": 50 },
+    "coldiron_shield":   { "station": "hearthforge", "needs": { "cold_iron": 4, "timber": 1 }, "gold": 60 },
+    "coldiron_axe":      { "station": "hearthforge", "needs": { "cold_iron": 6, "silver_ore": 2, "timber": 1 }, "gold": 120 }
   }
 }

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { mulberry32 } from '../core/math';
+import { ROOM_IDS } from '../data';
 import { prop, propSize } from '../engine/assets';
 import { box } from '../engine/materials';
 import { hemi, scene, sun } from '../engine/renderer';
@@ -34,6 +35,10 @@ export interface Room {
   outside: { x: number; z: number; facing: number } | null;
   combat: boolean;
   dark: boolean;
+  /** Cold underground: how cold it is in here (0 for none; 1 is a highland day; see game/cold.ts). */
+  cold: number;
+  /** A lower level: its door leads back up into this room, at local (x, z), not out to the street. */
+  parent: { id: string; x: number; z: number } | null;
 }
 
 interface RoomDef {
@@ -42,6 +47,10 @@ interface RoomDef {
   combat?: boolean;
   /** Dim and cold, lit only by the torch the player carries. */
   dark?: boolean;
+  /** Cold underground (mines): how cold, as exposure (1 is a highland day). Only a brazier warms you in here. */
+  cold?: number;
+  /** Entered from inside another room, at its local (x, z) (a shaft down), instead of from the street. */
+  under?: { room: string; x: number; z: number };
   floor?: string;
 }
 
@@ -54,13 +63,30 @@ const DEFS: Record<string, RoomDef> = {
   barrow: { name: 'The Old Barrow', tw: 6, td: 7, build: buildBarrow, combat: true, dark: true, floor: 'floor_dirt_large' },
   lodge: { name: 'The Last Hearth', tw: 4, td: 3, build: buildLodge, floor: 'floor_wood_large_dark' },
   grotto: { name: 'Rimefall Grotto', tw: 4, td: 4, build: buildGrotto, combat: true, dark: true, floor: 'floor_tile_large_rocks' },
+  mine: { name: 'The Frozen Mine', tw: 6, td: 8, build: buildMine, combat: true, dark: true, cold: 1, floor: 'floor_dirt_large' },
+  deepmine: {
+    name: 'The Deep Workings', tw: 7, td: 7, build: buildDeepMine, combat: true, dark: true, cold: 1.6,
+    floor: 'floor_tile_large_rocks', under: { room: 'mine', x: -7, z: -12 },
+  },
 };
+
+/** Braziers in cold rooms: standing near one warms you (game/cold.ts), like a campfire outdoors. */
+export const ROOM_FIRES: { x: number; z: number }[] = [];
 
 export const rooms: Record<string, Room> = {};
 Object.entries(DEFS).forEach(([id, def], i) => {
   const w = def.tw * TILE, d = def.td * TILE;
-  rooms[id] = { id, name: def.name, ox: 1500 + i * 80, oz: 1500, w, d, door: { x: doorX(def.tw), z: d / 2 - 1.4 }, outside: null, combat: !!def.combat, dark: !!def.dark };
+  rooms[id] = {
+    id, name: def.name, ox: 1500 + i * 80, oz: 1500, w, d, door: { x: doorX(def.tw), z: d / 2 - 1.4 }, outside: null,
+    combat: !!def.combat, dark: !!def.dark, cold: def.cold ?? 0, parent: def.under ? { id: def.under.room, ...def.under } : null,
+  };
 });
+
+/** The street door a room is reached from, following lower levels up to the room with a street door. */
+export function streetDoor(r: Room): { x: number; z: number; facing: number } | null {
+  for (let i = 0; r.parent && i < 8; i++) r = rooms[r.parent.id];
+  return r.outside;
+}
 
 /** x of the doorway tile in the south (+z) wall. */
 function doorX(tw: number) { return -tw * TILE / 2 + TILE / 2 + TILE * Math.floor(tw / 2); }
@@ -103,8 +129,8 @@ export function clampInRoom(p: { x: number; z: number }, r: Room, m: number): vo
 
 /** Where the player is on the map: the street door while indoors. */
 export function mapPos(p: { x: number; z: number }): { x: number; z: number } {
-  const r = currentRoom();
-  return r?.outside ? r.outside : p;
+  const r = currentRoom(), o = r && streetDoor(r);
+  return o ?? p;
 }
 
 /** Keep a point inside the current room's walls (margin m from the walls). */
@@ -117,10 +143,17 @@ export const CEILING = WALL_H;
 
 export type DoorHit = { room: Room; exit: boolean };
 
+/** Where a lower level's shaft is, in world coordinates. */
+const shaftPos = (child: Room) => { const p = rooms[child.parent!.id]; return { x: p.ox + child.parent!.x, z: p.oz + child.parent!.z }; };
+
 /** The door the player is standing at, if any. */
 export function doorAt(p: { x: number; z: number }): DoorHit | null {
   const r = currentRoom();
-  if (r) return Math.hypot(p.x - (r.ox + r.door.x), p.z - (r.oz + r.door.z)) < 2.4 ? { room: r, exit: true } : null;
+  if (r) {
+    if (Math.hypot(p.x - (r.ox + r.door.x), p.z - (r.oz + r.door.z)) < 2.4) return { room: r, exit: true };
+    for (const c of Object.values(rooms)) if (c.parent?.id === r.id) { const s = shaftPos(c); if (Math.hypot(p.x - s.x, p.z - s.z) < 2.4) return { room: c, exit: false }; }
+    return null;
+  }
   for (const room of Object.values(rooms)) {
     const o = room.outside;
     if (o && Math.hypot(p.x - o.x, p.z - o.z) < 2.8) return { room, exit: false };
@@ -144,7 +177,13 @@ export interface Mover { pos: THREE.Vector3; facing: number; vy: number }
 export function useDoor(hit: DoorHit, who: Mover, face: (yaw: number, indoors: boolean) => void): void {
   fade(() => {
     const r = hit.room;
-    if (hit.exit) {
+    if (hit.exit && r.parent) {
+      // back up the shaft into the level above
+      state.indoors = r.parent.id;
+      const s = shaftPos(r);
+      who.pos.set(s.x, FLOOR_Y, s.z + 2.4);
+      who.facing = 0;
+    } else if (hit.exit) {
       state.indoors = null;
       const o = r.outside!;
       who.pos.set(o.x, heightAt(o.x, o.z), o.z);
@@ -188,10 +227,12 @@ export function applyIndoorLighting(): void {
     // a torch the player carries
     lamp.position.set(torchAt.x, torchAt.y + 2.6, torchAt.z);
     lamp.intensity = 22 + Math.sin(performance.now() * 0.013) * 1.5;
-    hemi.color.copy(COLD_SKY); hemi.groundColor.copy(COLD_GROUND); hemi.intensity = 0.55;
+    lamp.color.setHex(r.cold ? 0xffdcc0 : 0xffc68a);
+    hemi.color.copy(COLD_SKY); hemi.groundColor.copy(COLD_GROUND); hemi.intensity = r.cold ? 0.8 : 0.55;
+    if (r.cold) hemi.color.setHex(0x8fb4e0);
   } else {
     lamp.position.set(r.ox, WALL_H - 0.8, r.oz);
-    lamp.intensity = 14;
+    lamp.intensity = 14; lamp.color.setHex(0xffc68a);
     hemi.color.copy(WARM_SKY); hemi.groundColor.copy(WARM_GROUND); hemi.intensity = 0.95;
   }
   const fog = scene.fog as THREE.Fog;
@@ -202,8 +243,9 @@ export function applyIndoorLighting(): void {
 
 export function buildInteriors(): void {
   for (const [id, def] of Object.entries(DEFS)) {
+    if (!ROOM_IDS.includes(id)) throw new Error(`Interior "${id}" is missing from ROOM_IDS in data/index.ts`);
     const r = rooms[id];
-    if (!r.outside) throw new Error(`Interior "${id}" has no street door (setDoor)`);
+    if (!r.outside && !r.parent) throw new Error(`Interior "${id}" has no street door (setDoor)`);
     shell(r, def.tw, def.td);
     def.build(r);
   }
@@ -447,6 +489,217 @@ function buildBarrow(r: Room): void {
   put(r, 'banner_patternC_green', -4, -D + 0.1, 0, 1, 0);
   put(r, 'banner_patternC_green', 4, -D + 0.1, 0, 1, 0);
   for (const [x, z] of [[-W + 1, -D + 1], [W - 1, -D + 1]]) put(r, 'torch_lit', x, z, 0, 1, 0);
+}
+
+/** An iron brazier full of coals at local (x, z): warms whoever stands near it. */
+function brazier(r: Room, x: number, z: number): void {
+  ROOM_FIRES.push({ x: r.ox + x, z: r.oz + z });
+  const g = new THREE.Group(); g.position.set(r.ox + x, FLOOR_Y, r.oz + z);
+  for (let i = 0; i < 3; i++) {
+    const leg = box(0.12, 0.9, 0.12, 0x2a2a2e), a = (i / 3) * Math.PI * 2;
+    leg.position.set(Math.cos(a) * 0.4, 0.45, Math.sin(a) * 0.4); g.add(leg);
+  }
+  const bowl = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.45, 0.4, 10), new THREE.MeshStandardMaterial({ color: 0x3a3a3e, roughness: 0.6, metalness: 0.4 }));
+  bowl.position.y = 1.0; g.add(bowl);
+  const coals = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.62, 0.06, 10), new THREE.MeshBasicMaterial({ color: 0xff6a20 }));
+  coals.position.y = 1.2; g.add(coals);
+  const flame = new THREE.Mesh(new THREE.ConeGeometry(0.4, 0.9, 6), new THREE.MeshBasicMaterial({ color: 0xffa23a, transparent: true, opacity: 0.85 }));
+  flame.position.y = 1.6; g.add(flame);
+  scene.add(g);
+  addCollider({ x: r.ox + x, z: r.oz + z, r: 0.8 });
+}
+
+/** A timber prop across a mine tunnel: two posts against the side walls and a beam over them, at local z. */
+function timbers(r: Room, z: number, x0: number, x1: number): void {
+  for (const x of [x0, x1]) {
+    const post = box(0.4, WALL_H, 0.4, 0x5a4028); post.position.set(r.ox + x, FLOOR_Y + WALL_H / 2, r.oz + z); scene.add(post);
+    addCollider({ x: r.ox + x, z: r.oz + z, r: 0.35 });
+  }
+  // flush with the ceiling, above the highest the camera goes indoors, so it never blocks the view
+  const beam = box(Math.abs(x1 - x0) + 0.6, 0.24, 0.45, 0x4a3420); beam.position.set(r.ox + (x0 + x1) / 2, WALL_H - 0.12, r.oz + z); scene.add(beam);
+}
+
+/** Mine rails on the floor from local (x0, z0) to (x1, z1). */
+function rails(r: Room, x0: number, z0: number, x1: number, z1: number): void {
+  const len = Math.hypot(x1 - x0, z1 - z0), a = Math.atan2(x1 - x0, z1 - z0), g = new THREE.Group();
+  g.position.set(r.ox + (x0 + x1) / 2, FLOOR_Y, r.oz + (z0 + z1) / 2); g.rotation.y = a;
+  for (const s of [-0.5, 0.5]) { const rail = box(0.1, 0.1, len, 0x6a6e76); rail.position.set(s, 0.08, 0); g.add(rail); }
+  for (let t = -len / 2 + 0.4; t < len / 2; t += 0.9) { const tie = box(1.5, 0.08, 0.3, 0x4a3420); tie.position.set(0, 0.03, t); g.add(tie); }
+  scene.add(g);
+}
+
+/** A mine cart at local (x, z), turned rot, full of ore of the given colour. */
+function mineCart(r: Room, x: number, z: number, rot: number, ore: number): void {
+  const g = new THREE.Group(); g.position.set(r.ox + x, FLOOR_Y, r.oz + z); g.rotation.y = rot;
+  const tub = box(1.3, 0.8, 1.8, 0x5a4a3a); tub.position.y = 0.75; g.add(tub);
+  const load = new THREE.Mesh(new THREE.DodecahedronGeometry(0.55, 0), new THREE.MeshStandardMaterial({ color: ore, flatShading: true, roughness: 0.5 }));
+  load.position.y = 1.15; load.scale.set(1, 0.5, 1.4); g.add(load);
+  for (const sx of [-0.7, 0.7]) for (const sz of [-0.55, 0.55]) {
+    const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.12, 10), new THREE.MeshStandardMaterial({ color: 0x2e2e32 }));
+    wheel.rotation.z = Math.PI / 2; wheel.position.set(sx, 0.28, sz); g.add(wheel);
+  }
+  scene.add(g); addCollider({ x: r.ox + x, z: r.oz + z, r: 1.0 });
+}
+
+let _roomIce: THREE.MeshStandardMaterial | null = null;
+const roomIce = () => _roomIce ??= new THREE.MeshStandardMaterial({ color: 0xbfe6f6, emissive: 0x3a7a9a, emissiveIntensity: 0.45, roughness: 0.15, transparent: true, opacity: 0.85, flatShading: true });
+
+/** A cluster of ice crystals at local (x, z); blocks movement if `solid`. */
+function iceCluster(r: Room, x: number, z: number, size: number, rng: () => number, solid = true): void {
+  for (let i = 0; i < 3; i++) {
+    const c = new THREE.Mesh(new THREE.ConeGeometry(0.3 * size, (1 + rng()) * size, 5), roomIce());
+    c.position.set(r.ox + x + (rng() - 0.5) * size, FLOOR_Y + 0.4 * size, r.oz + z + (rng() - 0.5) * size);
+    c.rotation.set((rng() - 0.5) * 0.6, rng() * 3, (rng() - 0.5) * 0.6); scene.add(c);
+  }
+  if (solid) addCollider({ x: r.ox + x, z: r.oz + z, r: 0.55 * size });
+}
+
+/** A seam of silver in the rock at local (x, z): pale glints. */
+function silverSeam(r: Room, x: number, z: number, rng: () => number): void {
+  const m = new THREE.MeshStandardMaterial({ color: 0xdfe6ee, emissive: 0x8aa4c0, emissiveIntensity: 0.35, metalness: 0.6, roughness: 0.3, flatShading: true });
+  for (let i = 0; i < 5; i++) {
+    const c = new THREE.Mesh(new THREE.OctahedronGeometry(0.18 + rng() * 0.2, 0), m);
+    c.position.set(r.ox + x + (rng() - 0.5) * 1.4, FLOOR_Y + 0.6 + rng() * 2.2, r.oz + z + (rng() - 0.5) * 1.4); scene.add(c);
+  }
+}
+
+/** Icicles hanging from the ceiling across a part of the room (local x0..x1, z0..z1). */
+function icicles(r: Room, x0: number, x1: number, z0: number, z1: number, n: number, rng: () => number): void {
+  for (let i = 0; i < n; i++) {
+    const len = 0.5 + rng() * 1.4, c = new THREE.Mesh(new THREE.ConeGeometry(0.12 + rng() * 0.14, len, 5), roomIce());
+    c.rotation.x = Math.PI; c.position.set(r.ox + x0 + rng() * (x1 - x0), WALL_H - len / 2, r.oz + z0 + rng() * (z1 - z0)); scene.add(c);
+  }
+}
+
+/** Rough rock and frost along the foot of every wall, so a dungeon room reads as a tunnel cut in the mountain. */
+function rockyWalls(r: Room, rng: () => number, frost: number): void {
+  const rock = new THREE.MeshStandardMaterial({ color: 0x6a6660, roughness: 0.95, flatShading: true });
+  const snow = new THREE.MeshStandardMaterial({ color: 0xe8f2f8, roughness: 0.8, flatShading: true });
+  const W = r.w / 2, D = r.d / 2;
+  const lump = (x: number, z: number) => {
+    if (Math.abs(x - r.door.x) < 2.2 && z > D - 2) return; // keep the doorway clear
+    const s = 0.5 + rng() * 0.7, m = new THREE.Mesh(new THREE.DodecahedronGeometry(1, 0), rng() < frost ? snow : rock);
+    m.scale.set(s * (1 + rng()), s * (0.8 + rng() * 1.2), s * (1 + rng())); m.rotation.set(rng() * 3, rng() * 3, rng() * 3);
+    m.position.set(r.ox + x, FLOOR_Y + s * 0.3, r.oz + z); scene.add(m);
+  };
+  for (let x = -W + 1; x < W; x += 1.6 + rng()) { lump(x, -D + 0.3); lump(x, D - 0.3); }
+  for (let z = -D + 1; z < D; z += 1.6 + rng()) { lump(-W + 0.3, z); lump(W - 0.3, z); }
+}
+
+/**
+ * The Frozen Mine, upper workings (24 x 32 m), from the mouth (south) inwards: the entry hall with a brazier and
+ * carts, the silver gallery where Brisk's last shift stands frozen and walking, and the breach, where the ice
+ * came up from below. A shaft at the back of the breach goes down to the deep workings (room "deepmine").
+ * Monsters, chests and ledger pages are placed in spawns.json and treasure.json (room "mine").
+ */
+function buildMine(r: Room): void {
+  const W = r.w / 2, D = r.d / 2, rng = mulberry32(311);
+  rockyWalls(r, rng, 0.25);
+  innerWall(r, -W, 6, 6, false, [3]);           // entry hall | gallery, arch at x = 2
+  innerWall(r, -W, -6, 6, false, [1]);          // gallery | breach, arch at x = -6
+  // entry hall: rails from the mouth to the arch, a cart, the miners' brazier and their gear
+  rails(r, 2, D - 0.5, 2, 6);
+  mineCart(r, 2, 9.5, 0, 0x8a8e96);
+  for (const z of [13, 8.5]) timbers(r, z, -W + 0.4, W - 0.4);
+  brazier(r, -7, 10.5);
+  put(r, 'bed_floor', -10, 13.6, Math.PI / 2, 1, 0);
+  put(r, 'crates_stacked', W - 1.4, 13.5, 0.2, 1, 0.8);
+  put(r, 'barrel_small_stack', W - 1.2, 7.6, 0, 1, 0.8);
+  put(r, 'sack', -W + 1.2, 7.8, 0.6, 5, 0.5);
+  put(r, 'rubble_half', 7, 11, 1.2, 1, 0);
+  put(r, 'candle_melted', -5.6, 11.6, 0, 1, 0);
+  // the gallery: rails bending west, silver seams in the walls, the props sagging, frost on everything
+  rails(r, 2, 6, -2, 0); rails(r, -2, 0, -6, -6);
+  mineCart(r, -3.8, -3.2, -0.6, 0xc8d4e0);
+  for (const z of [3, -3]) timbers(r, z, -W + 0.4, W - 0.4);
+  for (const [x, z] of [[-W + 0.4, 4.5], [-W + 0.4, -1], [W - 0.4, 1.5], [W - 0.4, -4], [4, -6 + 0.4]]) silverSeam(r, x, z, rng);
+  put(r, 'rubble_large', 9, -2.5, 0.4, 1, 0.8);
+  put(r, 'rubble_half', -9.5, 1.5, 2.2, 1, 0);
+  put(r, 'table_long_broken', 7.5, 4, 0.3, 1, 0.8);
+  for (const [x, z, sz] of [[-9, -4.5, 0.8], [3, -5, 0.7], [10.5, 4.6, 0.6]]) iceCluster(r, x, z, sz, rng);
+  icicles(r, -W, W, -6, 6, 14, rng);
+  // the breach: the floor cracked open, ice welling up through it, and the shaft down to where it came from
+  for (const [x, z, sz] of [[W - 1.3, -8, 1.6], [W - 1.2, -13.5, 1.8], [2, -D + 1.2, 1.5], [-2.5, -D + 1.3, 1.1], [7, -10.5, 1.0], [-W + 1.2, -8, 1.2]]) iceCluster(r, x, z, sz, rng);
+  icicles(r, -W, W, -D, -6, 22, rng);
+  const pool = new THREE.Mesh(new THREE.CircleGeometry(2.4, 18).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x9fd2e6, emissive: 0x1d4a5a, emissiveIntensity: 0.5, roughness: 0.08 }));
+  pool.position.set(r.ox + 4, FLOOR_Y + 0.04, r.oz - 12); scene.add(pool);
+  shaft(r, -7, -12);
+}
+
+/** The head of a shaft going down at local (x, z): a black pit, a timber rim, a frame with a pulley, a ladder. */
+function shaft(r: Room, x: number, z: number): void {
+  const X = r.ox + x, Z = r.oz + z;
+  const pit = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 2.4).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x050505 }));
+  pit.position.set(X, FLOOR_Y + 0.03, Z - 1); scene.add(pit);
+  for (const [dx, dz, w, d] of [[0, -2.3, 2.8, 0.3], [0, 0.3, 2.8, 0.3], [-1.35, -1, 0.3, 2.6], [1.35, -1, 0.3, 2.6]]) {
+    const b = box(w, 0.25, d, 0x4a3420); b.position.set(X + dx, FLOOR_Y + 0.12, Z + dz); scene.add(b);
+  }
+  for (const s of [-1, 1]) {
+    const post = box(0.3, 3.4, 0.3, 0x5a4028); post.position.set(X + s * 1.5, FLOOR_Y + 1.7, Z - 1); scene.add(post);
+    addCollider({ x: X + s * 1.5, z: Z - 1, r: 0.3 });
+  }
+  const beam = box(3.4, 0.3, 0.35, 0x4a3420); beam.position.set(X, FLOOR_Y + 3.3, Z - 1); scene.add(beam);
+  const wheel = new THREE.Mesh(new THREE.TorusGeometry(0.35, 0.07, 6, 12), new THREE.MeshStandardMaterial({ color: 0x3a3a3e }));
+  wheel.position.set(X, FLOOR_Y + 2.9, Z - 1); scene.add(wheel);
+  const rope = box(0.05, 2.6, 0.05, 0xb8a27a); rope.position.set(X + 0.35, FLOOR_Y + 1.6, Z - 1); scene.add(rope);
+  put(r, 'ladder', x, z - 2.1, 0, 4, 0, -1.2);
+}
+
+/**
+ * The Deep Workings (28 x 28 m), at the bottom of the shaft: the miners' last camp by the ladder, and beyond it the
+ * cavern they broke into, a hall of black ice round the frozen heart of the mountain, where Rimeheart wakes.
+ * Morwen's mark is cut into the ice behind it. Monsters, the hoard and the last ledger pages are placed in
+ * spawns.json and treasure.json (room "deepmine").
+ */
+function buildDeepMine(r: Room): void {
+  const W = r.w / 2, D = r.d / 2, rng = mulberry32(512);
+  rockyWalls(r, rng, 0.5);
+  innerWall(r, -W, 4, 7, false, [2, 3, 4]);     // camp | cavern, three arches
+  // the last camp: a brazier (the last warm place), bedrolls, tools dropped where they fell
+  brazier(r, -8, 9);
+  for (const [x, z, rot] of [[-11, 11.5, Math.PI / 2], [-11, 6.8, Math.PI / 2]] as const) put(r, 'bed_floor', x, z, rot, 1, 0);
+  put(r, 'trunk_medium_A', -W + 1, 9, Math.PI / 2, 1, 0.8);
+  put(r, 'barrel_small', 9.5, 11.5, 0, 1, 0.7);
+  put(r, 'rubble_large', 10, 7, 0.8, 1, 0.8);
+  put(r, 'candle_melted', -6.4, 10.4, 0, 1, 0);
+  mineCart(r, 5, 9.5, 0.4, 0x2a3a4e);
+  rails(r, 5, D - 0.5, 5, 4.5);
+  for (const z of [10]) timbers(r, z, -W + 0.4, W - 0.4);
+  put(r, 'ladder', 0, D - 1.2, Math.PI, 4, 0);
+  // the cavern: black ice everywhere, crystals as tall as a man, pillars of ice, the dead held inside them
+  const black = new THREE.MeshStandardMaterial({ color: 0x1e2c3a, emissive: 0x0c2a3a, emissiveIntensity: 0.5, roughness: 0.1, metalness: 0.2, flatShading: true });
+  const floorIce = new THREE.Mesh(new THREE.CircleGeometry(11, 24).rotateX(-Math.PI / 2), black);
+  floorIce.position.set(r.ox, FLOOR_Y + 0.14, r.oz - 5); scene.add(floorIce);
+  for (const [x, z, sz] of [[-W + 1.4, -2, 1.8], [-W + 1.5, -9, 2.0], [W - 1.4, -1, 1.7], [W - 1.5, -8.5, 2.1], [-9, -D + 1.5, 1.6], [9, -D + 1.4, 1.5], [-5, 1.8, 1.0], [6, 2, 1.1]]) iceCluster(r, x, z, sz, rng);
+  for (const [x, z] of [[-6.5, -4], [6.5, -4], [-4, -10], [4, -10]]) {
+    const col = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 1.0, WALL_H, 6), roomIce());
+    col.position.set(r.ox + x, FLOOR_Y + WALL_H / 2, r.oz + z); scene.add(col);
+    addCollider({ x: r.ox + x, z: r.oz + z, r: 0.9 });
+  }
+  // miners caught in the ice: dark shapes inside pale blocks
+  for (const [x, z, rot] of [[-9.5, -5.5, 0.4], [9.8, -4.5, -0.3], [-2, -12.2, 0.1]] as const) {
+    const g = new THREE.Group(); g.position.set(r.ox + x, FLOOR_Y, r.oz + z); g.rotation.y = rot;
+    const body = box(0.6, 1.5, 0.4, 0x243038); body.position.y = 0.9; g.add(body);
+    const head = box(0.4, 0.4, 0.4, 0x243038); head.position.y = 1.85; g.add(head);
+    const block = new THREE.Mesh(new THREE.BoxGeometry(1.3, 2.4, 1.1), new THREE.MeshStandardMaterial({ color: 0xcdeaf6, transparent: true, opacity: 0.55, roughness: 0.1, emissive: 0x2a4a5a, emissiveIntensity: 0.3 }));
+    block.position.y = 1.2; g.add(block);
+    scene.add(g); addCollider({ x: r.ox + x, z: r.oz + z, r: 0.85 });
+  }
+  icicles(r, -W, W, -D, 4, 34, rng);
+  // the frozen heart in the north wall, cracked open where Rimeheart tore itself free, and Morwen's mark round it
+  const heartMat = new THREE.MeshStandardMaterial({ color: 0x9fe8ff, emissive: 0x3fb8e8, emissiveIntensity: 0.9, roughness: 0.1, flatShading: true, transparent: true, opacity: 0.9 });
+  const heart = new THREE.Mesh(new THREE.IcosahedronGeometry(1.6, 0), heartMat);
+  heart.position.set(r.ox, FLOOR_Y + 2.1, r.oz - D + 0.9); scene.add(heart);
+  for (const [dx, dz, sz] of [[-2.4, -D + 1, 1.4], [2.4, -D + 1.1, 1.3]]) iceCluster(r, dx, dz, sz, rng);
+  addCollider({ x: r.ox, z: r.oz - D + 0.9, r: 1.8 });
+  const sigilMat = new THREE.MeshBasicMaterial({ color: 0x9fe0ff, transparent: true, opacity: 0.75 });
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(3.2, 0.08, 6, 40), sigilMat);
+  ring.rotation.x = -Math.PI / 2; ring.position.set(r.ox, FLOOR_Y + 0.18, r.oz - 7); scene.add(ring);
+  for (let i = 0; i < 7; i++) {
+    const a = (i / 7) * Math.PI * 2, line = box(0.08, 0.02, 2.2, 0x9fe0ff, { emissive: 0x5fc8ff });
+    line.position.set(r.ox + Math.sin(a) * 2.1, FLOOR_Y + 0.18, r.oz - 7 + Math.cos(a) * 2.1); line.rotation.y = a; scene.add(line);
+  }
+  const glow = new THREE.PointLight(0x7fd0ff, 14, 18, 1.6); glow.position.set(r.ox, 2.2, r.oz - D + 3); scene.add(glow);
 }
 
 /**

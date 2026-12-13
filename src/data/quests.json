@@ -627,7 +627,7 @@
       "complete": [
         "Six! The carters will drink to you for a year, and so will I.",
         "Take this, and keep that fur; Sella will want it. You've earned a bed at the Last Hearth, too.",
-        "I won't pretend that's the end of it. The wolves came down because something drove them from the high snows. Something in the mountain. When you're rested, come and find me."
+        "I won't pretend that's the end of it. The wolves came down because something drove them from the high snows. Something in the mountain."
       ],
       "reward": {
         "xp": 700,
@@ -637,12 +637,7 @@
           "frostfang_charm": 1
         }
       },
-      "finale": {
-        "toast": "The pass is open!",
-        "subtitle": "Act 2 of the story continues in a coming update.",
-        "title": "Hearthold's friend",
-        "text": "The wagons roll again. Explore the Frozen Highlands while the snow falls."
-      }
+      "next": "the_sealed_mine"
     },
     "silver_in_the_stone": {
       "title": "Silver in the Stone",
@@ -841,6 +836,151 @@
         "gold": 90,
         "items": {
           "greyhorn_charm": 1
+        }
+      }
+    },
+    "the_sealed_mine": {
+      "title": "The Sealed Mine",
+      "giver": "edda",
+      "main": true,
+      "objective": {
+        "type": "talk",
+        "npc": "dagny"
+      },
+      "text": "Take the mine road north-west out of Hearthold and find Dagny at the gate of the old silver mine.",
+      "marker": {
+        "places": [
+          "frozenMine"
+        ]
+      },
+      "offer": [
+        "The snow started the morning after the deep crew broke into something under the mountain. I don't believe in coincidence, and neither do you, I'd guess.",
+        "I had the mine gate barred. Now I'm unbarring it. Brisk's daughter, Dagny, keeps watch there; she knows those tunnels better than anyone living.",
+        "Follow the mine road out of the north-west gate. Tell her I sent you, and that she's not to go in with you."
+      ],
+      "progress": [
+        "The mine is up the road out of Hearthold's north-west gate. Dagny keeps watch at the mouth."
+      ],
+      "complete": [
+        "The warden sent you? Then she's finally doing something.",
+        "You'll want to know what's in there. So do I. Something that breathes cold, and my da, and six good miners.",
+        "Before anyone goes deeper, I want to know what they dug into. It wasn't silver at the end. Go in, and bring me what you find."
+      ],
+      "reward": {
+        "xp": 350,
+        "gold": 60
+      },
+      "next": "cold_iron"
+    },
+    "cold_iron": {
+      "title": "Cold Iron",
+      "giver": "dagny",
+      "main": true,
+      "objective": {
+        "type": "collect",
+        "item": "cold_iron",
+        "count": 5
+      },
+      "text": "Search the upper workings of the Frozen Mine and bring Dagny five pieces of cold iron. ({progress}/{count})",
+      "marker": {
+        "places": [
+          "frozenMine"
+        ],
+        "enemy": "frostbound_miner"
+      },
+      "offer": [
+        "Something's walking around in there. I hear it at night: boots on stone, and picks. Our picks.",
+        "Whatever's down there, they were carrying it up when it all went wrong. Blue-black, heavier than lead, colder than the snow. Bring me five pieces of it.",
+        "And keep near the brazier inside the mouth if the cold gets into you. Da always kept it lit."
+      ],
+      "progress": [
+        "The upper workings are just inside the mouth. Whatever walks in there carries the cold iron. Bring Dagny five pieces."
+      ],
+      "complete": [
+        "Gods, it bites even through gloves. Feel that? It's not cold like ice. It's cold like it wants something.",
+        "And the things that carried it. You saw their faces. You saw their coats. That was my da's shift.",
+        "There's a shaft at the back of the workings, down to the deep hollow where it started. Whatever woke all this is down there. I'll see you have something warm to wear."
+      ],
+      "reward": {
+        "xp": 700,
+        "gold": 140,
+        "items": {
+          "miners_lantern": 1,
+          "greater_potion": 2
+        }
+      },
+      "next": "the_deep_mine"
+    },
+    "the_deep_mine": {
+      "title": "The Deep Mine",
+      "giver": "dagny",
+      "main": true,
+      "objective": {
+        "type": "kill",
+        "enemy": "rimeheart",
+        "count": 1
+      },
+      "text": "Climb down the shaft at the back of the Frozen Mine to the deep workings, and end whatever is waking there.",
+      "marker": {
+        "places": [
+          "frozenMine"
+        ]
+      },
+      "offer": [
+        "The shaft is at the far end of the breach, where the ice comes up through the floor. There's a ladder. My da's camp is at the bottom.",
+        "Whatever it is, it's big. The whole mountain groans at night now, like something turning over in its sleep.",
+        "Put it back to sleep. Or put it down. And if you find my da, tell him I waited."
+      ],
+      "progress": [
+        "The shaft down to the deep workings is at the back of the breach, the far end of the upper mine. Stand by it and press E. When the colossus raises its fists, jump."
+      ],
+      "complete": [
+        "The mountain's gone quiet. I felt it up here: like a held breath let go.",
+        "You found his ledger? Then you know. They didn't break through by chance. A woman in a pale cloak paid them in silver to dig that way. Morwen, she called herself.",
+        "That mark you saw on the ice: a ring, seven lines. Ansel's seen it too, cut into the rocks on the far fells. She's not finished. Take his pick: it struck that heart first, it should have the last word too. And go and tell the warden."
+      ],
+      "reward": {
+        "xp": 1100,
+        "gold": 300,
+        "items": {
+          "greater_potion": 3,
+          "pick_of_the_deep": 1
+        }
+      },
+      "finale": {
+        "toast": "The mountain is quiet!",
+        "subtitle": "But Morwen the Rimecaller is still out there. Act 2 continues in a coming update.",
+        "title": "Delver of the Deep",
+        "text": "The deep mine is quiet. Explore the Frozen Highlands while the snow falls."
+      }
+    },
+    "the_lost_shift": {
+      "title": "The Lost Shift",
+      "giver": "dagny",
+      "side": true,
+      "after": "the_sealed_mine",
+      "objective": {
+        "type": "collect",
+        "item": "ledger_page",
+        "count": 6
+      },
+      "text": "Find the six pages of Foreman Brisk's ledger, scattered through the Frozen Mine. ({progress}/{count})",
+      "offer": [
+        "Da kept a ledger. Every shift, every cart, every ounce. He'd have had it with him at the end.",
+        "If it's down there, it'll be in pieces by now. Bring me the pages. I want to know what he wrote."
+      ],
+      "progress": [
+        "Brisk's ledger pages are scattered through the upper workings and the deep camp. Look for pale pages where the miners worked and slept."
+      ],
+      "complete": [
+        "That's his hand. 'Walled the east drift.' 'Seven men, seven lanterns.' He counted everything, right to the end.",
+        "Thank you. Here, it's not much: the last of the shift's pay. They'd want it spent on someone who went down after them."
+      ],
+      "reward": {
+        "xp": 500,
+        "gold": 220,
+        "items": {
+          "frostbloom_tea": 3
         }
       }
     }

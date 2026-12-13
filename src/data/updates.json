@@ -1,5 +1,44 @@
 [
   {
+    "version": "0.19",
+    "title": "The Frozen Mine",
+    "intro": "Hearthold's old silver mine is open again. Something has been walking around down there since the spring, and the story of Act 2 goes on underground.",
+    "sections": [
+      {
+        "heading": "The story continues",
+        "items": [
+          "Once the wolves are dealt with, Warden Edda sends you up the **mine road** out of Hearthold's north-west gate.",
+          "**Dagny** keeps watch at the mine mouth. Her father Brisk took the last shift down to wall up whatever they found, and never came back.",
+          "Three new main quests: **The Sealed Mine**, **Cold Iron** and **The Deep Mine**. If you already finished the wolves quest, the next one starts by itself."
+        ]
+      },
+      {
+        "heading": "Two levels underground",
+        "items": [
+          "**The upper workings**: rails, carts, silver seams in the walls, and frost creeping in from the back.",
+          "A **shaft with a ladder** at the very back goes down to **the Deep Workings**, a cavern of black ice around the frozen heart of the mountain.",
+          "It's **cold** down there: colder than the fells, and colder still at the bottom. Stand by the miners' **braziers** to warm up."
+        ]
+      },
+      {
+        "heading": "What's waiting",
+        "items": [
+          "**Frostbound miners**: Brisk's shift, frozen and still walking.",
+          "**Rime crawlers** and a **Rimestone golem**.",
+          "And at the bottom, the boss: **Rimeheart, the Buried Colossus**. When it raises its fists, jump."
+        ]
+      },
+      {
+        "heading": "Treasure and gear",
+        "items": [
+          "**Cold iron**: blue-black metal from the deep, dropped by the mine's monsters. Ragna can forge it into a **Coldiron helm**, **shield** and **greataxe**.",
+          "New finds: the **Miner's lantern** (it still holds a warm coal), the **Rimeheart shard**, and **Brisk's pick**.",
+          "Three new chests in the mine, and the six pages of **Foreman Brisk's ledger**, which tell what really happened down there. Dagny has a side quest for them."
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.18",
     "title": "Living in the cold",
     "intro": "The Frozen Highlands are cold now, properly cold. Dress warm, find a fire, and the people of Hearthold have work for you.",

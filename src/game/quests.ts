@@ -1,6 +1,6 @@
 import { SFX } from '../audio/sfx';
 import { events } from '../core/events';
-import { ITEMS, PLACES, QUESTS } from '../data';
+import { ITEMS, PLACES, QUESTS, SPAWNS } from '../data';
 import type { QuestDef } from '../data/types';
 import { toast } from '../ui/dom';
 import { openDialog } from './dialog';
@@ -51,6 +51,10 @@ export function startNewGameQuests(): void {
 function startQuest(id: string, announce: boolean): void {
   state.quests[id] = { status: 'active', progress: 0 };
   syncCollect(id);
+  // a boss that was already beaten before the quest asked for it counts straight away
+  const o = quest(id).objective;
+  if (o.type === 'kill' && SPAWNS.some(s => s.enemy === o.enemy && s.unique && state.killedUniques.includes(s.unique)))
+    state.quests[id] = { status: 'ready', progress: o.count };
   if (announce) { toast('New quest', quest(id).title); SFX.quest(); }
   events.emit('questChanged', { id });
 }

@@ -470,5 +470,72 @@
     "x": -205,
     "z": -585,
     "unique": "greyhorn"
+  },
+  {
+    "enemy": "rime_crawler",
+    "room": "mine",
+    "x": 8,
+    "z": 11
+  },
+  {
+    "enemy": "frostbound_miner",
+    "room": "mine",
+    "x": -6,
+    "z": 2
+  },
+  {
+    "enemy": "frostbound_miner",
+    "room": "mine",
+    "x": 5,
+    "z": -1
+  },
+  {
+    "enemy": "frostbound_miner",
+    "room": "mine",
+    "x": -1,
+    "z": -3.5
+  },
+  {
+    "enemy": "frostbound_miner",
+    "room": "mine",
+    "x": 9,
+    "z": 3
+  },
+  {
+    "enemy": "rime_crawler",
+    "room": "mine",
+    "x": -9,
+    "z": -2
+  },
+  {
+    "enemy": "frostbound_miner",
+    "room": "mine",
+    "x": -3,
+    "z": -9
+  },
+  {
+    "enemy": "rime_golem",
+    "room": "mine",
+    "x": 4,
+    "z": -9.5
+  },
+  {
+    "enemy": "rime_crawler",
+    "room": "deepmine",
+    "x": -9,
+    "z": 0
+  },
+  {
+    "enemy": "rime_crawler",
+    "room": "deepmine",
+    "x": 9,
+    "z": 1
+  },
+  {
+    "enemy": "rimeheart",
+    "room": "deepmine",
+    "x": 0,
+    "z": -6,
+    "unique": "rimeheart"
   }
 ]

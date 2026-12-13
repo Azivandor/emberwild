@@ -535,5 +535,66 @@
       "Barbarian_Hat",
       "Barbarian_Cape"
     ]
+  },
+  "frostbound_miner": {
+    "file": "kaykit/Skeleton_Minion.glb",
+    "clips": "kaykit/anims.glb",
+    "profile": "kaykit",
+    "scale": 0.92,
+    "tint": "#bcd6e8",
+    "glow": "#7fd0ff",
+    "glowStrength": 0.18,
+    "attach": {
+      "handslotr": "skeleton_blade"
+    },
+    "anims": {
+      "walk": "Walking_D_Skeletons",
+      "idle": "Idle_Combat",
+      "death": "Death_C_Skeletons"
+    }
+  },
+  "rime_crawler": {
+    "proc": "beetle",
+    "profile": "creature",
+    "scale": 1,
+    "params": {
+      "shell": "#5f87a6",
+      "horn": "#e8f6ff",
+      "eyes": "#6fe6ff"
+    }
+  },
+  "rime_golem": {
+    "proc": "golem",
+    "profile": "creature",
+    "scale": 1,
+    "params": {
+      "body": "#8fa6b6",
+      "crystal": "#bff0ff",
+      "moss": "#eef4f8"
+    }
+  },
+  "rimeheart": {
+    "proc": "golem",
+    "profile": "creature",
+    "scale": 1.15,
+    "params": {
+      "body": "#5f7c94",
+      "crystal": "#6fe8ff",
+      "moss": "#dceef8"
+    }
+  },
+  "npc_dagny": {
+    "file": "kaykit/Barbarian.glb",
+    "clips": "kaykit/anims.glb",
+    "profile": "kaykit",
+    "scale": 0.84,
+    "tint": "#d6c8b4",
+    "hide": [
+      "1H_Axe_Offhand",
+      "Barbarian_Round_Shield",
+      "1H_Axe",
+      "Mug",
+      "Barbarian_Cape"
+    ]
   }
 }

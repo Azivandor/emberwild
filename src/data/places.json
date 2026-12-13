@@ -330,5 +330,18 @@
     },
     "mapLabel": true,
     "discover": 50
+  },
+  "frozenMine": {
+    "name": "The Frozen Mine",
+    "kind": "mine",
+    "x": -12,
+    "z": -305,
+    "flat": {
+      "r": 16,
+      "R": 30,
+      "h": 14
+    },
+    "mapLabel": true,
+    "discover": 60
   }
 }

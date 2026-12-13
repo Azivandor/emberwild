@@ -1,6 +1,7 @@
 import { ITEMS, PLACES } from '../data';
 import { day } from '../engine/sky';
 import { toast } from '../ui/dom';
+import { currentRoom, ROOM_FIRES } from '../world/interiors';
 import { frostAt } from '../world/terrain';
 import { SPRING_POOLS, FIRES } from '../world/structures';
 import { player } from './player';
@@ -10,7 +11,8 @@ import { maxHp, state } from './state';
  * The cold of the Frozen Highlands. Out in the snow a cold meter (0-100) fills unless your clothes are warm
  * enough: each worn item can give `warmth`, a hot drink (`warm` seconds) adds 2 for a while. Night adds to the
  * cold and a blizzard much more. Fires, the hot springs, being indoors and the shelter of Hearthold's walls warm
- * you back up. At half full you are Chilled (slower on foot); full, you are Freezing and slowly lose health,
+ * you back up. Cold rooms underground (the mine) chill you as well; only their braziers warm you there.
+ * At half full you are Chilled (slower on foot); full, you are Freezing and slowly lose health,
  * though the cold alone never takes you below a fifth of it. Nothing here is saved: you load in warm.
  */
 export const cold = {
@@ -38,7 +40,8 @@ export function warmth(): number {
 
 /** How cold it is here and now: 0 outside the highlands, 1 by day, more at night and in a blizzard. */
 export function exposure(x: number, z: number): number {
-  if (state.indoors || frostAt(x, z) < 0.5) return 0;
+  if (state.indoors) return currentRoom()?.cold ?? 0;
+  if (frostAt(x, z) < 0.5) return 0;
   return 1 + day.night * 0.5 + cold.blizzard * 1.5;
 }
 
@@ -47,12 +50,14 @@ export const coldSpeed = () => (cold.level >= CHILLED ? 0.85 : 1);
 export const isChilled = () => cold.level >= CHILLED;
 
 function warmSource(x: number, z: number): typeof cold.source {
-  if (state.indoors) return 'indoors';
+  if (state.indoors && !currentRoom()?.cold) return 'indoors';
   cold.bathing = SPRING_POOLS.some(p => Math.hypot(x - p.x, z - p.z) < p.r - 0.3);
   if (cold.bathing) return 'springs';
   if (FIRES.some(f => Math.hypot(x - f.x, z - f.z) < 7)) return 'fire';
+  if (state.indoors && ROOM_FIRES.some(f => Math.hypot(x - f.x, z - f.z) < 5)) return 'fire';
   if (state.builds.some(b => b.p === 'campfire' && Math.hypot(x - b.x, z - b.z) < 7)) return 'fire';
   // inside a highland town's walls the wind can't reach you
+  if (state.indoors) return '';
   for (const p of Object.values(PLACES)) if (p.kind === 'hold' && p.flat && Math.hypot(x - p.x, z - p.z) < p.flat.r) return 'shelter';
   return '';
 }

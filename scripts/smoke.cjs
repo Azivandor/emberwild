@@ -250,6 +250,42 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
       const labels = n => { G.talkTo(n); const d = G.state.dialog; const l = (d?.choices ?? []).map(c => c.label).join('|'); G.state.dialog = null; return l; };
       return labels('sella').includes('Need any more pelts') && labels('tobin').includes('Can I do anything') && labels('ansel').includes('Any hunting work'); }), 'Hearthold folk offer side quests');
 
+    // --- 0.19: the Frozen Mine ---
+    check(await quest('the_sealed_mine') === 'active', 'after the wolves, Edda sends you to the mine');
+    await g(() => { const G = window.__game; G.state.indoors = null; G.player.pos.set(1, G.heightAt(1, -309), -309); });
+    await page.waitForTimeout(1500);
+    check(await g(() => window.__game.state.discovered.includes('frozenMine')), 'the Frozen Mine is found on arrival');
+    await talkAll('dagny');
+    check(await quest('the_sealed_mine') === 'done' && await quest('cold_iron') === 'active', 'Dagny asks for cold iron');
+    const enter = () => g(() => new Promise(res => { const G = window.__game; G.useDoor(G.doorAt(G.player.pos), G.player, () => {}); setTimeout(res, 700); }));
+    await g(() => { const G = window.__game, o = G.rooms.mine.outside; G.player.pos.set(o.x, G.heightAt(o.x, o.z), o.z); });
+    check(await g(() => window.__game.doorAt(window.__game.player.pos)?.room.id === 'mine'), 'the mine mouth is a door');
+    await enter();
+    check(await g(() => { const G = window.__game, m = G.mapPos(G.player.pos); return G.state.indoors === 'mine' && Math.abs(m.x - G.rooms.mine.outside.x) < 0.01; }), 'walking in takes you into the upper workings');
+    await g(() => { const G = window.__game, r = G.rooms.mine; G.cold.level = 30; G.player.pos.set(r.ox + 2, 0.05, r.oz - 2); }); await page.waitForTimeout(1500);
+    check(await g(() => { const G = window.__game; return G.exposure(0, 0) > 0 && G.cold.source === '' && G.cold.level > 30; }), 'the mine is cold inside');
+    await g(() => { const G = window.__game, r = G.rooms.mine; G.player.pos.set(r.ox - 7, 0.05, r.oz + 12); }); await page.waitForTimeout(1500);
+    check(await g(() => window.__game.cold.source === 'fire'), "the miners' brazier warms you");
+    await g(() => { const G = window.__game; G.state.inventory.cold_iron = 5; Object.assign(G.state.quests.cold_iron, { status: 'ready', progress: 5 }); });
+    await g(() => { const G = window.__game; G.state.indoors = null; G.player.pos.set(1, G.heightAt(1, -309), -309); });
+    await talkAll('dagny');
+    check(await quest('cold_iron') === 'done' && await quest('the_deep_mine') === 'active' && await g(() => (window.__game.state.inventory.miners_lantern ?? 0) >= 1 && !window.__game.state.inventory.cold_iron), 'five pieces of cold iron, and Dagny points to the deep mine');
+    await g(() => { const G = window.__game, r = G.rooms.mine; G.state.indoors = 'mine'; G.player.pos.set(r.ox - 7, 0.05, r.oz - 10.2); });
+    check(await g(() => { const d = window.__game.doorAt(window.__game.player.pos); return d?.room.id === 'deepmine' && !d.exit; }), 'the shaft leads down');
+    await enter();
+    check(await g(() => { const G = window.__game, m = G.mapPos(G.player.pos); return G.state.indoors === 'deepmine' && Math.abs(m.x - G.rooms.mine.outside.x) < 0.01 && G.exposure(0, 0) > G.rooms.mine.cold; }), 'down the shaft to the deep workings, colder still');
+    await shot('19-deepmine');
+    await kill('rimeheart', 1);
+    check(await quest('the_deep_mine') === 'ready' && await g(() => window.__game.state.killedUniques.includes('rimeheart')), 'Rimeheart falls');
+    await g(() => { const G = window.__game, r = G.rooms.deepmine; G.player.pos.set(r.ox + r.door.x, 0.05, r.oz + r.door.z); });
+    await enter();
+    check(await g(() => window.__game.state.indoors === 'mine'), 'the ladder climbs back up to the upper workings');
+    await g(() => { const G = window.__game; G.state.indoors = null; G.player.pos.set(1, G.heightAt(1, -309), -309); });
+    await talkAll('dagny');
+    check(await quest('the_deep_mine') === 'done' && await g(() => (window.__game.state.inventory.pick_of_the_deep ?? 0) === 1), "Dagny gives you her father's pick");
+    check(await g(() => { const G = window.__game; G.talkTo('dagny'); const d = G.state.dialog; const ok = (d?.choices ?? []).some(c => c.label.startsWith('Is there anything else')); G.state.dialog = null; return ok; }), "Dagny offers the lost shift's ledger quest");
+    await closeDialogs();
+
 
     // --- Treasure: chests, lore pages, the Ember Chronicle ---
     await g(() => { const G = window.__game; G.state.indoors = null; G.player.pos.set(48, G.heightAt(48, -16), -16); });

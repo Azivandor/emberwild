@@ -23,6 +23,8 @@ import type { SpellDef, ClassDef, CoursesFile, EnemyDef, FishingFile, GatheringF
 export const PLACES = placesJson as Record<string, PlaceDef>;
 export const ENEMIES = enemiesJson as unknown as Record<string, EnemyDef>;
 export const SPAWNS = spawnsJson as SpawnDef[];
+/** Ids of the rooms built in world/interiors.ts (DEFS there), for checking `room` references in the data. */
+export const ROOM_IDS = ['tavern', 'smithy', 'store', 'inn', 'keep', 'barrow', 'lodge', 'grotto', 'mine', 'deepmine'];
 export const NPCS = npcsJson as Record<string, NpcDef>;
 export const ITEMS = itemsJson as unknown as Record<string, ItemDef>;
 export const QUESTS = questsJson as unknown as QuestFile;
@@ -53,7 +55,7 @@ export function validateData(): void {
   for (const [k, ps] of Object.entries(TREASURE.pageSets)) if (!ITEMS[ps.item]) errors.push(`treasure.pageSets.${k}: unknown item "${ps.item}"`);
   for (const [id, pg] of Object.entries(TREASURE.pages)) if (!TREASURE.pageSets[pg.set ?? 'chronicle']) errors.push(`treasure.pages.${id}: unknown set "${pg.set}"`);
   for (const s of [...Object.values(TREASURE.chests), ...Object.values(TREASURE.pages), ...SPAWNS])
-    if (s.room && !['tavern', 'smithy', 'store', 'inn', 'keep', 'barrow', 'lodge', 'grotto'].includes(s.room)) errors.push(`unknown room "${s.room}"`);
+    if (s.room && !ROOM_IDS.includes(s.room)) errors.push(`unknown room "${s.room}"`);
   for (const s of SPAWNS) {
     if (!ENEMIES[s.enemy]) errors.push(`spawns: unknown enemy "${s.enemy}"`);
     if (s.place && !PLACES[s.place]) errors.push(`spawns: unknown place "${s.place}"`);
@@ -79,7 +81,7 @@ export function validateData(): void {
   }
   for (const [id, sh] of Object.entries(SHOPS)) for (const it of sh.stock) if (!ITEMS[it]) errors.push(`shops.${id}: unknown item "${it}"`);
   for (const [id, n] of Object.entries(NPCS)) {
-    if (n.room && !['tavern', 'smithy', 'store', 'inn', 'keep', 'barrow', 'lodge', 'grotto'].includes(n.room)) errors.push(`npcs.${id}: unknown room "${n.room}"`);
+    if (n.room && !ROOM_IDS.includes(n.room)) errors.push(`npcs.${id}: unknown room "${n.room}"`);
     for (const m of n.menu ?? []) {
       if (m.shop && !SHOPS[m.shop]) errors.push(`npcs.${id}: unknown shop "${m.shop}"`);
       if (m.stable && !Object.values(PLACES).some(p => p.kind === 'stable')) errors.push(`npcs.${id}: a stable option needs a place of kind "stable"`);

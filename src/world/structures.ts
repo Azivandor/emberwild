@@ -582,6 +582,56 @@ const BUILDERS: Record<string, (p: PlaceDef, rng: () => number) => void> = {
     for (let x = -14; x <= 14; x += 2) if (Math.abs(x - 3.6) > 3) addCollider({ x: p.x + x, z: back + 4.5, r: 1.4, cam: true });
     setDoor('grotto', p.x + 3.6, back + 7, 0);
   },
+  /**
+   * The Frozen Mine: Hearthold's old silver mine, cut into the hill north-west of town. The mouth faces east, down
+   * the mine road; in front of it, the camp where Dagny keeps watch: a brazier, a tent, carts and spoil heaps.
+   * Inside are two levels (rooms "mine" and "deepmine" in interiors.ts).
+   */
+  mine(p, rng) {
+    const X = p.x, Z = p.z;
+    // the mouth: KayKit's mine, a rocky knoll with a timbered portal, turned to face east
+    const MX = X - 6, S = 10;
+    place('building_mine_blue', MX, Z, Math.PI / 2, S, 0, 0.1, true);
+    for (const [dx, dz, r] of [[-3, 0, 5.4], [-1, -4.5, 3.6], [-1, 5.2, 3.2], [2, -6, 2.6]] as const) addCollider({ x: MX + dx, z: Z + dz, r, cam: true });
+    // the hill behind and around it: grey crags with snow on top, so the mouth sits in a slope
+    for (let i = 0; i < 9; i++) {
+      const a = Math.PI * (0.55 + (i / 8) * 0.9), d = 12 + rng() * 4, w = 5 + rng() * 3, h = 8 + rng() * 7;
+      const cx = MX + Math.cos(a) * d, cz = Z + Math.sin(a) * d, cy = heightAt(cx, cz);
+      const crag = mesh(new THREE.DodecahedronGeometry(1, 0), 0x6f747a, { flatShading: true });
+      crag.scale.set(w, h / 2, w * 0.9); crag.position.set(cx, cy + h / 2 - 1.5, cz); crag.rotation.y = rng() * 3; scene.add(crag);
+      const cap = mesh(new THREE.DodecahedronGeometry(1, 0), 0xeef3f7, { flatShading: true });
+      cap.scale.set(w * 0.8, 1.1, w * 0.7); cap.position.set(cx, cy + h - 1.6, cz); scene.add(cap);
+      addCollider({ x: cx, z: cz, r: w * 0.85, cam: true });
+    }
+    // frost creeping out of the mouth
+    const door = { x: MX + 4.5, z: Z + 3 };
+    for (const [dx, dz, sz] of [[0.6, -2.6, 1.2], [0.4, 2.4, 1.0], [2.2, -3.2, 0.8], [2.8, 3.4, 0.9]] as const) rime(door.x + dx, door.z + dz, heightAt(door.x + dx, door.z + dz), sz, rng);
+    setDoor('mine', door.x + 2.6, door.z, Math.PI / 2);
+    // the camp: a brazier to warm up by, Dagny's tent, the old barricade pulled aside
+    campfire(X + 9, Z - 6, true);
+    place('tent', X + 13, Z - 12, -2.2, 4.4, 0.7, 0);
+    for (const [dx, dz, r] of [[4, 8.6, 0.2], [5.2, 9.4, 0.5], [3, 9.8, -0.3]] as const) place('resource_lumber', X + dx, Z + dz, r, 4, 0.6, 0);
+    place('crate_A_big', X + 12, Z + 6, 0.4, 3.8, 0.6, 0);
+    place('crate_B_small', X + 13.2, Z + 7.2, 1.1, 3.8, 0.6, 0);
+    place('barrel', X + 11, Z - 2.6, 0, 3.8, 0.6, 0);
+    place('sack', X + 14.4, Z - 7.6, 0.8, 3.8, 0.6, 0);
+    place('wheelbarrow', X + 7.6, Z + 10.4, 2.6, 3.8, 0.6, 0);
+    place('bucket_water', X + 10.2, Z - 8.8, 0, 3.8, 0, 0);
+    for (const [dx, dz] of [[-1, -9], [1.2, -10.6], [6, 12.6]]) place('resource_stone', X + dx, Z + dz, rng() * 6, 4.4, 0.7, 0);
+    // a mine cart left on the rails outside the mouth, still half full of grey ore
+    const cart = new THREE.Group(); cart.position.set(door.x + 6.5, heightAt(door.x + 6.5, door.z), door.z); cart.rotation.y = Math.PI / 2;
+    const tub = box(1.3, 0.8, 1.8, 0x5a4a3a); tub.position.y = 0.75; cart.add(tub);
+    const ore = mesh(new THREE.DodecahedronGeometry(0.55, 0), 0x8a8e96, { flatShading: true }); ore.position.y = 1.15; ore.scale.set(1, 0.5, 1.4); cart.add(ore);
+    for (const sx of [-0.7, 0.7]) for (const sz of [-0.55, 0.55]) {
+      const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.12, 10), new THREE.MeshStandardMaterial({ color: 0x2e2e32 }));
+      wheel.rotation.z = Math.PI / 2; wheel.position.set(sx, 0.28, sz); cart.add(wheel);
+    }
+    scene.add(cart); addCollider({ x: cart.position.x, z: cart.position.z, r: 1.1 });
+    // a warning board on a post by the road
+    const post = box(0.2, 2.2, 0.2, 0x5a4028); post.position.set(X + 15, heightAt(X + 15, Z + 4) + 1.1, Z + 4); scene.add(post);
+    const board = box(0.12, 0.9, 1.6, 0x8a6a48); board.position.set(X + 15, heightAt(X + 15, Z + 4) + 1.9, Z + 4); scene.add(board);
+    addCollider({ x: X + 15, z: Z + 4, r: 0.4 });
+  },
   /** The hunters' lodge: a cabin with a fire, drying racks hung with pelts, antlers over the door and a woodpile. */
   hunters(p, rng) {
     const X = p.x, Z = p.z;

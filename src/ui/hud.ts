@@ -89,7 +89,7 @@ export function updateHUD(dt: number): void {
   const wild = foot && !npc && !loot && !own && !node && !myHorse ? wildNear() : null;
   const door = free && !npc && !loot && !own && !node && !myHorse && !wild ? doorAt(player.pos) : null;
   const fish = foot && !npc && !loot && !own && !node && !myHorse && !wild && !door && !fishing.on && !build.on ? fishSpot(player.pos, player.facing) : null;
-  const action = npc ? `talk to ${npc.def.name}` : myHorse ? `ride ${myHorse.rec.name}` : wild ? 'climb on the wild horse' : loot ? (loot.kind === 'chest' ? 'open the chest' : 'read the page') : own ? (own.kind === 'bed' ? 'sleep in your bed' : own.kind === 'campfire' ? 'cook at your campfire' : 'use your workbench') : node ? `${node.def.verb} ${ITEMS[node.def.item].name.toLowerCase()}` : door ? (door.exit ? 'go outside' : `enter ${door.room.name}`) : fish ? 'cast your line' : fishing.on && fishing.phase === 'bite' ? 'hook the fish!' : '';
+  const action = npc ? `talk to ${npc.def.name}` : myHorse ? `ride ${myHorse.rec.name}` : wild ? 'climb on the wild horse' : loot ? (loot.kind === 'chest' ? 'open the chest' : 'read the page') : own ? (own.kind === 'bed' ? 'sleep in your bed' : own.kind === 'campfire' ? 'cook at your campfire' : 'use your workbench') : node ? `${node.def.verb} ${ITEMS[node.def.item].name.toLowerCase()}` : door ? (door.exit ? (door.room.parent ? 'climb back up' : 'go outside') : door.room.parent ? `go down to ${door.room.name}` : `enter ${door.room.name}`) : fish ? 'cast your line' : fishing.on && fishing.phase === 'bite' ? 'hook the fish!' : '';
   const prompt = $('prompt');
   prompt.classList.toggle('hidden', !action);
   if (action && prompt.dataset.text !== action) {

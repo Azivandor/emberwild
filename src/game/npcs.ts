@@ -5,7 +5,7 @@ import { scene } from '../engine/renderer';
 import { Character } from '../models/characters';
 import { addCollider } from '../world/collision';
 import { heightAt } from '../world/terrain';
-import { rooms, roomPos } from '../world/interiors';
+import { rooms, roomPos, streetDoor } from '../world/interiors';
 
 export const TALK_RANGE = 4;
 
@@ -22,7 +22,7 @@ export function initNpcs(): void {
     char.play('idle');
     scene.add(char.root);
     addCollider({ x: pos.x, z: pos.z, r: 0.7 });
-    npcs.push({ id, def, pos, mapPos: def.room ? rooms[def.room].outside! : pos, char });
+    npcs.push({ id, def, pos, mapPos: def.room ? streetDoor(rooms[def.room])! : pos, char });
   }
 }
 

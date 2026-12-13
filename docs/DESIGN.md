@@ -236,7 +236,11 @@ playable:
   drains health down to 20%), blizzards, ice fishing through holes on Glassmere (icefin, glass pike), frostbloom and
   silver ore, Ragna the Hearthold smith (fur and silver gear), Holt's hot drinks, Greyhorn the old stag, and six side
   quests
-- [ ] v0.19 The Frozen Mine: Hearthold's old silver mine, a dark dungeon with a boss; the middle of Act 2
+- [x] v0.19 The Frozen Mine: Hearthold's old silver mine up a road from the north-west gate, with Dagny at the mouth;
+  two dungeon levels joined by a shaft (rooms can open into lower rooms: `under` in `interiors.ts`), cold underground
+  with braziers to warm up by, frostbound miners, rime crawlers, a rimestone golem and the boss Rimeheart; main quests
+  The Sealed Mine, Cold Iron and The Deep Mine; Foreman Brisk's ledger (a third lore page set) and Dagny's side quest;
+  cold iron gear at Ragna's forge. Morwen's mark in the deep cavern leads on to v0.20
 - [ ] v0.20 The Rime Spire: the last dungeon and Act 2's final boss, Morwen the Rimecaller; new finale
 - [ ] After Act 2: a depth pass on Ashvale and its surroundings (the owner asked for this), then the Gloomwood
 
@@ -244,8 +248,9 @@ Act 2 story (draft): after Vael falls, snow starts falling in summer. Iselde sus
 wanted the Ember shrines cold. The trail leads to Hearthold, a mining town cut off by wolves and storms. Its warden asks
 for help clearing the pass, then reopening the mine, where the miners dug into something frozen. Morwen the Rimecaller,
 a frost sorceress, woke Vael to put out the last warm fire, so that the cold under the mountains could spread south.
-Quests (main): A Chill from the North (talk), Wolves of the Ridge (kill), Cold Iron (collect from the mine's creatures),
-The Deep Mine (mine boss), The Rimecaller's Trail (find her notes), The Rime Spire (final boss).
+Quests (main): A Chill from the North (talk), Wolves of the Ridge (kill), The Sealed Mine (talk to Dagny), Cold Iron
+(collect from the mine's creatures), The Deep Mine (mine boss), The Rimecaller's Trail (find her notes), The Rime Spire
+(final boss).
 
 ## Known risks
 

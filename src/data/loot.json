@@ -22,5 +22,10 @@
   "frost_raider": {"rolls": 1, "chance": 0.5, "entries": [{"item": "potion", "weight": 30}, {"item": "greater_potion", "weight": 12}, {"item": "frost_pelt", "weight": 15}, {"item": "rimebite_axe", "weight": 3}, {"item": "highland_mail", "weight": 3}, {"item": "frostfang_charm", "weight": 3}, {"item": "snowmaw_hood", "weight": 4}]},
   "deer": {"rolls": 2, "chance": 0.85, "entries": [{"item": "venison", "weight": 60}, {"item": "deer_hide", "weight": 40}]},
   "stag": {"rolls": 2, "chance": 0.95, "entries": [{"item": "venison", "weight": 45}, {"item": "deer_hide", "weight": 35}, {"item": "stag_antler", "weight": 20}]},
-  "old_stag": {"rolls": 2, "chance": 1, "guaranteed": ["stag_antler", "stag_antler"], "entries": [{"item": "venison", "weight": 50}, {"item": "deer_hide", "weight": 50}]}
+  "old_stag": {"rolls": 2, "chance": 1, "guaranteed": ["stag_antler", "stag_antler"], "entries": [{"item": "venison", "weight": 50}, {"item": "deer_hide", "weight": 50}]},
+  "frostbound_miner": {"rolls": 1, "chance": 0.85, "entries": [{"item": "cold_iron", "weight": 60}, {"item": "silver_ore", "weight": 20}, {"item": "greater_potion", "weight": 12}, {"item": "miners_lantern", "weight": 4}, {"item": "highland_mail", "weight": 2}]},
+  "rime_crawler": {"rolls": 1, "chance": 0.6, "entries": [{"item": "cold_iron", "weight": 35}, {"item": "rime_gel", "weight": 35}, {"item": "mana_potion", "weight": 20}, {"item": "tome_frost_nova", "weight": 2}]},
+  "rime_golem": {"rolls": 2, "chance": 0.8, "guaranteed": ["cold_iron", "cold_iron"], "entries": [{"item": "cold_iron", "weight": 30}, {"item": "silver_ore", "weight": 25}, {"item": "greater_potion", "weight": 20}, {"item": "coldiron_helm", "weight": 4}, {"item": "rimebite_axe", "weight": 3}]},
+  "rimeheart": {"rolls": 1, "chance": 1, "guaranteed": ["rimeheart_shard", "cold_iron", "cold_iron", "cold_iron"], "entries": [{"item": "highland_mail", "weight": 2}, {"item": "coldiron_shield", "weight": 2}, {"item": "coldiron_helm", "weight": 2}]},
+  "chest_mine": {"rolls": 2, "chance": 1, "guaranteed": ["greater_potion"], "entries": [{"item": "cold_iron", "weight": 20}, {"item": "silver_ore", "weight": 20}, {"item": "miners_lantern", "weight": 8}, {"item": "coldiron_helm", "weight": 4}, {"item": "frostfang_charm", "weight": 3}, {"item": "highland_mail", "weight": 3}]}
 }

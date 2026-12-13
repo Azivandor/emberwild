@@ -47,7 +47,9 @@ async function main() {
     }
   } else if (set === 'props') {
     const g = await loader.loadAsync('models/props.glb');
-    for (const c of [...g.scene.children]) items.push({ name: c.name, obj: c });
+    const focus = new URLSearchParams(location.search).get('focus'); // one prop, close up, with axes (red +x, blue +z)
+    for (const c of [...g.scene.children]) if (!focus || c.name === focus) items.push({ name: c.name, obj: c });
+    if (focus) scene.add(new THREE.AxesHelper(1.5));
   } else {
     const files = ['kaykit/Knight', 'kaykit/Mage', 'kaykit/Barbarian', 'kaykit/Rogue', 'kaykit/Skeleton_Minion', 'kaykit/Skeleton_Warrior', 'quaternius/Orc', 'quaternius/Yeti', 'quaternius/Demon', 'quaternius/Wolf', 'quaternius/Stag'];
     for (const f of files) { const g = await loader.loadAsync(`models/${f}.glb`); items.push({ name: f.split('/')[1], obj: g.scene }); }
@@ -62,6 +64,10 @@ async function main() {
   });
   const rows = Math.ceil(items.length / cols);
   camera.position.set(0, cols * gap * 0.7, rows * gap + cols * gap * 0.6); camera.lookAt(0, 0, rows * gap / 2 - 1);
+  if (set === 'props' && items.length === 1) {
+    const sz = new THREE.Box3().setFromObject(items[0].obj).getSize(new THREE.Vector3()), r = Math.max(sz.x, sz.y, sz.z);
+    camera.position.set(r * 1.4, r * 1.1, r * 1.8); camera.lookAt(0, sz.y * 0.35, 0);
+  }
   if (set === 'creatures') {
     const close = items.length <= 2, h = close ? Math.max(...items.map(i => new THREE.Box3().setFromObject(i.obj).getSize(new THREE.Vector3()).y)) : 3;
     if (close) camera.position.set(1.8, h * 0.9 + 0.6, h * 1.9 + 3), camera.lookAt(1.8, h * 0.45, 0);
