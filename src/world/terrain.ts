@@ -3,11 +3,19 @@ import { fbm, lerp, smooth } from '../core/math';
 import { COURSES, PLACES, ROADS } from '../data';
 import type { Flat } from '../data/types';
 
-export const WORLD = 840;
-export const HALF = WORLD / 2;
+/**
+ * The world is a rectangle: x from X_MIN to X_MAX, z from Z_MIN (the far north) to Z_MAX.
+ * It began as a square of +-420 and grew 280 m north in v0.17 to make room for the highlands.
+ */
+export const X_MIN = -420, X_MAX = 420, Z_MIN = -700, Z_MAX = 420;
+export const WORLD_W = X_MAX - X_MIN, WORLD_D = Z_MAX - Z_MIN;
 export const WATER = -1.2;
-/** Players and enemies stay inside +-BOUND. */
-export const BOUND = HALF - 30;
+/** Players and enemies stay this far inside the edge of the world. */
+const EDGE_GAP = 30;
+export const BOUND = { x0: X_MIN + EDGE_GAP, x1: X_MAX - EDGE_GAP, z0: Z_MIN + EDGE_GAP, z1: Z_MAX - EDGE_GAP };
+/** Is (x, z) inside the playable area, keeping `margin` metres clear of its edge? */
+export const inBounds = (x: number, z: number, margin = 0): boolean =>
+  x >= BOUND.x0 + margin && x <= BOUND.x1 - margin && z >= BOUND.z0 + margin && z <= BOUND.z1 - margin;
 
 const FLATS: (Flat & { x: number; z: number })[] = Object.values(PLACES)
   .filter(p => p.flat)
@@ -41,7 +49,9 @@ function highlandLift(x: number, z: number): number {
   if (z > e + 60) return 0;
   const along = (z - e) / 16, pass = Math.exp(-(((x - PASS_X) / 22) ** 2));
   const ridge = Math.exp(-along * along) * (11 + fbm(x * 0.03, 7.7) * 6) * (1 - pass * 0.85);
-  return ridge + f * (8 + fbm(x * 0.022 - 5, z * 0.022 + 11) * 7);
+  // the far north (added in v0.17) gets rolling fells, rising towards the mountains at the edge
+  const far = z < -430 ? (1 - smooth(-540, -430, z)) * Math.max(0, fbm(x * 0.011 + 3, z * 0.011 - 8) + 0.15) * 20 : 0;
+  return ridge + f * (8 + fbm(x * 0.022 - 5, z * 0.022 + 11) * 7) + far;
 }
 
 /** Dirt roads between places: straight segments. */
@@ -79,8 +89,8 @@ export function trackDist(x: number, z: number): number {
 
 function rawHeight(x: number, z: number): number {
   let h = fbm(x * 0.012, z * 0.012) * 16 + fbm(x * 0.045, z * 0.045) * 2.5 + 3;
-  const e = Math.max(Math.abs(x), Math.abs(z));
-  h += Math.pow(Math.max(0, e - HALF * 0.86), 1.6) * 0.15; // mountains at the edge of the world
+  const e = Math.min(x - X_MIN, X_MAX - x, z - Z_MIN, Z_MAX - z); // distance to the edge of the world
+  h += Math.pow(Math.max(0, 59 - e), 1.6) * 0.15; // mountains at the edge of the world
   h += highlandLift(x, z);
   return h;
 }
@@ -129,7 +139,8 @@ export function terrainColor(x: number, y: number, z: number, ny: number, c: THR
   if (fr > 0) c.lerp(snow, fr * (0.78 + n * 0.2));
   for (const f of FLATS) {
     const d = Math.hypot(x - f.x, z - f.z);
-    if (d < f.r) c.lerp(dirt, (1 - smooth(f.r * 0.35, f.r * 0.85, d)) * (0.8 - fr * 0.4));
+    if (f.ice) { if (d < f.r) c.lerp(ice, 1 - smooth(f.r * 0.86, f.r, d + (n - 0.5) * 8)); }
+    else if (d < f.r) c.lerp(dirt, (1 - smooth(f.r * 0.35, f.r * 0.85, d)) * (0.8 - fr * 0.4));
   }
   const g = gloomAt(x, z);
   if (g > 0) c.lerp(moss, g * 0.75);

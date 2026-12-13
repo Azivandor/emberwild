@@ -1,6 +1,10 @@
 // Shapes of the JSON content files. Keep these in sync with the files in this folder.
 
-export interface Flat { r: number; R: number; h: number }
+export interface Flat {
+  r: number; R: number; h: number;
+  /** The flat area is a sheet of ice (a frozen lake you can walk on) instead of trodden earth. */
+  ice?: boolean;
+}
 export interface PlaceDef {
   name: string; kind: string; x: number; z: number; flat?: Flat;
   /** Named on the minimap and world map. */
@@ -37,6 +41,11 @@ export interface EnemyDef {
   respawn?: number;
   boss?: boolean;
   abilities?: string[];
+  /**
+   * Wild game rather than a monster: it never starts a fight. "flee": bolts when you come within aggro range or hit it.
+   * "defend": grazes calmly, but fights back once hit.
+   */
+  passive?: 'flee' | 'defend';
 }
 
 export interface SpawnDef {
@@ -204,8 +213,11 @@ export interface TreasureSpot {
   hidden?: boolean;
 }
 export interface ChestDef extends TreasureSpot { tier: 'common' | 'rare' | 'epic'; gold: [number, number]; loot: string }
-export interface PageDef extends TreasureSpot { title: string; text: string[] }
-export interface TreasureFile { chests: Record<string, ChestDef>; pages: Record<string, PageDef>; pageItem: string }
+/** A lore page; set is a key in pageSets (default "chronicle"). */
+export interface PageDef extends TreasureSpot { title: string; text: string[]; set?: string }
+/** A set of lore pages: its name in the journal, and the quest item each page found gives. */
+export interface PageSet { name: string; item: string }
+export interface TreasureFile { chests: Record<string, ChestDef>; pages: Record<string, PageDef>; pageSets: Record<string, PageSet> }
 
 export interface ModelDef {
   /** A .glb in public/models/. Or, instead, `proc`: */
@@ -268,6 +280,8 @@ export interface CoatDef {
   main: string; dark: string; light: string; hair: string; muzzle: string; hooves: string;
   /** Glowing mane and tail. */
   glow?: string;
+  /** Only found in herds that list it (herds[].coats), never rolled anywhere else. */
+  herdOnly?: boolean;
 }
 export interface HorsesFile {
   price: number; maxKept: number;
@@ -276,7 +290,8 @@ export interface HorsesFile {
   coats: Record<string, CoatDef>;
   /** Coats a stable sells. */
   bought: string[];
-  herds: { x: number; z: number; n: number }[];
+  /** Where wild horses graze; coats limits which coats the herd can have (default: every coat that is not herdOnly). */
+  herds: { x: number; z: number; n: number; coats?: string[] }[];
   names: string[];
 }
 

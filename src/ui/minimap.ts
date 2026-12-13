@@ -4,10 +4,9 @@ import { npcs } from '../game/npcs';
 import { player } from '../game/player';
 import { questTarget } from '../game/quests';
 import { state } from '../game/state';
-import { WORLD } from '../world/terrain';
 import { $ } from './dom';
 import { mapPos } from '../world/interiors';
-import { MAP_RES, worldImage } from './mapimage';
+import { MAP_SCALE, toImage, worldImage } from './mapimage';
 
 /** The small map in the corner: the area around the player, north up. M opens the whole world map (worldmap.ts). */
 const SIZE = 180;
@@ -31,9 +30,9 @@ export function drawArrow(c: CanvasRenderingContext2D, x: number, y: number, siz
 export function drawMinimap(): void {
   const me = mapPos(player.pos);
   const toMap = (x: number, z: number): [number, number] => [((x - me.x) / VIEW + 0.5) * SIZE, ((z - me.z) / VIEW + 0.5) * SIZE];
-  const px = MAP_RES / WORLD;
+  const px = MAP_SCALE, [sx, sy] = toImage(me.x - VIEW / 2, me.z - VIEW / 2);
   ctx.fillStyle = '#6d6a5e'; ctx.fillRect(0, 0, SIZE, SIZE); // beyond the edge of the world
-  ctx.drawImage(worldImage, (me.x - VIEW / 2 + WORLD / 2) * px, (me.z - VIEW / 2 + WORLD / 2) * px, VIEW * px, VIEW * px, 0, 0, SIZE, SIZE);
+  ctx.drawImage(worldImage, sx, sy, VIEW * px, VIEW * px, 0, 0, SIZE, SIZE);
   ctx.font = 'bold 9px system-ui'; ctx.textAlign = 'center';
   for (const [id, p] of Object.entries(PLACES)) {
     if (!p.mapLabel || p.region || !state.discovered.includes(id)) continue;

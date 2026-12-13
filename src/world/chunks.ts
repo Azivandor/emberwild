@@ -6,7 +6,7 @@ import { makeWater } from './water';
 import { scene } from '../engine/renderer';
 import { addCollider, removeCollider, type Collider } from './collision';
 import { buildNodes, dropNodes } from '../game/gathering';
-import { BOUND, HALF, WATER, WORLD, frostAt, gloomAt, heightAt, inPlaceCore, meadowAt, nearPlace, normalAt, roadDist, terrainColor, trackDist } from './terrain';
+import { WATER, X_MIN, X_MAX, Z_MIN, Z_MAX, inBounds, frostAt, gloomAt, heightAt, inPlaceCore, meadowAt, nearPlace, normalAt, roadDist, terrainColor, trackDist } from './terrain';
 
 /**
  * The world is split into square chunks. Each chunk owns its terrain mesh, trees, rocks and their colliders,
@@ -17,7 +17,12 @@ const CHUNK = 70;
 const SEGS = 36;
 const LOAD_R = 270;
 const UNLOAD_R = 330;
-const COUNT = Math.ceil(WORLD / CHUNK);
+// Chunk (i, j) starts at (X_MIN + i*CHUNK, -420 + j*CHUNK). The grid is anchored at z = -420 (the old north edge)
+// so the chunks of the original world keep their numbers, and with them their trees, rocks and gathering spots.
+// The northern rows added later have negative j.
+const Z_ANCHOR = -420;
+const I_MAX = Math.ceil((X_MAX - X_MIN) / CHUNK), J_MIN = Math.floor((Z_MIN - Z_ANCHOR) / CHUNK), J_MAX = Math.ceil((Z_MAX - Z_ANCHOR) / CHUNK);
+const chunkKey = (i: number, j: number) => i * 1000 + (j - J_MIN);
 
 interface Chunk { group: THREE.Group; colliders: Collider[]; terrain: THREE.BufferGeometry; grass: THREE.InstancedMesh | null; nodes: THREE.Group }
 const chunks = new Map<number, Chunk>();
@@ -151,7 +156,7 @@ function instancedProp(name: string, list: Placement[], scale: number, rng: () =
 }
 
 function buildChunk(i: number, j: number): Chunk {
-  const x0 = -HALF + i * CHUNK, z0 = -HALF + j * CHUNK;
+  const x0 = X_MIN + i * CHUNK, z0 = Z_ANCHOR + j * CHUNK;
   const group = new THREE.Group();
   const colliders: Collider[] = [];
 
@@ -175,10 +180,9 @@ function buildChunk(i: number, j: number): Chunk {
   const rng = mulberry32(Math.floor(hash2(i * 7 + 3, j * 13 + 5) * 2 ** 31) + 1337);
   const rr = (a: number, b: number) => a + rng() * (b - a);
   const pines: Placement[][] = PINES.map(() => []), rocks: Placement[][] = ROCKS.map(() => []), oaks: Placement[] = [];
-  const lim = BOUND + 15;
   for (let k = 0; k < 260; k++) {
     const x = x0 + rng() * CHUNK, z = z0 + rng() * CHUNK;
-    if (Math.abs(x) > lim || Math.abs(z) > lim) continue;
+    if (!inBounds(x, z, -15)) continue;
     const h = heightAt(x, z), g = gloomAt(x, z);
     if (h < WATER + 0.9 || h > 30 || nearPlace(x, z, 1.15) || roadDist(x, z) < 6 || trackDist(x, z) < 8) continue;
     // open meadows between the woods; a few less in the Gloomwood
@@ -191,7 +195,7 @@ function buildChunk(i: number, j: number): Chunk {
   }
   for (let k = 0; k < 60; k++) {
     const x = x0 + rng() * CHUNK, z = z0 + rng() * CHUNK;
-    if (Math.abs(x) > BOUND || Math.abs(z) > BOUND) continue;
+    if (!inBounds(x, z)) continue;
     const h = heightAt(x, z);
     if (h < WATER - 0.5 || nearPlace(x, z, 0.9) || roadDist(x, z) < 4 || trackDist(x, z) < 6) continue;
     const s = rr(0.4, 1.8);
@@ -202,7 +206,7 @@ function buildChunk(i: number, j: number): Chunk {
   const grassAt: Placement[] = [];
   for (let k = 0; k < GRASS_PER_CHUNK * 2 && grassAt.length < GRASS_PER_CHUNK; k++) {
     const x = x0 + rng() * CHUNK, z = z0 + rng() * CHUNK;
-    if (Math.abs(x) > lim || Math.abs(z) > lim) continue;
+    if (!inBounds(x, z, -15)) continue;
     const h = heightAt(x, z);
     if (h < WATER + 0.8 || h > 24 || inPlaceCore(x, z, 0.75) || roadDist(x, z) < 2.2 || trackDist(x, z) < 2.5) continue;
     if (normalAt(x, z, n).y < 0.88 || fbm(x * 0.04 - 7, z * 0.04 + 3) < -0.25 || frostAt(x, z) > 0.35) continue;
@@ -247,7 +251,7 @@ function disposeChunk(ch: Chunk) {
 }
 
 const chunkDist = (i: number, j: number, x: number, z: number) =>
-  Math.hypot(-HALF + (i + 0.5) * CHUNK - x, -HALF + (j + 0.5) * CHUNK - z);
+  Math.hypot(X_MIN + (i + 0.5) * CHUNK - x, Z_ANCHOR + (j + 0.5) * CHUNK - z);
 
 /**
  * Build chunks near (x, z) and drop far ones. maxBuilds limits work per call so moving around
@@ -255,14 +259,14 @@ const chunkDist = (i: number, j: number, x: number, z: number) =>
  */
 export function updateChunks(x: number, z: number, maxBuilds = 1): void {
   const wanted: { i: number; j: number; d: number }[] = [];
-  for (let i = 0; i < COUNT; i++) for (let j = 0; j < COUNT; j++) {
-    const d = chunkDist(i, j, x, z), k = i * COUNT + j, ch = chunks.get(k);
+  for (let i = 0; i < I_MAX; i++) for (let j = J_MIN; j < J_MAX; j++) {
+    const d = chunkDist(i, j, x, z), k = chunkKey(i, j), ch = chunks.get(k);
     if (ch && d > UNLOAD_R) { disposeChunk(ch); chunks.delete(k); }
     else if (ch?.grass) ch.grass.visible = d < GRASS_SHOW;
     else if (!ch && d < LOAD_R) wanted.push({ i, j, d });
   }
   wanted.sort((a, b) => a.d - b.d);
-  for (const w of wanted.slice(0, maxBuilds)) chunks.set(w.i * COUNT + w.j, buildChunk(w.i, w.j));
+  for (const w of wanted.slice(0, maxBuilds)) chunks.set(chunkKey(w.i, w.j), buildChunk(w.i, w.j));
 }
 
 export const loadedChunkCount = () => chunks.size;

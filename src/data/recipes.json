@@ -25,6 +25,8 @@
     "pike_steak":        { "station": "cooking",  "needs": { "reed_pike": 1 } },
     "glowgill_soup":     { "station": "cooking",  "needs": { "glowgill": 1, "moonpetal": 1 } },
     "eel_skewer":        { "station": "cooking",  "needs": { "gloom_eel": 1, "redcap": 1 } },
-    "anglers_stew":      { "station": "cooking",  "needs": { "silverfin": 2, "reed_pike": 1, "redcap": 1 } }
+    "anglers_stew":      { "station": "cooking",  "needs": { "silverfin": 2, "reed_pike": 1, "redcap": 1 } },
+    "roast_venison":     { "station": "cooking",  "needs": { "venison": 1 } },
+    "venison_stew":      { "station": "cooking",  "needs": { "venison": 2, "redcap": 1 } }
   }
 }

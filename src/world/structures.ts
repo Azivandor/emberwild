@@ -72,6 +72,28 @@ function pillar(x: number, z: number, h: number, broken: boolean) {
   addCollider({ x, z, r: 1.1, cam: true });
 }
 
+/** Shared look for ice: pale blue, glossy, a little see-through. */
+let _iceMat: THREE.MeshStandardMaterial | null = null;
+const iceMat = () => _iceMat ??= new THREE.MeshStandardMaterial({ color: 0xcdeaf6, emissive: 0x2a4a5a, emissiveIntensity: 0.25, roughness: 0.15, metalness: 0.1, transparent: true, opacity: 0.85, flatShading: true });
+
+/** A clump of rime: jagged ice crystals at (x, z), standing on height y. */
+function rime(x: number, z: number, y: number, size: number, rng: () => number) {
+  for (let i = 0; i < 4; i++) {
+    const c = new THREE.Mesh(new THREE.ConeGeometry(0.25 * size, (0.6 + rng() * 0.9) * size, 5), iceMat());
+    c.position.set(x + (rng() - 0.5) * size, y + 0.3 * size, z + (rng() - 0.5) * size);
+    c.rotation.set((rng() - 0.5) * 0.7, rng() * 3, (rng() - 0.5) * 0.7); scene.add(c);
+  }
+}
+
+/** Steam rising off the hot springs: puffs that rise, grow and fade, over and over. */
+interface Steam { x: number; z: number; y: number; t0: number; s: number; m: THREE.Mesh }
+const steam: Steam[] = [];
+const steamGeo = new THREE.IcosahedronGeometry(0.6, 1);
+function puff(): THREE.Mesh {
+  const m = new THREE.Mesh(steamGeo, new THREE.MeshBasicMaterial({ color: 0xf4f6f8, transparent: true, opacity: 0.15, depthWrite: false }));
+  scene.add(m); return m;
+}
+
 function tree(x: number, z: number, s: number, rng: () => number) {
   place(rng() < 0.5 ? 'tree_single_A' : 'tree_single_B', x, z, rng() * 6.28, 6.5 * s, 0.25);
 }
@@ -422,6 +444,164 @@ const BUILDERS: Record<string, (p: PlaceDef, rng: () => number) => void> = {
       b.position.set(p.x + Math.cos(a) * d, y + 0.3, p.z + Math.sin(a) * d); b.rotation.set(rng() * 0.4, rng() * 3, rng() * 0.4); scene.add(b);
     }
   },
+  // ---- The far north (v0.17) ----
+  /** The Temple of the North Fire: the second Ember temple, a ring of rimed pillars round a fire bowl that went out. */
+  coldTemple(p, rng) {
+    const y = heightAt(p.x, p.z);
+    const floor = mesh(new THREE.CylinderGeometry(15, 15.6, 0.6, 18), 0x9aa3ab); floor.position.set(p.x, y + 0.05, p.z); scene.add(floor);
+    const inner = mesh(new THREE.CylinderGeometry(6, 6.2, 0.8, 18), 0x8a929b); inner.position.set(p.x, y + 0.1, p.z); scene.add(inner);
+    for (let i = 0; i < 10; i++) {
+      const a = (i / 10) * Math.PI * 2 + 0.2, x = p.x + Math.cos(a) * 12.5, z = p.z + Math.sin(a) * 12.5;
+      const broken = i % 3 === 1, h = broken ? 2 + rng() * 2 : 6.5;
+      pillar(x, z, h, broken);
+      rime(x, z, y + h + (broken ? 0 : 0.5), broken ? 1.6 : 2.1, rng);
+    }
+    // the fire bowl in the middle: cold ash under a crust of ice
+    const bowl = mesh(new THREE.CylinderGeometry(2.2, 1.3, 1.2, 10), 0x4f555c); bowl.position.set(p.x, y + 1.1, p.z); scene.add(bowl);
+    const plinth = box(3.2, 0.6, 3.2, 0x7d858d); plinth.position.set(p.x, y + 0.6, p.z); scene.add(plinth);
+    const ash = mesh(new THREE.CylinderGeometry(1.9, 1.9, 0.12, 10), 0x2f3236); ash.position.set(p.x, y + 1.68, p.z); scene.add(ash);
+    const crust = new THREE.Mesh(new THREE.IcosahedronGeometry(1.4, 0), iceMat()); crust.scale.set(1.3, 0.45, 1.3); crust.position.set(p.x, y + 1.85, p.z); scene.add(crust);
+    addCollider({ x: p.x, z: p.z, r: 2.4 });
+    // the keeper's seat on the north side, half buried in a drift, and a fallen roof slab
+    const seat = box(3, 3.6, 1.8, 0x7a828a); seat.position.set(p.x, y + 1.8, p.z - 9); scene.add(seat);
+    const drift = mesh(new THREE.SphereGeometry(2.4, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2), 0xeef3f7, { flatShading: true });
+    drift.scale.set(1.4, 0.5, 0.9); drift.position.set(p.x + 1.2, y, p.z - 8.2); scene.add(drift);
+    addCollider({ x: p.x, z: p.z - 9, r: 1.8 });
+    const slab = box(9, 0.7, 4, 0x8e969e); slab.position.set(p.x + 8, y + 0.9, p.z + 7); slab.rotation.set(0.12, 0.7, 0.28); scene.add(slab);
+    addCollider({ x: p.x + 8, z: p.z + 7, r: 2.6 });
+    for (let i = 0; i < 7; i++) {
+      const a = rng() * 6.28, d = 17 + rng() * 6;
+      place(['rock_single_D', 'resource_stone', 'rock_single_B'][i % 3], p.x + Math.cos(a) * d, p.z + Math.sin(a) * d, rng() * 6.28, 6 + rng() * 3, 0.6, 0.1);
+    }
+  },
+  /** Glassmere: a lake frozen solid. The ice is a glossy sheet over the flat ground, with cracks, drifts and a few boulders caught in it. */
+  icelake(p, rng) {
+    const r = p.flat!.r, y = heightAt(p.x, p.z);
+    const shape = new THREE.Shape();
+    for (let i = 0; i <= 48; i++) {
+      const a = (i / 48) * Math.PI * 2, rr = r * (0.9 + Math.sin(a * 3 + 1) * 0.03 + Math.sin(a * 7) * 0.02);
+      if (i === 0) shape.moveTo(Math.cos(a) * rr, Math.sin(a) * rr); else shape.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
+    }
+    const sheet = new THREE.Mesh(new THREE.ShapeGeometry(shape, 4).rotateX(-Math.PI / 2),
+      new THREE.MeshStandardMaterial({ color: 0xbcdcea, roughness: 0.12, metalness: 0.15, transparent: true, opacity: 0.82 }));
+    sheet.position.set(p.x, y + 0.04, p.z); sheet.receiveShadow = true; scene.add(sheet);
+    const crackMat = new THREE.MeshBasicMaterial({ color: 0x8fb4c8, transparent: true, opacity: 0.7 });
+    for (let i = 0; i < 14; i++) {
+      let x = p.x + (rng() - 0.5) * r * 1.2, z = p.z + (rng() - 0.5) * r * 1.2, a = rng() * 6.28;
+      for (let k = 0; k < 4; k++) {
+        const len = 2 + rng() * 4, c = new THREE.Mesh(new THREE.PlaneGeometry(0.08, len).rotateX(-Math.PI / 2), crackMat);
+        c.position.set(x + Math.sin(a) * len / 2, y + 0.06, z + Math.cos(a) * len / 2); c.rotation.y = a; scene.add(c);
+        x += Math.sin(a) * len; z += Math.cos(a) * len; a += (rng() - 0.5) * 1.2;
+      }
+    }
+    for (let i = 0; i < 6; i++) {
+      const a = rng() * 6.28, d = rng() * r * 0.7, x = p.x + Math.cos(a) * d, z = p.z + Math.sin(a) * d;
+      const drift = mesh(new THREE.SphereGeometry(1.6 + rng() * 1.6, 8, 5, 0, Math.PI * 2, 0, Math.PI / 2), 0xf2f6f9, { flatShading: true });
+      drift.scale.set(1.6, 0.25, 1); drift.rotation.y = rng() * 3; drift.position.set(x, y, z); scene.add(drift);
+    }
+    for (let i = 0; i < 3; i++) {
+      const a = rng() * 6.28, d = r * (0.3 + rng() * 0.4);
+      place('rock_single_C', p.x + Math.cos(a) * d, p.z + Math.sin(a) * d, rng() * 6.28, 6 + rng() * 4, 0.7, 0.6);
+    }
+  },
+  /** Steamwell Springs: warm pools that never freeze, ringed with stones, steam rising off them. */
+  springs(p, rng) {
+    const y = heightAt(p.x, p.z);
+    const water = new THREE.MeshStandardMaterial({ color: 0x5cc8c4, emissive: 0x1d5a58, emissiveIntensity: 0.4, roughness: 0.08, transparent: true, opacity: 0.88 });
+    const pools: [number, number, number][] = [[0, 0, 5], [7.5, 4, 3], [-6, 5, 2.6], [3, -7, 3.2]];
+    for (const [dx, dz, r] of pools) {
+      const x = p.x + dx, z = p.z + dz;
+      const rim = mesh(new THREE.CylinderGeometry(r + 0.7, r + 1.1, 0.35, 16), 0x8b8478); rim.position.set(x, y + 0.12, z); scene.add(rim);
+      const pool = new THREE.Mesh(new THREE.CircleGeometry(r, 20).rotateX(-Math.PI / 2), water); pool.position.set(x, y + 0.32, z); scene.add(pool);
+      for (let i = 0; i < Math.round(r * 2.4); i++) {
+        const a = (i / Math.round(r * 2.4)) * Math.PI * 2 + rng() * 0.3;
+        place(i % 2 ? 'rock_single_A' : 'resource_stone', x + Math.cos(a) * (r + 0.9), z + Math.sin(a) * (r + 0.9), rng() * 6.28, 2.2 + rng() * 1.6, 0, 0.15);
+      }
+      for (let i = 0; i < Math.ceil(r); i++) steam.push({ x: x + (rng() - 0.5) * r, z: z + (rng() - 0.5) * r, y: y + 0.4, t0: rng() * 4, s: 0.6 + r * 0.15, m: puff() });
+    }
+    // the ground round the pools is bare and dark where the warmth melts the snow
+    const bare = new THREE.Mesh(new THREE.CircleGeometry(13, 24).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x6b6a58, roughness: 1, transparent: true, opacity: 0.55 }));
+    bare.position.set(p.x, y + 0.03, p.z); bare.receiveShadow = true; scene.add(bare);
+    place('resource_lumber', p.x - 4, p.z - 7.5, 0.6, 3.5, 0.6, 0);
+  },
+  /** Rimefall: a waterfall frozen where it fell, down a rock face at the north edge, with a cave behind the ice. */
+  icefall(p, rng) {
+    const y = heightAt(p.x, p.z), back = p.z - 11;
+    // the cliff: big rocks in an arc behind the fall
+    for (let i = 0; i < 9; i++) {
+      const t = (i / 8 - 0.5) * 2, x = p.x + t * 16, z = back - Math.abs(t) * -4 - rng() * 2;
+      place(['rock_single_A', 'rock_single_C', 'rock_single_E'][i % 3], x, z, rng() * 6.28, 26 + rng() * 10, 0.7, 2, true);
+    }
+    // the rock face the water fell from: big grey crags, the lip about 17 m up
+    const LIP = 17;
+    for (let i = 0; i < 7; i++) {
+      const t = (i / 6 - 0.5) * 2, w = 7 + rng() * 3, h = LIP + 2 + rng() * 5 - Math.abs(t) * 4;
+      const crag = mesh(new THREE.DodecahedronGeometry(1, 0), 0x6f747a, { flatShading: true });
+      crag.scale.set(w, h / 2, 5 + rng() * 2); crag.position.set(p.x + t * 15, y + h / 2 - 1, back - 2 - rng() * 2); crag.rotation.y = rng() * 3;
+      scene.add(crag);
+      const cap = mesh(new THREE.DodecahedronGeometry(1, 0), 0xeef3f7, { flatShading: true });
+      cap.scale.set(w * 0.8, 1.2, 4); cap.position.set(crag.position.x, y + h - 1.3, crag.position.z); scene.add(cap);
+      addCollider({ x: crag.position.x, z: crag.position.z, r: w * 0.9, cam: true });
+    }
+    // the frozen fall: ice hanging from the lip down to the pool, thickest in the middle, bulging out at the foot
+    const im = iceMat();
+    for (let i = 0; i < 26; i++) {
+      const t = (rng() - 0.5) * 2, top = LIP - Math.abs(t) * 3 + rng(), rad = 0.6 + rng() * 0.9 - Math.abs(t) * 0.2;
+      const col = new THREE.Mesh(new THREE.CylinderGeometry(rad * 0.7, rad * 1.3, top, 6), im);
+      col.position.set(p.x + t * 6, y + top / 2, back + 3 + rng() * 1.5); col.rotation.x = -0.1; col.rotation.z = (rng() - 0.5) * 0.06; scene.add(col);
+    }
+    for (let i = 0; i < 5; i++) {
+      const lump = new THREE.Mesh(new THREE.IcosahedronGeometry(1.6 + rng(), 0), im);
+      lump.scale.y = 0.6; lump.position.set(p.x + (rng() - 0.5) * 10, y + 0.4, back + 4.8 + rng()); scene.add(lump);
+    }
+    const pool = new THREE.Mesh(new THREE.CircleGeometry(8, 20).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xbcdcea, roughness: 0.1, metalness: 0.15 }));
+    pool.position.set(p.x, y + 0.05, back + 8); scene.add(pool);
+    for (let i = 0; i < 6; i++) rime(p.x + (rng() - 0.5) * 12, back + 8 + (rng() - 0.5) * 9, y, 1.2 + rng(), rng);
+    // the way in: a dark gap behind the ice, between two columns
+    const gap = box(3.2, 3.6, 0.3, 0x0e1418); gap.position.set(p.x + 3.6, y + 1.8, back + 4.8); scene.add(gap);
+    for (const s of [-1, 1]) addCollider({ x: p.x + 3.6 + s * 2.6, z: back + 5, r: 1.2 });
+    for (let x = -14; x <= 14; x += 2) if (Math.abs(x - 3.6) > 3) addCollider({ x: p.x + x, z: back + 4.5, r: 1.4, cam: true });
+    setDoor('grotto', p.x + 3.6, back + 7, 0);
+  },
+  /** The hunters' lodge: a cabin with a fire, drying racks hung with pelts, antlers over the door and a woodpile. */
+  hunters(p, rng) {
+    const X = p.x, Z = p.z;
+    building('building_home_A_blue', X - 2, Z - 9, 0);
+    campfire(X + 1, Z + 2, true);
+    for (const [dx, dz, rot] of [[7, -2, 0.3], [-8, 2, -0.4]] as const) {
+      const g = new THREE.Group(); g.position.set(X + dx, heightAt(X + dx, Z + dz), Z + dz); g.rotation.y = rot;
+      for (const s of [-1, 1]) { const post = box(0.2, 2.4, 0.2, 0x5a4028); post.position.set(s * 1.6, 1.2, 0); g.add(post); }
+      const bar = box(3.6, 0.15, 0.15, 0x5a4028); bar.position.y = 2.3; g.add(bar);
+      for (let i = 0; i < 3; i++) {
+        const pelt = box(0.8, 1.1 + rng() * 0.3, 0.06, [0x8a6a4a, 0xd8d4cc, 0x6e5a48][i]); pelt.position.set(-1.1 + i * 1.1, 1.65, 0); pelt.rotation.z = (rng() - 0.5) * 0.1; g.add(pelt);
+      }
+      scene.add(g); addCollider({ x: X + dx, z: Z + dz, r: 1.2 });
+    }
+    // antlers on a post by the door
+    const post = box(0.25, 2.8, 0.25, 0x5a4028); post.position.set(X + 3, heightAt(X + 3, Z - 4) + 1.4, Z - 4); scene.add(post);
+    for (const s of [-1, 1]) {
+      const beam = box(0.08, 0.08, 1.0, 0xe8dcc0); beam.position.set(X + 3 + s * 0.35, post.position.y + 1.6, Z - 4); beam.rotation.set(0.6, 0, s * 0.8); scene.add(beam);
+    }
+    addCollider({ x: X + 3, z: Z - 4, r: 0.3 });
+    for (const [dx, dz] of [[-9, -6], [-9.5, -4.5]]) place('resource_lumber', X + dx, Z + dz, rng() * 6, 4, 0.7, 0);
+    place('crate_A_big', X + 6, Z - 6, 0.3, 3.8, 0.7, 0);
+    place('barrel', X + 7.2, Z - 5, 0, 3.8, 0.7, 0);
+    place('resource_lumber', X - 1.5, Z + 5.5, 0, 3.5, 0.6, 0);
+  },
+  /** Ridge Watch: an old watch post on the ridge, long abandoned, looking south over the land. */
+  watchpost(p, rng) {
+    building('building_tower_A_blue', p.x - 2, p.z - 3, 0.3, 6);
+    building('building_destroyed', p.x + 7, p.z + 4, 2.6);
+    campfire(p.x - 4, p.z + 5, false);
+    for (let i = 0; i < 10; i++) {
+      const a = (i / 10) * Math.PI * 2 + rng() * 0.2, d = 11 + rng() * 2;
+      if (i % 4 === 0) continue; // gaps where the wall fell
+      place('fence_stone_straight', p.x + Math.cos(a) * d, p.z + Math.sin(a) * d, Math.PI / 2 - a, 5, 1, 0.3);
+    }
+    place('weaponrack', p.x + 2, p.z - 7, 0.2, 6, 0.5, 0);
+    place('flag_blue', p.x + 4, p.z - 1, 0, 6, 0, 0); addCollider({ x: p.x + 4, z: p.z - 1, r: 0.3 });
+    rime(p.x + 3, p.z + 3, heightAt(p.x + 3, p.z + 3), 1.4, rng);
+  },
 };
 
 export function buildStructures(): void {
@@ -441,6 +621,12 @@ export function updateStructures(time: number): void {
     f.lit = lit;
     for (const m of f.mats) m.color.copy(lit ? GOLD : COLD);
     for (const l of f.lights) l.color.copy(lit ? GOLD : COLD);
+  }
+  for (const st of steam) {
+    const k = ((time + st.t0) % 4) / 4; // 0..1 over a puff's life
+    st.m.position.set(st.x + Math.sin(time * 0.7 + st.t0) * k * 0.8, st.y + k * 4.5, st.z);
+    st.m.scale.setScalar(st.s * (0.4 + k * 1.1));
+    (st.m.material as THREE.MeshBasicMaterial).opacity = 0.16 * Math.sin(k * Math.PI);
   }
   for (const f of flickers) {
     const s = 1 + Math.sin(time * 13) * 0.08 + Math.sin(time * 7.3) * 0.06;

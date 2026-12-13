@@ -1,18 +1,20 @@
 import { clamp, lerp } from '../core/math';
-import { frostAt, gloomAt, heightAt, inPlaceCore, roadDist, trackDist, WATER, WORLD } from '../world/terrain';
+import { frostAt, gloomAt, heightAt, inPlaceCore, roadDist, trackDist, WATER, WORLD_D, WORLD_W, X_MIN, Z_MIN } from '../world/terrain';
 
 /** A picture of the whole world (terrain, water, roads, the Gloomwood), drawn once at start-up for the minimap and world map. */
-export const MAP_RES = 560;
+/** Pixels per metre of worldImage, and its size. */
+export const MAP_SCALE = 560 / WORLD_W;
+export const MAP_W = Math.round(WORLD_W * MAP_SCALE), MAP_H = Math.round(WORLD_D * MAP_SCALE);
 export const worldImage = document.createElement('canvas');
-worldImage.width = worldImage.height = MAP_RES;
+worldImage.width = MAP_W; worldImage.height = MAP_H;
 
 /** World position to pixel in worldImage. */
-export const toImage = (x: number, z: number): [number, number] => [(x / WORLD + 0.5) * MAP_RES, (z / WORLD + 0.5) * MAP_RES];
+export const toImage = (x: number, z: number): [number, number] => [(x - X_MIN) * MAP_SCALE, (z - Z_MIN) * MAP_SCALE];
 
 export function drawWorldImage(): void {
-  const c = worldImage.getContext('2d')!, img = c.createImageData(MAP_RES, MAP_RES);
-  for (let j = 0; j < MAP_RES; j++) for (let i = 0; i < MAP_RES; i++) {
-    const x = ((i + 0.5) / MAP_RES - 0.5) * WORLD, z = ((j + 0.5) / MAP_RES - 0.5) * WORLD, h = heightAt(x, z), k = (j * MAP_RES + i) * 4;
+  const c = worldImage.getContext('2d')!, img = c.createImageData(MAP_W, MAP_H);
+  for (let j = 0; j < MAP_H; j++) for (let i = 0; i < MAP_W; i++) {
+    const x = X_MIN + (i + 0.5) / MAP_SCALE, z = Z_MIN + (j + 0.5) / MAP_SCALE, h = heightAt(x, z), k = (j * MAP_W + i) * 4;
     let r: number, g: number, b: number;
     if (h < WATER) { if (frostAt(x, z) > 0.5) { r = 170; g = 200; b = 220; } else { r = 52; g = 104; b = 150; } }
     else if (h < WATER + 0.7) { r = 196; g = 180; b = 130; }

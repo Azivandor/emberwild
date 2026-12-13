@@ -251,5 +251,84 @@
       "R": 28,
       "h": 12
     }
+  },
+  "northTemple": {
+    "name": "Temple of the North Fire",
+    "kind": "coldTemple",
+    "x": -28,
+    "z": -562,
+    "flat": {
+      "r": 20,
+      "R": 36,
+      "h": 12.5
+    },
+    "mapLabel": true,
+    "discover": 60
+  },
+  "glassmere": {
+    "name": "Glassmere",
+    "kind": "icelake",
+    "x": -152,
+    "z": -482,
+    "flat": {
+      "r": 42,
+      "R": 70,
+      "h": 10.5,
+      "ice": true
+    },
+    "mapLabel": true,
+    "discover": 70
+  },
+  "springs": {
+    "name": "Steamwell Springs",
+    "kind": "springs",
+    "x": 285,
+    "z": -590,
+    "flat": {
+      "r": 15,
+      "R": 30,
+      "h": 11.2
+    },
+    "mapLabel": true,
+    "discover": 50
+  },
+  "rimefall": {
+    "name": "Rimefall",
+    "kind": "icefall",
+    "x": -265,
+    "z": -628,
+    "flat": {
+      "r": 13,
+      "R": 26,
+      "h": 7
+    },
+    "mapLabel": true,
+    "discover": 60
+  },
+  "huntersLodge": {
+    "name": "Hunters' Lodge",
+    "kind": "hunters",
+    "x": -322,
+    "z": -422,
+    "flat": {
+      "r": 16,
+      "R": 30,
+      "h": 17.6
+    },
+    "mapLabel": true,
+    "discover": 50
+  },
+  "ridgeWatch": {
+    "name": "Ridge Watch",
+    "kind": "watchpost",
+    "x": -212,
+    "z": -247,
+    "flat": {
+      "r": 12,
+      "R": 24,
+      "h": 17.9
+    },
+    "mapLabel": true,
+    "discover": 50
   }
 }

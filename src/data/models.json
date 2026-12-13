@@ -489,5 +489,29 @@
       "1H_Axe",
       "2H_Axe"
     ]
+  },
+  "deer": {
+    "file": "quaternius/Deer.glb",
+    "profile": "deer",
+    "scale": 0.5
+  },
+  "stag": {
+    "file": "quaternius/Stag.glb",
+    "profile": "deer",
+    "scale": 0.55
+  },
+  "npc_hunter": {
+    "file": "kaykit/Rogue_Hooded.glb",
+    "clips": "kaykit/anims.glb",
+    "profile": "kaykit",
+    "scale": 0.9,
+    "tint": "#c9a882",
+    "hide": [
+      "Knife_Offhand",
+      "1H_Crossbow",
+      "2H_Crossbow",
+      "Knife",
+      "Throwable"
+    ]
   }
 }

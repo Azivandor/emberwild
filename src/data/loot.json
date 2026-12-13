@@ -19,5 +19,7 @@
   "frost_wolf": {"rolls": 1, "chance": 0.55, "entries": [{"item": "frost_pelt", "weight": 50}, {"item": "potion", "weight": 25}, {"item": "frostfang_charm", "weight": 4}, {"item": "snowmaw_hood", "weight": 3}]},
   "snowmaw": {"rolls": 2, "chance": 0.6, "guaranteed": ["snowmaw_fang"], "entries": [{"item": "frost_pelt", "weight": 30}, {"item": "greater_potion", "weight": 25}, {"item": "snowmaw_hood", "weight": 8}, {"item": "rimebite_axe", "weight": 4}, {"item": "highland_mail", "weight": 3}]},
   "rime_slime": {"rolls": 1, "chance": 0.6, "entries": [{"item": "rime_gel", "weight": 60}, {"item": "mana_potion", "weight": 25}, {"item": "tome_frost_nova", "weight": 3}]},
-  "frost_raider": {"rolls": 1, "chance": 0.5, "entries": [{"item": "potion", "weight": 30}, {"item": "greater_potion", "weight": 12}, {"item": "frost_pelt", "weight": 15}, {"item": "rimebite_axe", "weight": 3}, {"item": "highland_mail", "weight": 3}, {"item": "frostfang_charm", "weight": 3}, {"item": "snowmaw_hood", "weight": 4}]}
+  "frost_raider": {"rolls": 1, "chance": 0.5, "entries": [{"item": "potion", "weight": 30}, {"item": "greater_potion", "weight": 12}, {"item": "frost_pelt", "weight": 15}, {"item": "rimebite_axe", "weight": 3}, {"item": "highland_mail", "weight": 3}, {"item": "frostfang_charm", "weight": 3}, {"item": "snowmaw_hood", "weight": 4}]},
+  "deer": {"rolls": 2, "chance": 0.85, "entries": [{"item": "venison", "weight": 60}, {"item": "deer_hide", "weight": 40}]},
+  "stag": {"rolls": 2, "chance": 0.95, "entries": [{"item": "venison", "weight": 45}, {"item": "deer_hide", "weight": 35}, {"item": "stag_antler", "weight": 20}]}
 }

@@ -23,6 +23,8 @@ const PROFILES: Record<string, Partial<Record<Anim, string>>> = {
   /** Monsters built in code (creatures.ts): clips are named after the animations. */
   creature: { idle: 'idle', walk: 'walk', run: 'run', attack: 'attack', attack2: 'attack2', hit: 'hit', death: 'death', slam: 'slam' },
   animal: { idle: 'Idle', walk: 'Walk', run: 'Gallop', attack: 'Attack', attack2: 'Attack', jump: 'Gallop_Jump', hit: 'Idle_HitReact1', death: 'Death', graze: 'Eating' },
+  /** Quaternius deer and stags: same rig as the wolf and horse, butting and kicking instead of biting. */
+  deer: { idle: 'Idle', walk: 'Walk', run: 'Gallop', attack: 'Attack_Headbutt', attack2: 'Attack_Kick', jump: 'Gallop_Jump', hit: 'Idle_HitReact1', death: 'Death', graze: 'Eating' },
 };
 const ONCE: Anim[] = ['attack', 'attack2', 'cast', 'hit', 'death', 'use', 'slam', 'cheer', 'heavy', 'heavy2', 'stab', 'slash', 'shoot', 'shoot1h', 'punch'];
 

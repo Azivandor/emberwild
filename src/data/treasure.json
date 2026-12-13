@@ -1,5 +1,14 @@
 {
-  "pageItem": "ember_page",
+  "pageSets": {
+    "chronicle": {
+      "name": "the Ember Chronicle",
+      "item": "ember_page"
+    },
+    "halden": {
+      "name": "Keeper Halden's diary",
+      "item": "keeper_page"
+    }
+  },
   "chests": {
     "ashvale_mill": {
       "x": 49,
@@ -170,6 +179,75 @@
         250
       ],
       "loot": "chest_epic"
+    },
+    "north_temple": {
+      "x": -22,
+      "z": -569,
+      "rot": 2.6,
+      "tier": "rare",
+      "gold": [
+        60,
+        110
+      ],
+      "loot": "chest_rare"
+    },
+    "ridge_watch": {
+      "x": -206,
+      "z": -253,
+      "rot": -0.6,
+      "tier": "common",
+      "gold": [
+        20,
+        45
+      ],
+      "loot": "chest_common"
+    },
+    "hunters_lodge": {
+      "x": -312,
+      "z": -417,
+      "rot": -1.6,
+      "tier": "common",
+      "gold": [
+        20,
+        45
+      ],
+      "loot": "chest_common"
+    },
+    "steamwell": {
+      "x": 296,
+      "z": -597,
+      "rot": -2.2,
+      "tier": "epic",
+      "gold": [
+        120,
+        200
+      ],
+      "loot": "chest_epic",
+      "hidden": true
+    },
+    "grotto_hoard": {
+      "room": "grotto",
+      "x": 6,
+      "z": -4.5,
+      "rot": -1.57,
+      "tier": "epic",
+      "gold": [
+        150,
+        250
+      ],
+      "loot": "chest_epic"
+    },
+    "fell_cairn": {
+      "x": 175,
+      "z": -578,
+      "rot": 0.9,
+      "tier": "rare",
+      "gold": [
+        60,
+        110
+      ],
+      "loot": "chest_rare",
+      "hidden": true
     }
   },
   "pages": {
@@ -246,6 +324,68 @@
       "text": [
         "I have come to the stones at the edge of the world to write the last page. Here the wind says what the fires said: wait.",
         "The three fires will go out. All fires do. But a fire can be lit again by anyone with the heart to carry it. Remember that, Emberbearer, whoever you are."
+      ]
+    },
+    "halden_1": {
+      "x": -33,
+      "z": -558,
+      "set": "halden",
+      "title": "I. The Last Keeper",
+      "text": [
+        "My name is Halden, keeper of the North Fire, and I am the last of us. The others went south when the pilgrims stopped coming.",
+        "Somebody must feed the fire. Somebody must write down that it was fed. So: today I fed the fire."
+      ]
+    },
+    "halden_2": {
+      "x": -220,
+      "z": -245,
+      "set": "halden",
+      "title": "II. The Ridge Watch",
+      "text": [
+        "The soldiers at the ridge post bring me wood in return for prayers. Their sergeant does not believe in prayers, but he believes in warm feet.",
+        "Today the post was empty. The fire cold, the door open, the porridge still in the pot. No tracks in the snow, going or coming."
+      ]
+    },
+    "halden_3": {
+      "x": -327,
+      "z": -414,
+      "set": "halden",
+      "title": "III. The Hunter",
+      "text": [
+        "A hunter came up to the temple half frozen. He said a woman in white walked past his camp at midnight, and the fire went out behind her.",
+        "Not blown out. Put out, as if it had never been lit. I gave him soup. I did not tell him I have seen her too."
+      ]
+    },
+    "halden_4": {
+      "x": 276,
+      "z": -594,
+      "set": "halden",
+      "title": "IV. The Warm Water",
+      "text": [
+        "The springs below the eastern fells never freeze. The old keepers said the North Fire's roots run under the ground and warm them.",
+        "I came to bathe my hands today and the water was colder than last year. Only a little. Only enough to notice."
+      ]
+    },
+    "halden_5": {
+      "x": -152,
+      "z": -478,
+      "set": "halden",
+      "title": "V. Glassmere",
+      "text": [
+        "The lake froze in one night, in high summer, so hard that the fish are still in it, mid-swim, looking surprised. I would laugh if I were not so afraid.",
+        "Far down under the ice, something glows blue."
+      ]
+    },
+    "halden_6": {
+      "room": "grotto",
+      "x": -3.5,
+      "z": -5.5,
+      "set": "halden",
+      "title": "VI. Behind the Ice",
+      "text": [
+        "She was here. Rimecaller, the hunters call her now. There are marks on these walls in a hand I do not know, and a cold that does not come from the ice.",
+        "She has gone under the mountain, where the old mine broke through. The North Fire is out. I could not keep it.",
+        "Whoever reads this: a fire can be lit again. Brother Aldwyn wrote that, long ago. I believe it still."
       ]
     }
   }

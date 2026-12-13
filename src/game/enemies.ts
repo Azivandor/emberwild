@@ -64,6 +64,8 @@ export class Enemy {
   slowT = 0;
   freezeT = 0;
   stunT = 0;
+  /** Seconds left running away (wild game only). */
+  scaredT = 0;
   private ice: THREE.Mesh | null = null;
   /** The dungeon room this enemy lives in, if any: it never leaves it. */
   readonly room: Room | null;
@@ -87,7 +89,7 @@ export class Enemy {
     this.pos.copy(this.home); this.facing = rnd(0, 6.28); this.phase = rnd(0, 6);
     this.wanderT = rnd(0, 4); this.wander = null; this.atkT = -1; this.cd = 0; this.pop = 0;
     this.slamCd = 5; this.slamT = -1; this.slamHit = false;
-    this.hitT = 0; this.slowT = 0; this.freezeT = 0; this.stunT = 0;
+    this.hitT = 0; this.slowT = 0; this.freezeT = 0; this.stunT = 0; this.scaredT = 0;
     if (this.ice) this.ice.visible = false;
     const c = this.char;
     c.root.visible = true;
@@ -133,14 +135,26 @@ export class Enemy {
     }
   }
 
-  aggro(): void { if (!this.dead && this.state !== 'return') this.state = 'chase'; }
+  aggro(): void {
+    if (this.dead) return;
+    if (this.def.passive === 'flee') { this.scare(); return; }
+    if (this.state !== 'return') this.state = 'chase';
+  }
+
+  /** Wild game: bolt away from the player, and the rest of the group bolts too. */
+  scare(): void {
+    const first = this.scaredT <= 0;
+    this.scaredT = rnd(4, 6); this.state = 'idle'; this.atkT = -1;
+    if (first) for (const e of enemies) if (e !== this && e.def.passive && !e.dead && e.scaredT <= 0 && e.pos.distanceTo(this.pos) < 18) e.scare();
+  }
 
   takeDamage(n: number, crit: boolean): void {
     if (this.dead) return;
     this.hp -= n; this.pop = 0.15;
     if (this.atkT < 0 && this.slamT < 0 && this.hp > 0 && !this.def.boss) { this.hitT = this.char.play('hit', { restart: true, fade: 0.05 }) * 0.6; }
     floatText(this.chest(new THREE.Vector3()).add(new THREE.Vector3(0, this.def.height * 0.5, 0)), crit ? n + '!' : String(n), crit ? 'crit' : '');
-    if (this.state !== 'return') this.state = 'chase';
+    if (this.def.passive === 'flee') this.scare();
+    else if (this.state !== 'return') this.state = 'chase';
     if (this.def.callRadius > 0)
       for (const e of enemies) if (e !== this && e.type === this.type && !e.dead && e.pos.distanceTo(this.pos) < this.def.callRadius) e.aggro();
     if (this.hp <= 0) this.die();
@@ -190,7 +204,10 @@ export class Enemy {
     }
     const slow = this.slowT > 0 ? 0.5 : 1;
     const pHome = Math.hypot(player.pos.x - this.home.x, player.pos.z - this.home.z);
-    if (this.state === 'idle' && !player.dead && dist < d.aggro && pHome < d.leash) this.state = 'chase';
+    if (d.passive) {
+      // wild game never starts a fight; deer bolt when you get close
+      if (d.passive === 'flee' && this.state === 'idle' && this.scaredT <= 0 && !player.dead && dist < d.aggro) this.scare();
+    } else if (this.state === 'idle' && !player.dead && dist < d.aggro && pHome < d.leash) this.state = 'chase';
     if (this.state === 'chase' && (player.dead || pHome > d.leash + 8)) {
       this.state = 'return'; this.atkT = -1;
       if (this.slamT >= 0) { this.slamT = -1; slamRing.visible = false; }
@@ -213,6 +230,17 @@ export class Enemy {
       this.hp = Math.min(d.hp, this.hp + d.hp * 0.25 * dt);
       if (hd < 1.5) { this.state = 'idle'; this.hp = d.hp; }
       else { mx = hx / hd; mz = hz / hd; speed = d.speed * 1.2; this.facing = angleLerp(this.facing, Math.atan2(hx, hz), Math.min(1, dt * 6)); }
+    } else if (this.scaredT > 0) {
+      // running away from the player, bending away from water and staying within reach of home
+      this.scaredT -= dt;
+      let ax = -dx / (dist || 1), az = -dz / (dist || 1);
+      const hx = this.home.x - this.pos.x, hz = this.home.z - this.pos.z, hd = Math.hypot(hx, hz);
+      if (hd > d.leash) { ax += (hx / hd) * 1.5; az += (hz / hd) * 1.5; }
+      const al = Math.hypot(ax, az) || 1; ax /= al; az /= al;
+      if (groundUnder(this.pos.x + ax * 3, this.pos.z + az * 3) < WATER + 0.2) { const t = ax; ax = -az; az = t; }
+      mx = ax; mz = az; speed = d.speed;
+      this.facing = angleLerp(this.facing, Math.atan2(ax, az), Math.min(1, dt * 6));
+      if (this.scaredT <= 0) this.wanderT = 0;
     } else {
       this.wanderT -= dt;
       if (this.wanderT <= 0) {

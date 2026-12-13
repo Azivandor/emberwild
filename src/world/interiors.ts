@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { mulberry32 } from '../core/math';
 import { prop, propSize } from '../engine/assets';
 import { box } from '../engine/materials';
 import { hemi, scene, sun } from '../engine/renderer';
@@ -52,6 +53,7 @@ const DEFS: Record<string, RoomDef> = {
   keep: { name: 'Fernhold Keep', tw: 5, td: 4, build: buildKeep, floor: 'floor_tile_large' },
   barrow: { name: 'The Old Barrow', tw: 6, td: 7, build: buildBarrow, combat: true, dark: true, floor: 'floor_dirt_large' },
   lodge: { name: 'The Last Hearth', tw: 4, td: 3, build: buildLodge, floor: 'floor_wood_large_dark' },
+  grotto: { name: 'Rimefall Grotto', tw: 4, td: 4, build: buildGrotto, combat: true, dark: true, floor: 'floor_tile_large_rocks' },
 };
 
 export const rooms: Record<string, Room> = {};
@@ -445,4 +447,35 @@ function buildBarrow(r: Room): void {
   put(r, 'banner_patternC_green', -4, -D + 0.1, 0, 1, 0);
   put(r, 'banner_patternC_green', 4, -D + 0.1, 0, 1, 0);
   for (const [x, z] of [[-W + 1, -D + 1], [W - 1, -D + 1]]) put(r, 'torch_lit', x, z, 0, 1, 0);
+}
+
+/**
+ * Rimefall Grotto, a small ice cave behind the frozen waterfall (16 x 16 m): ice crystals along the walls, icicles,
+ * a frozen pool, and in the far corner the camp where Keeper Halden wrote the last page of his diary.
+ * Monsters, a chest and the page are placed in spawns.json and treasure.json (room "grotto").
+ */
+function buildGrotto(r: Room): void {
+  const W = r.w / 2, D = r.d / 2;
+  const ice = new THREE.MeshStandardMaterial({ color: 0xbfe6f6, emissive: 0x3a7a9a, emissiveIntensity: 0.45, roughness: 0.15, transparent: true, opacity: 0.85, flatShading: true });
+  const rng = mulberry32(77);
+  const crystal = (x: number, z: number, size: number) => {
+    for (let i = 0; i < 3; i++) {
+      const c = new THREE.Mesh(new THREE.ConeGeometry(0.3 * size, (1 + rng()) * size, 5), ice);
+      c.position.set(r.ox + x + (rng() - 0.5) * size, FLOOR_Y + 0.4 * size, r.oz + z + (rng() - 0.5) * size);
+      c.rotation.set((rng() - 0.5) * 0.6, rng() * 3, (rng() - 0.5) * 0.6); scene.add(c);
+    }
+    addCollider({ x: r.ox + x, z: r.oz + z, r: 0.55 * size });
+  };
+  for (const [x, z, s] of [[-W + 1.2, -4, 1.6], [-W + 1, 3, 1.2], [W - 1.2, -2, 1.5], [W - 1, 4.5, 1.1], [-3, -D + 1.2, 1.4], [4, -D + 1, 1.7], [-1.5, 1.5, 1.0]]) crystal(x, z, s);
+  for (let i = 0; i < 26; i++) {
+    const len = 0.6 + rng() * 1.6, c = new THREE.Mesh(new THREE.ConeGeometry(0.15 + rng() * 0.15, len, 5), ice);
+    c.rotation.x = Math.PI; c.position.set(r.ox + (rng() - 0.5) * (r.w - 2), WALL_H - len / 2, r.oz + (rng() - 0.5) * (r.d - 2)); scene.add(c);
+  }
+  const pool = new THREE.Mesh(new THREE.CircleGeometry(2.6, 18).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x9fd2e6, emissive: 0x1d4a5a, emissiveIntensity: 0.5, roughness: 0.08 }));
+  pool.position.set(r.ox + 2.5, FLOOR_Y + 0.04, r.oz - 2); scene.add(pool);
+  // Halden's last camp: a bedroll, a cold lantern, his satchel
+  put(r, 'bed_floor', -W + 2, -D + 2.2, Math.PI / 2, 1, 0);
+  put(r, 'candle_melted', -W + 3.6, -D + 1.2, 0, 1, 0);
+  put(r, 'trunk_medium_A', -W + 1.2, -D + 4.4, Math.PI / 2, 1, 0.8);
+  const glow = new THREE.PointLight(0x7fd0ff, 10, 14, 1.6); glow.position.set(r.ox + 2.5, 1.2, r.oz - 2); scene.add(glow);
 }

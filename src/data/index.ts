@@ -50,9 +50,10 @@ export function validateData(): void {
   const errors: string[] = [];
   for (const r of ROADS) for (const k of [r.from, r.to]) if (!PLACES[k]) errors.push(`roads: unknown place "${k}"`);
   for (const [id, c] of Object.entries(TREASURE.chests)) if (!LOOT[c.loot]) errors.push(`treasure.${id}: unknown loot table "${c.loot}"`);
-  if (!ITEMS[TREASURE.pageItem]) errors.push(`treasure: unknown page item "${TREASURE.pageItem}"`);
+  for (const [k, ps] of Object.entries(TREASURE.pageSets)) if (!ITEMS[ps.item]) errors.push(`treasure.pageSets.${k}: unknown item "${ps.item}"`);
+  for (const [id, pg] of Object.entries(TREASURE.pages)) if (!TREASURE.pageSets[pg.set ?? 'chronicle']) errors.push(`treasure.pages.${id}: unknown set "${pg.set}"`);
   for (const s of [...Object.values(TREASURE.chests), ...Object.values(TREASURE.pages), ...SPAWNS])
-    if (s.room && !['tavern', 'smithy', 'store', 'inn', 'keep', 'barrow', 'lodge'].includes(s.room)) errors.push(`unknown room "${s.room}"`);
+    if (s.room && !['tavern', 'smithy', 'store', 'inn', 'keep', 'barrow', 'lodge', 'grotto'].includes(s.room)) errors.push(`unknown room "${s.room}"`);
   for (const s of SPAWNS) {
     if (!ENEMIES[s.enemy]) errors.push(`spawns: unknown enemy "${s.enemy}"`);
     if (s.place && !PLACES[s.place]) errors.push(`spawns: unknown place "${s.place}"`);
@@ -78,7 +79,7 @@ export function validateData(): void {
   }
   for (const [id, sh] of Object.entries(SHOPS)) for (const it of sh.stock) if (!ITEMS[it]) errors.push(`shops.${id}: unknown item "${it}"`);
   for (const [id, n] of Object.entries(NPCS)) {
-    if (n.room && !['tavern', 'smithy', 'store', 'inn', 'keep', 'barrow', 'lodge'].includes(n.room)) errors.push(`npcs.${id}: unknown room "${n.room}"`);
+    if (n.room && !['tavern', 'smithy', 'store', 'inn', 'keep', 'barrow', 'lodge', 'grotto'].includes(n.room)) errors.push(`npcs.${id}: unknown room "${n.room}"`);
     for (const m of n.menu ?? []) {
       if (m.shop && !SHOPS[m.shop]) errors.push(`npcs.${id}: unknown shop "${m.shop}"`);
       if (m.stable && !Object.values(PLACES).some(p => p.kind === 'stable')) errors.push(`npcs.${id}: a stable option needs a place of kind "stable"`);
@@ -109,6 +110,7 @@ export function validateData(): void {
   for (const [id, n] of Object.entries(GATHERING.nodes)) if (!ITEMS[n.item]) errors.push(`gathering.${id}: unknown item "${n.item}"`);
   for (const [id, p] of Object.entries(PIECES)) for (const it of Object.keys(p.cost)) if (!ITEMS[it]) errors.push(`building.${id}: costs unknown item "${it}"`);
   for (const c of HORSES.bought) if (!HORSES.coats[c]) errors.push(`horses.bought: unknown coat "${c}"`);
+  for (const h of HORSES.herds) for (const c of h.coats ?? []) if (!HORSES.coats[c]) errors.push(`horses.herds: unknown coat "${c}"`);
   if (HORSES.starWeights.length !== 5) errors.push('horses.starWeights: give 5 weights');
   for (const m of COURSES.rivalModels) if (MODELS[m]?.profile !== 'kaykit') errors.push(`courses.rivalModels: "${m}" is not a KayKit model (riders need the sitting pose)`);
   for (const [id, c] of Object.entries(COURSES.courses)) {

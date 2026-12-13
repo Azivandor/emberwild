@@ -11,7 +11,8 @@
     "palomino": {"name": "Palomino", "weight": 8, "luck": 1, "main": "#d6a75a", "dark": "#b0823c", "light": "#e8c88a", "hair": "#f2e8d0", "muzzle": "#6a4a30", "hooves": "#6a5a48"},
     "silver_dapple": {"name": "Silver Dapple", "weight": 4, "luck": 2, "main": "#5a4740", "dark": "#43342f", "light": "#8f7f78", "hair": "#e6e2dc", "muzzle": "#2e2420", "hooves": "#4a3e38"},
     "cremello": {"name": "Cremello", "weight": 3, "luck": 2, "main": "#ead8b8", "dark": "#d8c29c", "light": "#f5ead6", "hair": "#fbf6ea", "muzzle": "#c89a8a", "hooves": "#b8a890"},
-    "emberhide": {"name": "Emberhide", "weight": 1, "luck": 3, "minStars": 3, "main": "#3a1e18", "dark": "#22110e", "light": "#5a2a1e", "hair": "#ff7a1a", "muzzle": "#1a0e0a", "hooves": "#2a1a14", "glow": "#ff6a10"}
+    "emberhide": {"name": "Emberhide", "weight": 1, "luck": 3, "minStars": 3, "main": "#3a1e18", "dark": "#22110e", "light": "#5a2a1e", "hair": "#ff7a1a", "muzzle": "#1a0e0a", "hooves": "#2a1a14", "glow": "#ff6a10"},
+    "snowcoat": {"name": "Snowcoat", "weight": 10, "luck": 1, "herdOnly": true, "main": "#e9edf1", "dark": "#cfd7df", "light": "#ffffff", "hair": "#c4d2e0", "muzzle": "#97a3ad", "hooves": "#7c8690"}
   },
   "bought": ["bay", "chestnut", "dun", "grey"],
   "herds": [
@@ -22,7 +23,8 @@
     {"x": -330, "z": -155, "n": 4},
     {"x": -15, "z": -290, "n": 3},
     {"x": -270, "z": 315, "n": 4},
-    {"x": 255, "z": -345, "n": 3}
+    {"x": 255, "z": -345, "n": 3},
+    {"x": 160, "z": -585, "n": 4, "coats": ["snowcoat", "grey", "cremello"]}
   ],
   "names": ["Bramble", "Clover", "Dusk", "Hazel", "Juniper", "Maple", "Nettle", "Pip", "Rook", "Sorrel", "Thistle", "Willow", "Ash", "Barley", "Cinder", "Fennel", "Hawthorn", "Moss", "Pebble", "Rowan", "Sage", "Tansy", "Wren", "Biscuit", "Copper", "Ember", "Flint", "Ginger", "Honey", "Kestrel", "Marigold", "Oak", "Puddle", "Quill", "Rumble", "Saffron", "Tumble", "Whistle"]
 }

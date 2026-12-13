@@ -1,22 +1,22 @@
 import * as THREE from 'three';
 import { skyUniforms } from '../engine/sky';
-import { HALF, WATER, WORLD, frostAt, heightAt } from './terrain';
+import { WATER, WORLD_D, WORLD_W, X_MIN, Z_MIN, frostAt, heightAt } from './terrain';
 
 /**
  * Stylised water: turquoise in the shallows, deep blue further out, a foam line along the shore and sun glints.
  * Depth comes from a small texture baked once from the terrain height function.
  */
-const DEPTH_RES = 512, MAX_DEPTH = 6;
+const DEPTH_W = 512, DEPTH_H = Math.round(DEPTH_W * WORLD_D / WORLD_W), MAX_DEPTH = 6;
 
 function bakeDepth(): THREE.DataTexture {
-  const data = new Uint8Array(DEPTH_RES * DEPTH_RES * 2); // depth, and how far into the cold highlands
-  for (let j = 0; j < DEPTH_RES; j++) for (let i = 0; i < DEPTH_RES; i++) {
-    const x = -HALF + ((i + 0.5) / DEPTH_RES) * WORLD, z = -HALF + ((j + 0.5) / DEPTH_RES) * WORLD;
+  const data = new Uint8Array(DEPTH_W * DEPTH_H * 2); // depth, and how far into the cold highlands
+  for (let j = 0; j < DEPTH_H; j++) for (let i = 0; i < DEPTH_W; i++) {
+    const x = X_MIN + ((i + 0.5) / DEPTH_W) * WORLD_W, z = Z_MIN + ((j + 0.5) / DEPTH_H) * WORLD_D;
     const d = Math.min(MAX_DEPTH, Math.max(0, WATER - heightAt(x, z)));
-    data[(j * DEPTH_RES + i) * 2] = Math.round((d / MAX_DEPTH) * 255);
-    data[(j * DEPTH_RES + i) * 2 + 1] = d > 0 ? Math.round(frostAt(x, z) * 255) : 0;
+    data[(j * DEPTH_W + i) * 2] = Math.round((d / MAX_DEPTH) * 255);
+    data[(j * DEPTH_W + i) * 2 + 1] = d > 0 ? Math.round(frostAt(x, z) * 255) : 0;
   }
-  const t = new THREE.DataTexture(data, DEPTH_RES, DEPTH_RES, THREE.RGFormat, THREE.UnsignedByteType);
+  const t = new THREE.DataTexture(data, DEPTH_W, DEPTH_H, THREE.RGFormat, THREE.UnsignedByteType);
   t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearFilter;
   t.needsUpdate = true;
   return t;
@@ -36,7 +36,8 @@ void main() {
 const FRAG = /* glsl */ `
 #include <fog_pars_fragment>
 uniform sampler2D uDepth;
-uniform float uHalf, uWorld, uMaxDepth, uTime;
+uniform vec2 uMin, uSize;
+uniform float uMaxDepth, uTime;
 uniform vec3 uSunDir, uSunCol, uAmbient, uSkyTop, uSkyHorizon;
 varying vec3 vWorld;
 
@@ -48,7 +49,7 @@ float noise(vec2 p) {
 }
 
 void main() {
-  vec2 uv = (vWorld.xz + uHalf) / uWorld;
+  vec2 uv = (vWorld.xz - uMin) / uSize;
   float depth = uMaxDepth, frost = 0.0;
   if (uv.x > 0.0 && uv.x < 1.0 && uv.y > 0.0 && uv.y < 1.0) { vec2 dt = texture2D(uDepth, uv).rg; depth = dt.r * uMaxDepth; frost = dt.g; }
 
@@ -104,8 +105,8 @@ void main() {
 
 export const waterUniforms = {
   uDepth: { value: null as THREE.DataTexture | null },
-  uHalf: { value: HALF },
-  uWorld: { value: WORLD },
+  uMin: { value: new THREE.Vector2(X_MIN, Z_MIN) },
+  uSize: { value: new THREE.Vector2(WORLD_W, WORLD_D) },
   uMaxDepth: { value: MAX_DEPTH },
   uTime: { value: 0 },
   uSunDir: { value: new THREE.Vector3(0, 1, 0) },
@@ -121,7 +122,7 @@ export function makeWater(): THREE.Mesh {
     uniforms: { ...THREE.UniformsUtils.clone(THREE.UniformsLib.fog), ...waterUniforms },
     vertexShader: VERT, fragmentShader: FRAG, transparent: true, depthWrite: false, fog: true,
   });
-  const water = new THREE.Mesh(new THREE.PlaneGeometry(WORLD * 3, WORLD * 3), mat);
+  const water = new THREE.Mesh(new THREE.PlaneGeometry(WORLD_D * 3, WORLD_D * 3), mat);
   water.rotation.x = -Math.PI / 2; water.position.y = WATER;
   water.renderOrder = 1;
   return water;

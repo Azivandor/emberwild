@@ -310,5 +310,159 @@
     "enemy": "rime_slime",
     "x": -120,
     "z": -350
+  },
+  {
+    "enemy": "deer",
+    "x": -60,
+    "z": -430,
+    "count": 4,
+    "radius": 5
+  },
+  {
+    "enemy": "deer",
+    "x": 150,
+    "z": -470,
+    "count": 3,
+    "radius": 5
+  },
+  {
+    "enemy": "deer",
+    "x": -235,
+    "z": -560,
+    "count": 4,
+    "radius": 5
+  },
+  {
+    "enemy": "deer",
+    "x": 95,
+    "z": -625,
+    "count": 3,
+    "radius": 5
+  },
+  {
+    "enemy": "deer",
+    "x": -335,
+    "z": -525,
+    "count": 3,
+    "radius": 5
+  },
+  {
+    "enemy": "deer",
+    "x": 225,
+    "z": -395,
+    "count": 3,
+    "radius": 5
+  },
+  {
+    "enemy": "deer",
+    "x": 30,
+    "z": -490,
+    "count": 3,
+    "radius": 5
+  },
+  {
+    "enemy": "stag",
+    "x": -48,
+    "z": -445
+  },
+  {
+    "enemy": "stag",
+    "x": -250,
+    "z": -575
+  },
+  {
+    "enemy": "stag",
+    "x": 110,
+    "z": -608
+  },
+  {
+    "enemy": "stag",
+    "x": 318,
+    "z": -470
+  },
+  {
+    "enemy": "stag",
+    "x": -292,
+    "z": -468
+  },
+  {
+    "enemy": "frost_wolf",
+    "x": -10,
+    "z": -600,
+    "count": 3,
+    "radius": 4
+  },
+  {
+    "enemy": "frost_wolf",
+    "x": 200,
+    "z": -540,
+    "count": 3,
+    "radius": 4
+  },
+  {
+    "enemy": "frost_wolf",
+    "x": -180,
+    "z": -610,
+    "count": 2,
+    "radius": 4
+  },
+  {
+    "enemy": "snowmaw",
+    "x": -90,
+    "z": -505
+  },
+  {
+    "enemy": "snowmaw",
+    "x": 60,
+    "z": -560
+  },
+  {
+    "enemy": "snowmaw",
+    "x": 240,
+    "z": -640
+  },
+  {
+    "enemy": "snowmaw",
+    "x": -320,
+    "z": -600
+  },
+  {
+    "enemy": "rime_slime",
+    "x": -118,
+    "z": -455
+  },
+  {
+    "enemy": "rime_slime",
+    "x": -180,
+    "z": -512
+  },
+  {
+    "enemy": "rime_slime",
+    "x": -205,
+    "z": -470
+  },
+  {
+    "enemy": "rime_slime",
+    "x": -232,
+    "z": -615
+  },
+  {
+    "enemy": "rime_slime",
+    "room": "grotto",
+    "x": -3,
+    "z": 0
+  },
+  {
+    "enemy": "rime_slime",
+    "room": "grotto",
+    "x": 4,
+    "z": 2
+  },
+  {
+    "enemy": "snowmaw",
+    "room": "grotto",
+    "x": 0,
+    "z": -4,
+    "unique": "grotto_maw"
   }
 ]

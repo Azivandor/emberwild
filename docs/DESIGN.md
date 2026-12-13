@@ -129,6 +129,10 @@ at two camps, plus Frostfang Den. The main story continues from the Hollow Flame
 quest's new `next` when an older save is loaded, and the journal's "free roam" text uses the latest finale. Act 2 so
 far ends after Wolves of the Ridge. Nothing new is saved, so the save version stays 10.
 
+v0.17 made the world a rectangle, 280 m deeper in the north (chunk rows there have negative j so the old chunks keep
+their numbers, trees and gathering spots), and filled the far north with landmarks, wild game and Keeper Halden's
+diary, which foreshadows the Rimecaller. The owner wants each region fleshed out before moving on.
+
 Phase 1 (foundation) is done: TypeScript modules, content in JSON data files, chunk streaming, versioned saves,
 and an automated smoke test.
 
@@ -222,9 +226,17 @@ playable:
 - [x] v0.16 The land: raised snowy plateau and ridge, the pass road from the ruins, the region look (fog, snowfall),
   Hearthold (a blue-roofed mining town with an inn, a fast-travel stop), new monsters in the wild (frost wolves, snowmaws,
   rime slimes, frost raiders), and the first two quests of Act 2
-- [ ] v0.17 The Frozen Mine: Hearthold's old silver mine, a dark dungeon with a boss; the middle of Act 2; Hearthold
-  side quests; warm fur gear
-- [ ] v0.18 The Rime Spire: the last dungeon and Act 2's final boss, Morwen the Rimecaller; new finale
+- [x] v0.17 Space and landmarks: the world grows 280 m north (a rectangle now, z -700..420) with rolling fells and a
+  mountain wall; the Temple of the North Fire (the second Ember temple, cold), Glassmere (a frozen lake you walk on),
+  Steamwell Springs, Rimefall (a frozen waterfall with an ice cave dungeon behind it), the Hunters' Lodge (Ansel,
+  cooking) and Ridge Watch; deer and stags (wild game: `passive` enemies), a Snowcoat horse herd, six chests and
+  Keeper Halden's diary (a second lore page set)
+- [ ] v0.18 Living in the cold: 4-6 Hearthold side quests and a smith, fur gear from pelts and hides, a light
+  cold/warmth mechanic (fires and the hot springs warm you), blizzards, ice fishing on Glassmere, a highland herb and
+  silver ore
+- [ ] v0.19 The Frozen Mine: Hearthold's old silver mine, a dark dungeon with a boss; the middle of Act 2
+- [ ] v0.20 The Rime Spire: the last dungeon and Act 2's final boss, Morwen the Rimecaller; new finale
+- [ ] After Act 2: a depth pass on Ashvale and its surroundings (the owner asked for this), then the Gloomwood
 
 Act 2 story (draft): after Vael falls, snow starts falling in summer. Iselde suspects Vael did not wake on its own: someone
 wanted the Ember shrines cold. The trail leads to Hearthold, a mining town cut off by wolves and storms. Its warden asks

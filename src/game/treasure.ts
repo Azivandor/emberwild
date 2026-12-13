@@ -104,16 +104,21 @@ function openChest(id: string, c: ChestDef): void {
 
 function readPage(id: string, p: PageDef): void {
   state.found.push(id);
-  addItem(TREASURE.pageItem);
-  itemFound(TREASURE.pageItem);
+  const set = pageSet(id);
+  addItem(TREASURE.pageSets[set].item);
+  itemFound(TREASURE.pageSets[set].item);
   SFX.page();
-  const n = foundPages().length, total = Object.keys(TREASURE.pages).length;
-  openDialog(`Ember Chronicle, ${p.title}`, [...p.text, `(Page ${n} of ${total}. Read it again in your journal, L.)`]);
+  const n = foundPages(set).length, total = setPages(set).length, name = TREASURE.pageSets[set].name;
+  openDialog(`${name[0].toUpperCase() + name.slice(1)}, ${p.title}`, [...p.text, `(Page ${n} of ${total}. Read it again in your journal, L.)`]);
   writeSave();
 }
 
-/** Pages found so far, in chronicle order. */
-export const foundPages = () => Object.keys(TREASURE.pages).filter(id => state.found.includes(id));
+/** The set a page belongs to. */
+export const pageSet = (id: string) => TREASURE.pages[id].set ?? 'chronicle';
+/** All pages of a set, in order. */
+export const setPages = (set: string) => Object.keys(TREASURE.pages).filter(id => pageSet(id) === set);
+/** Pages of a set found so far, in order. */
+export const foundPages = (set = 'chronicle') => setPages(set).filter(id => state.found.includes(id));
 
 export function updateTreasure(dt: number, time: number): void {
   for (const s of spots) {

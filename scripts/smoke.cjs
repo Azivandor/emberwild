@@ -193,6 +193,35 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
     check(await g(() => (window.__game.state.dialog?.choices ?? []).map(c => c.label).join('|')).then(l => l.includes('Do you need help?') && l.includes('Any work')), 'Captain Rowan offers two side quests');
     await page.keyboard.press('Escape');
 
+    // --- v0.17: the far north ---
+    await g(() => { const G = window.__game; G.state.indoors = null; G.player.pos.set(-28, G.heightAt(-28, -548), -548); });
+    await page.waitForFunction(() => window.__game.state.discovered.includes('northTemple'), null, { timeout: 30000 }).catch(() => {});
+    check(await g(() => window.__game.state.discovered.includes('northTemple') && Math.abs(window.__game.player.pos.z + 548) < 3), 'the world reaches far north: the Temple of the North Fire is found');
+    await g(() => { const G = window.__game; G.player.pos.set(0, G.heightAt(0, -695), -695); });
+    await page.waitForTimeout(800);
+    check(await g(() => { const z = window.__game.player.pos.z; return z >= -671 && z < -660; }), 'the north edge of the world stops the player');
+    check(await g(() => window.__game.heightAt(-152, -482) > -1.2 + 2), 'Glassmere is frozen solid ground you can walk on');
+    const deerTest = await g(() => { const G = window.__game; const e = G.enemies.find(e => e.type === 'deer' && !e.dead); e.reset();
+      G.player.pos.set(e.pos.x + 8, G.heightAt(e.pos.x + 8, e.pos.z), e.pos.z); window.__deer = e; return Math.hypot(e.pos.x - G.player.pos.x, e.pos.z - G.player.pos.z); });
+    await page.waitForFunction(d0 => { const G = window.__game, e = window.__deer; return e.scaredT > 0 && Math.hypot(e.pos.x - G.player.pos.x, e.pos.z - G.player.pos.z) > d0 + 2; }, deerTest, { timeout: 60000 }).catch(() => {});
+    check(await g(d0 => { const G = window.__game, e = window.__deer; return e.state === 'idle' && Math.hypot(e.pos.x - G.player.pos.x, e.pos.z - G.player.pos.z) > d0 + 2; }, deerTest), 'a deer runs away when you come close');
+    check(await g(() => { const G = window.__game; const s = G.enemies.find(e => e.type === 'stag' && !e.dead); s.reset();
+      G.player.pos.set(s.pos.x + 5, G.heightAt(s.pos.x + 5, s.pos.z), s.pos.z); const calm = s.state === 'idle'; s.takeDamage(1, false); const angry = s.state === 'chase'; s.reset(); return calm && angry; }), 'a stag leaves you alone until you hit it');
+    await g(() => { const G = window.__game; G.player.pos.set(G.rooms.grotto.outside.x, G.heightAt(G.rooms.grotto.outside.x, G.rooms.grotto.outside.z), G.rooms.grotto.outside.z); });
+    await page.waitForTimeout(1500);
+    await g(() => { const G = window.__game; G.useDoor(G.doorAt(G.player.pos), G.player, () => {}); });
+    await page.waitForFunction(() => window.__game.state.indoors === 'grotto', null, { timeout: 8000 }).catch(() => {});
+    check(await g(() => window.__game.state.indoors === 'grotto'), 'the cave behind Rimefall can be entered');
+    await g(() => { window.__game.openTreasure('halden_6'); });
+    check(await g(() => { const s = window.__game.state; return s.found.includes('halden_6') && s.inventory.keeper_page === 1 && !s.inventory.ember_page && /Halden/.test(s.dialog?.speaker ?? ''); }), "Keeper Halden's diary pages are a lore set of their own");
+    await closeDialogs();
+    await g(() => { window.__game.state.indoors = null; });
+    check(await g(() => { const G = window.__game; const all = Array.from({ length: 300 }, () => G.horses.rollHorse().coat);
+      return !all.includes('snowcoat') && G.horses.rollHorse(['snowcoat']).coat === 'snowcoat' && G.horses.debug.herds.some(h => h.coats?.includes('snowcoat')); }), 'Snowcoat horses live only in their own herd');
+    await g(() => { const G = window.__game; G.state.inventory.venison = 1; G.player.pos.set(-317, G.heightAt(-317, -414), -414); G.talkTo('ansel'); }); await pick('Cook at the fire');
+    check(await g(() => window.__game.craft('roast_venison') && window.__game.state.inventory.roast_venison === 1 && !window.__game.state.inventory.venison), 'Ansel the hunter lets you roast venison');
+    await page.keyboard.press('Escape'); await page.waitForTimeout(200);
+
 
     // --- Treasure: chests, lore pages, the Ember Chronicle ---
     await g(() => { const G = window.__game; G.state.indoors = null; G.player.pos.set(48, G.heightAt(48, -16), -16); });

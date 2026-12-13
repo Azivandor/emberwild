@@ -5,7 +5,7 @@ import { GATHERING, ITEMS, PLACES } from '../data';
 import type { NodeDef } from '../data/types';
 import { toast } from '../ui/dom';
 import { resolveCollisions } from '../world/collision';
-import { BOUND, WATER, gloomAt, heightAt, nearPlace, normalAt, roadDist, trackDist } from '../world/terrain';
+import { WATER, inBounds, gloomAt, heightAt, nearPlace, normalAt, roadDist, trackDist } from '../world/terrain';
 import { playerAction } from './player';
 import { itemFound } from './quests';
 import { writeSave } from './save';
@@ -107,7 +107,7 @@ export function buildNodes(i: number, j: number, x0: number, z0: number, size: n
   let made = 0;
   for (let k = 0; k < tries && made < (nearSf ? 9 : 5); k++) {
     const x = x0 + rng() * size, z = z0 + rng() * size;
-    if (Math.abs(x) > BOUND - 5 || Math.abs(z) > BOUND - 5) continue;
+    if (!inBounds(x, z, 5)) continue;
     const h = heightAt(x, z);
     if (h < WATER + 0.6) continue;
     const kind = kindAt(x, z, h, rng);

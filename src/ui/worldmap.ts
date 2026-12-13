@@ -9,7 +9,7 @@ import { groundAt, mapPos, travelTo } from '../world/interiors';
 import { homePoint } from '../game/building';
 import { $, toast } from './dom';
 import { updateChunks } from '../world/chunks';
-import { MAP_RES, toImage, worldImage } from './mapimage';
+import { MAP_H, MAP_W, toImage, worldImage } from './mapimage';
 import { drawArrow } from './minimap';
 
 /**
@@ -120,25 +120,25 @@ export function drawMap(): void {
   const me = mapPos(player.pos), [px, py] = toImage(me.x, me.z);
   drawArrow(c, px, py, 1.6);
   // compass
-  c.font = 'bold 16px Georgia, serif'; c.fillStyle = '#2a1d0e'; c.fillText('N', MAP_RES - 24, 28);
-  c.beginPath(); c.moveTo(MAP_RES - 24, 34); c.lineTo(MAP_RES - 29, 48); c.lineTo(MAP_RES - 19, 48); c.closePath(); c.fill();
+  c.font = 'bold 16px Georgia, serif'; c.fillStyle = '#2a1d0e'; c.fillText('N', MAP_W - 24, 28);
+  c.beginPath(); c.moveTo(MAP_W - 24, 34); c.lineTo(MAP_W - 29, 48); c.lineTo(MAP_W - 19, 48); c.closePath(); c.fill();
   c.textAlign = 'left';
 }
 
 export function initWorldMap(): void {
   const canvas = $<HTMLCanvasElement>('worldmapCanvas');
-  canvas.width = canvas.height = MAP_RES;
+  canvas.width = MAP_W; canvas.height = MAP_H;
   ctx = canvas.getContext('2d')!;
   $('worldmapClose').addEventListener('click', closeMap);
   $('minimap').addEventListener('click', () => { if (state.started && !state.paused) openMap(); });
   canvas.addEventListener('click', e => {
-    const r = canvas.getBoundingClientRect(), k = MAP_RES / r.width;
+    const r = canvas.getBoundingClientRect(), k = MAP_W / r.width;
     const x = (e.clientX - r.left) * k, y = (e.clientY - r.top) * k;
     const hit = targets.find(t => Math.hypot(t.x - x, t.y - y) < 16);
     if (hit) fastTravel(hit.id);
   });
   canvas.addEventListener('mousemove', e => {
-    const r = canvas.getBoundingClientRect(), k = MAP_RES / r.width;
+    const r = canvas.getBoundingClientRect(), k = MAP_W / r.width;
     const x = (e.clientX - r.left) * k, y = (e.clientY - r.top) * k;
     const hit = targets.find(t => Math.hypot(t.x - x, t.y - y) < 16);
     canvas.style.cursor = hit ? 'pointer' : 'default';

@@ -1,5 +1,46 @@
 [
   {
+    "version": "0.17",
+    "title": "The Far North",
+    "intro": "The Frozen Highlands are much bigger now. The world goes a long way further north, and there's a lot more to find up there.",
+    "sections": [
+      {
+        "heading": "A bigger north",
+        "items": [
+          "The map now stretches **much further north**: rolling snowy fells beyond Hearthold, all the way to a wall of mountains at the top of the world.",
+          "Two new roads leave Hearthold: one north to an old temple, one north-east to the hot springs."
+        ]
+      },
+      {
+        "heading": "New places to find",
+        "items": [
+          "**Temple of the North Fire**: the second Ember temple, in ruins, its fire long gone cold.",
+          "**Glassmere**: a lake frozen solid. You can walk right across it.",
+          "**Steamwell Springs**: warm pools that never freeze, steaming in the snow.",
+          "**Rimefall**: a waterfall that froze in one night. There's a way in behind the ice, if you dare.",
+          "**Hunters' Lodge**: Ansel the hunter lives out in the west. He'll tell you about the land, and you can **cook** at his fire.",
+          "**Ridge Watch**: an old watch post on the ridge, left empty."
+        ]
+      },
+      {
+        "heading": "Wildlife",
+        "items": [
+          "**Deer** graze the open fells. They run when you get close, so be quick. They drop **venison** and **hides**.",
+          "**Stags** don't run. Leave them be, or hit one and it will fight back. They can drop **antlers**.",
+          "Cook venison into **Roast venison** or **Venison stew** at any cooking fire.",
+          "A herd of **Snowcoat** horses, white as the drifts, roams the high fells. This coat is found nowhere else."
+        ]
+      },
+      {
+        "heading": "Treasure and lore",
+        "items": [
+          "**Keeper Halden's diary**: six new lore pages hidden around the north, telling what happened to the North Fire. Your journal keeps them.",
+          "Six new chests, two of them hidden well off the roads."
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.16",
     "title": "The Frozen Highlands",
     "intro": "The story goes on. Snow has fallen on the north of the map, and a mining town there needs help.",

@@ -8,7 +8,7 @@ import { day } from '../engine/sky';
 import { toast } from '../ui/dom';
 import { addCollider, removeCollider, type Collider } from '../world/collision';
 import { setBuiltGround } from '../world/interiors';
-import { BOUND, WATER, heightAt, nearPlace } from '../world/terrain';
+import { WATER, inBounds, heightAt, nearPlace } from '../world/terrain';
 import { cam } from './camera';
 import { enemies } from './enemies';
 import { player, playerAction } from './player';
@@ -193,7 +193,7 @@ export function canPlace(b: Built): { ok: boolean; why: string } {
   if (!def) return { ok: false, why: 'Unknown piece.' };
   if (state.indoors) return { ok: false, why: 'You can only build outdoors.' };
   const c = centre(b);
-  if (Math.abs(c.x) > BOUND - 4 || Math.abs(c.z) > BOUND - 4) return { ok: false, why: 'Too close to the edge of the world.' };
+  if (!inBounds(c.x, c.z, 4)) return { ok: false, why: 'Too close to the edge of the world.' };
   if (nearPlace(c.x, c.z, 1.0)) return { ok: false, why: 'Too close to a town or landmark.' };
   const pts = def.slot === 'edge' ? edgePts(b) : def.slot === 'free' ? [[b.x, b.z] as [number, number]] : cellPts(b.x, b.z);
   if (lo(pts) < WATER + 0.3) return { ok: false, why: 'Not in the water.' };

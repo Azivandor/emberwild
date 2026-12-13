@@ -562,5 +562,43 @@
         ]
       }
     ]
+  },
+  "ansel": {
+    "name": "Ansel the hunter",
+    "model": "npc_hunter",
+    "x": -317,
+    "z": -418,
+    "facing": 2.4,
+    "idle": [
+      "Quiet now. You'll spook the deer clear to the mountains."
+    ],
+    "menu": [
+      {
+        "label": "Cook at the fire",
+        "craft": "cooking"
+      },
+      {
+        "label": "Tell me about the hunting",
+        "say": [
+          "Deer graze the open fells all over the north. Walk up on them and they'll bolt, so come at them quick, or with a bow.",
+          "The stags are another matter. A stag won't run from you. Hit one and it'll put those antlers through your ribs.",
+          "Bring me venison and I'll show you what to do with it. The fire's always going."
+        ]
+      },
+      {
+        "label": "What else is out here?",
+        "say": [
+          "Glassmere's to the east of here, frozen right through. Safe to walk on, mostly. Watch for the slimes, they like the cold of it.",
+          "Up north, where the mountains start, there's a waterfall that froze solid in one night. Rimefall, we call it. There's a gap behind the ice. I don't go in.",
+          "And there's the old temple on the hill, north of Hearthold. The North Fire burned there once. It's been cold for longer than I've been alive."
+        ]
+      },
+      {
+        "label": "Any white horses about?",
+        "say": [
+          "Aye, a herd of snow-coated ones, out on the high fells north-east of the temple. Pale as the drifts. You'll see them when they move."
+        ]
+      }
+    ]
   }
 }

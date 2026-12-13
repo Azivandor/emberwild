@@ -45,6 +45,6 @@ export function resolveCollisions(p: { x: number; z: number }, r: number, bound 
     }
   }
   if (!bound) return;
-  p.x = clamp(p.x, -BOUND, BOUND);
-  p.z = clamp(p.z, -BOUND, BOUND);
+  p.x = clamp(p.x, BOUND.x0, BOUND.x1);
+  p.z = clamp(p.z, BOUND.z0, BOUND.z1);
 }

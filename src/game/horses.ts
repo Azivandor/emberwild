@@ -39,7 +39,8 @@ function rollStars(luck: number, min = 1, max = 5): number {
   for (let i = 0; i <= luck; i++) best = Math.max(best, pickWeighted([1, 2, 3, 4, 5], s => HORSES.starWeights[s - 1]));
   return clamp(best, min, max);
 }
-export function rollHorse(coats = Object.keys(HORSES.coats), maxStars = 5): HorseRec {
+const WILD_COATS = Object.keys(HORSES.coats).filter(c => !HORSES.coats[c].herdOnly);
+export function rollHorse(coats = WILD_COATS, maxStars = 5): HorseRec {
   const coat = pickWeighted(coats, c => HORSES.coats[c].weight), def = HORSES.coats[coat];
   const r = (): number => rollStars(def.luck ?? 0, def.minStars ?? 1, maxStars);
   return {
@@ -236,7 +237,7 @@ export function seatPose(c: Character, h: Horse): void {
 }
 
 // ---- Herds ----
-interface Herd { x: number; z: number; n: number; recs: HorseRec[]; horses: Horse[]; spawned: boolean }
+interface Herd { x: number; z: number; n: number; coats?: string[]; recs: HorseRec[]; horses: Horse[]; spawned: boolean }
 const herds: Herd[] = HORSES.herds.map(h => ({ ...h, recs: [], horses: [], spawned: false }));
 const SPAWN_AT = 170, DESPAWN_AT = 230;
 
@@ -253,7 +254,7 @@ function updateHerdSpawns(): void {
   for (const h of herds) {
     const d = Math.hypot(me.x - h.x, me.z - h.z);
     if (!h.spawned && d < SPAWN_AT) {
-      while (h.recs.length < h.n) h.recs.push(rollHorse());
+      while (h.recs.length < h.n) h.recs.push(rollHorse(h.coats));
       h.horses = h.recs.map(rec => { const s = dryNear(h.x, h.z, 12); return new Horse(rec, s.x, s.z, 'wild', { x: h.x, z: h.z, r: 18 }); });
       h.spawned = true;
     } else if (h.spawned && d > DESPAWN_AT) {
