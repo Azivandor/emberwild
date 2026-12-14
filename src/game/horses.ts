@@ -7,7 +7,7 @@ import { scene } from '../engine/renderer';
 import { Character } from '../models/characters';
 import { $, toast } from '../ui/dom';
 import { resolveCollisions } from '../world/collision';
-import { mapPos } from '../world/interiors';
+import { mapPos, outdoorGround } from '../world/interiors';
 import { PADDOCK } from '../world/structures';
 import { heightAt, WATER } from '../world/terrain';
 import { cam, camExtra } from './camera';
@@ -164,14 +164,14 @@ export class Horse {
       const total = this.speed * dt, n = Math.ceil(total / 0.35), d = total / n, deep = WATER - 0.9, p = this.pos;
       for (let i = 0; i < n; i++) {
         const nx = p.x + Math.sin(this.facing) * d, nz = p.z + Math.cos(this.facing) * d;
-        if (heightAt(nx, nz) > deep) { p.x = nx; p.z = nz; }
-        else if (heightAt(nx, p.z) > deep) p.x = nx;
-        else if (heightAt(p.x, nz) > deep) p.z = nz;
+        if (outdoorGround(nx, nz) > deep) { p.x = nx; p.z = nz; }
+        else if (outdoorGround(nx, p.z) > deep) p.x = nx;
+        else if (outdoorGround(p.x, nz) > deep) p.z = nz;
         else { this.speed *= 0.5; break; }
         resolveCollisions(p, 0.8, true);
       }
     }
-    const ground = heightAt(this.pos.x, this.pos.z);
+    const ground = outdoorGround(this.pos.x, this.pos.z);
     this.vy -= 26 * dt;
     this.pos.y += this.vy * dt;
     if (this.pos.y <= ground) { this.pos.y = ground; this.vy = 0; this.onGround = true; }
@@ -373,7 +373,7 @@ function leaveSaddle(throwOff = false): void {
   const side = h.facing + Math.PI / 2, d = 1.6;
   player.pos.set(h.pos.x + Math.sin(side) * d, h.pos.y, h.pos.z + Math.cos(side) * d);
   resolveCollisions(player.pos, 0.45, true);
-  player.pos.y = Math.max(player.pos.y, heightAt(player.pos.x, player.pos.z));
+  player.pos.y = Math.max(player.pos.y, outdoorGround(player.pos.x, player.pos.z));
   player.vy = throwOff ? 7 : 0;
   player.onGround = !throwOff;
   player.char.root.rotation.set(0, h.facing, 0);

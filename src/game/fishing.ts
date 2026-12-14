@@ -4,7 +4,7 @@ import { FISHING, ITEMS } from '../data';
 import { scene } from '../engine/renderer';
 import { day } from '../engine/sky';
 import { $, floatText, toast } from '../ui/dom';
-import { gloomAt, heightAt, WATER } from '../world/terrain';
+import { gloomAt, heightAt, riverDist, WATER } from '../world/terrain';
 import { ICE_HOLES } from '../world/structures';
 import { spawnBurst } from './effects';
 import { keys } from './keys';
@@ -17,7 +17,7 @@ import { addItem, itemCount, state } from './state';
  * Fishing. With a rod in the bag, face a lake from its shore and press E to cast. The float bobs until a fish
  * bites (it dips and splashes): press E in time to hook it, then press E again while the sliding marker is in
  * the green zone of the reel bar to land it. Moving, attacking or getting hurt reels the line in.
- * Which fish bite depends on deep water, night and the Gloomwood (fishing.json).
+ * Which fish bite depends on deep water, night, the Gloomwood and the river (fishing.json).
  */
 type Phase = 'cast' | 'wait' | 'bite' | 'reel';
 
@@ -168,8 +168,8 @@ function newWait(): void {
 /** Which fish bites here and now. */
 export function pickFish(at: THREE.Vector3): string {
   const ice = ICE_HOLES.some(h => Math.hypot(h.x - at.x, h.z - at.z) < 0.5);
-  const deep = WATER - heightAt(at.x, at.z) > 2.5, night = day.night > 0.5, gloom = gloomAt(at.x, at.z) > 0.4;
-  const ok = Object.entries(FISHING.fish).filter(([, f]) => !!f.ice === ice && (!f.deep || deep) && (!f.night || night) && (!f.gloom || gloom));
+  const deep = WATER - heightAt(at.x, at.z) > 2.5, night = day.night > 0.5, gloom = gloomAt(at.x, at.z) > 0.4, river = riverDist(at.x, at.z) < 12;
+  const ok = Object.entries(FISHING.fish).filter(([, f]) => !!f.ice === ice && (!f.deep || deep) && (!f.night || night) && (!f.gloom || gloom) && (!f.river || river));
   let w = Math.random() * ok.reduce((s, [, f]) => s + f.weight, 0);
   for (const [id, f] of ok) { w -= f.weight; if (w <= 0) return id; }
   return ok[0][0];

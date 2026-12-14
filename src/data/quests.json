@@ -576,7 +576,7 @@
         "type": "talk",
         "npc": "edda"
       },
-      "text": "Take the road north past the old ruins, over the pass into the Frozen Highlands, and find Warden Edda in Hearthold.",
+      "text": "Take the road north past the old ruins, across the river at the Tollgate Bridge, over the pass into the Frozen Highlands, and find Warden Edda in Hearthold.",
       "marker": {
         "places": [
           "hearthold"
@@ -588,7 +588,8 @@
         "Take the north road past the ruins where you fought Grukk, and keep going over the pass. Find the warden there, Edda. Tell her I sent you."
       ],
       "progress": [
-        "Hearthold lies over the pass, north of the old ruins. Follow the road from the ruins up into the snow."
+        "Hearthold lies over the pass, north of the old ruins. The road crosses the river at the Tollgate Bridge, then climbs into the snow.",
+        "I hear someone has put a gate on that bridge and charges to cross it. Nobody in Ashvale gave them leave."
       ],
       "complete": [
         "Iselde's errand-runner? I asked for an army and she sends me one person with a sword. Well. One is more than I had.",
@@ -1113,6 +1114,78 @@
         "subtitle": "Act 2 is complete. The story continues in a coming update.",
         "title": "Bearer of the North Fire",
         "text": "The North Fire burns again. Explore the Frozen Highlands, or ride south to warmer lands."
+      }
+    },
+    "the_toll_road": {
+      "title": "The Toll Road",
+      "giver": "corin",
+      "side": true,
+      "after": "hollow_flame",
+      "objective": {
+        "type": "kill",
+        "enemy": "tollmaster",
+        "count": 1
+      },
+      "text": "Break the toll gang on the Tollgate Bridge, north of the old ruins, and bring down their leader. ({progress}/{count})",
+      "marker": {
+        "places": [
+          "tollBridge"
+        ],
+        "enemy": "tollmaster"
+      },
+      "offer": [
+        "You've heard about the bridge? The big stone one over the Ashwater, on the north road. A gang of sellswords put a gate on it this spring and charge a toll. Half a wagon, some days.",
+        "Their boss calls himself the Tollmaster. Big man, bigger axe. The rest scatter if he falls. Ashvale can't spare the guards to do it, but you could."
+      ],
+      "progress": [
+        "The Tollgate Bridge is on the road north of the old ruins. Mind the crossbows on the far bank. The boss stays on the north end, by his booth."
+      ],
+      "complete": [
+        "The road's open? Ha! The carters will be buying you drinks for a year.",
+        "Here. Ashvale's thanks, and a bit extra from the carters' guild. They insisted."
+      ],
+      "reward": {
+        "xp": 600,
+        "gold": 180,
+        "items": {
+          "greater_potion": 2
+        }
+      }
+    },
+    "under_mossback": {
+      "title": "Under Mossback Bridge",
+      "giver": "ada",
+      "side": true,
+      "after": "hollow_flame",
+      "objective": {
+        "type": "kill",
+        "enemy": "river_troll",
+        "count": 3
+      },
+      "text": "Drive the river trolls off Mossback Bridge, the old wooden bridge north-west of Ashvale. ({progress}/{count})",
+      "marker": {
+        "places": [
+          "mossBridge"
+        ],
+        "enemy": "river_troll"
+      },
+      "offer": [
+        "My sheep graze up by the river in summer. Grazed, I should say. Four gone this month, and the shepherd boy saw where they went.",
+        "Trolls, big green ones, living on Mossback Bridge like it's their own front porch. Three of them at least. I'm not asking you to do it for nothing."
+      ],
+      "progress": [
+        "Mossback Bridge is the wooden one, north-west of here, past the wolf den. Three trolls. They hit hard, so jump when they rear up."
+      ],
+      "complete": [
+        "Gone? All three? Then the flock goes back up to the river grass tomorrow.",
+        "Take this, and their hides, if you took them. The smith in Ashvale can work troll hide into a fine jerkin."
+      ],
+      "reward": {
+        "xp": 550,
+        "gold": 140,
+        "items": {
+          "greater_potion": 2
+        }
       }
     }
   }

@@ -408,5 +408,36 @@
     },
     "mapLabel": true,
     "discover": 90
+  },
+  "tollBridge": {
+    "name": "The Tollgate Bridge",
+    "kind": "bridge",
+    "x": 110,
+    "z": -190,
+    "wide": true,
+    "mapLabel": true,
+    "discover": 50,
+    "style": "stone",
+    "camp": "tollmen"
+  },
+  "mossBridge": {
+    "name": "Mossback Bridge",
+    "kind": "bridge",
+    "x": -140,
+    "z": -190,
+    "mapLabel": true,
+    "discover": 45,
+    "style": "wood",
+    "camp": "trolls"
+  },
+  "shardBridge": {
+    "name": "Shardwater Bridge",
+    "kind": "bridge",
+    "x": 187,
+    "z": -142,
+    "mapLabel": true,
+    "discover": 45,
+    "style": "wood",
+    "camp": "goblins"
   }
 }

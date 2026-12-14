@@ -322,6 +322,36 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
     check(await quest('the_north_fire') === 'done' && await g(() => !window.__game.state.inventory.north_flame && window.__game.state.inventory.emberbearer_cloak === 1), 'the North Fire burns in its temple again');
     check(await g(() => Object.entries(window.__game.state.quests).every(([id, p]) => p.status === 'done' || !['the_hunters_eye', 'the_rimecallers_trail', 'the_rime_spire', 'the_north_fire'].includes(id))), 'Act 2 ends with no story quest left open');
 
+    // --- The Ashwater: a river across the north road, crossed only by bridges with camps on them ---
+    check(await g(() => { const G = window.__game; return [-380, -250, -60, 40, 150, 300, 400].every(x => { let lo = 99; for (let z = -260; z <= -90; z += 1) lo = Math.min(lo, G.heightAt(x, z)); return lo < -2.5; }); }), 'the river is too deep to wade all the way across the map');
+    check(await g(() => { const G = window.__game; return G.BRIDGES.length === 3 && G.BRIDGES.every(b => G.heightAt(b.x, b.z) < -2.5 && G.groundAt(b.x, b.z) > -1); }), 'three bridges have decks you can stand on above deep water');
+    await g(() => { const G = window.__game, b = G.BRIDGES[0]; G.state.indoors = null; G.player.pos.set(b.x, G.groundAt(b.x, b.z) + 0.3, b.z); });
+    await page.waitForTimeout(1200);
+    check(await g(() => { const G = window.__game, b = G.BRIDGES[0]; return Math.abs(G.player.pos.y - G.groundAt(b.x, b.z)) < 0.4; }), 'the player stands on the Tollgate Bridge');
+    check(await g(() => ['tollman', 'toll_archer', 'tollmaster', 'river_troll', 'goblin_raider', 'goblin_shaman', 'goblin_warchief'].every(t => window.__game.enemies.some(e => e.type === t && !e.room))), 'tollmen, river trolls and goblin raiders hold the bridges');
+    for (const [type, what] of [['toll_archer', 'toll archers shoot arrows'], ['goblin_shaman', 'goblin firecallers throw fire']]) {
+      await g(() => { for (const e of window.__game.enemies) e.reset && !e.dead && e.reset(); });
+      await g(t => { const G = window.__game, e = G.enemies.find(e => e.type === t && !e.dead); const x = e.pos.x + 11, z = e.pos.z; G.player.pos.set(x, G.groundAt(x, z), z); G.state.hp = 99999; }, type);
+      await page.waitForFunction(() => window.__game.boltsInAir() > 0, null, { timeout: 25000 }).catch(() => {});
+      check(await g(() => window.__game.boltsInAir() > 0), what);
+    }
+    await g(hp => { const G = window.__game; G.player.pos.set(9, G.heightAt(9, -22), -22); G.state.hp = hp; }, hpBefore); await page.waitForTimeout(800);
+    await g(() => window.__game.talkTo('corin'));
+    await pick('Is there anything'); await pick('I will do it'); await closeDialogs();
+    check(await quest('the_toll_road') === 'active', 'Corin asks you to break the toll gang');
+    await kill('tollmaster', 1);
+    check(await quest('the_toll_road') === 'ready' && await g(() => window.__game.rollLoot('tollmaster').includes('tollbreaker')), 'the Tollmaster falls, and always drops his axe');
+    await talkAll('corin');
+    check(await quest('the_toll_road') === 'done', 'Corin rewards you for opening the road');
+    await g(() => { const G = window.__game; G.player.pos.set(35, G.heightAt(35, 4), 4); });
+    await g(() => window.__game.talkTo('ada'));
+    await pick('Something wrong'); await pick('I will do it'); await closeDialogs();
+    check(await quest('under_mossback') === 'active', 'Ada asks you to drive off the river trolls');
+    await kill('river_troll', 3);
+    await talkAll('ada');
+    check(await quest('under_mossback') === 'done', 'three river trolls gone, and Ada pays up');
+    check(await g(() => { const G = window.__game, b = G.BRIDGES[1], at = { x: b.x + 12, y: 0, z: b.z }, lake = { x: -18.5, y: 0, z: -72 }; const r = new Set(), l = new Set(); for (let i = 0; i < 200; i++) { r.add(G.pickFish(at)); l.add(G.pickFish(lake)); } return r.has('ashwater_trout') && !l.has('ashwater_trout') && !l.has('river_perch'); }), 'trout bite in the river, not in the lakes');
+
 
     // --- Treasure: chests, lore pages, the Ember Chronicle ---
     await g(() => { const G = window.__game; G.state.indoors = null; G.player.pos.set(48, G.heightAt(48, -16), -16); });

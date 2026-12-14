@@ -653,5 +653,90 @@
       "Spellbook_open",
       "1H_Wand"
     ]
+  },
+  "tollman": {
+    "file": "kaykit/Barbarian.glb",
+    "clips": "kaykit/anims.glb",
+    "profile": "kaykit",
+    "scale": 0.95,
+    "tint": "#d9c4a8",
+    "hide": [
+      "2H_Axe",
+      "Mug",
+      "1H_Axe_Offhand"
+    ]
+  },
+  "toll_archer": {
+    "file": "kaykit/Rogue.glb",
+    "clips": "kaykit/anims.glb",
+    "profile": "kaykit",
+    "scale": 0.9,
+    "tint": "#d8c9a0",
+    "hide": [
+      "Knife",
+      "Knife_Offhand",
+      "2H_Crossbow",
+      "Throwable"
+    ]
+  },
+  "tollmaster": {
+    "file": "kaykit/Barbarian.glb",
+    "clips": "kaykit/anims.glb",
+    "profile": "kaykit",
+    "scale": 1.2,
+    "tint": "#c9a27a",
+    "hide": [
+      "1H_Axe",
+      "1H_Axe_Offhand",
+      "Barbarian_Round_Shield",
+      "Mug"
+    ]
+  },
+  "river_troll": {
+    "file": "quaternius/Yeti.glb",
+    "profile": "quaternius",
+    "scale": 1.45,
+    "tint": "#7f9a68",
+    "animSpeed": 0.85
+  },
+  "goblin_raider": {
+    "proc": "goblin",
+    "profile": "creature",
+    "scale": 1,
+    "params": {
+      "skin": "#6f8a3a",
+      "cloth": "#6a2a22",
+      "leather": "#3a2a1e",
+      "eyes": "#ff7a3a",
+      "hair": "#1a120c",
+      "weapon": "club"
+    }
+  },
+  "goblin_shaman": {
+    "proc": "goblin",
+    "profile": "creature",
+    "scale": 1,
+    "params": {
+      "skin": "#7a8f44",
+      "cloth": "#3a2a4a",
+      "leather": "#5a3a2a",
+      "eyes": "#ffb03a",
+      "hair": "#3a2a1a",
+      "weapon": "staff",
+      "glow": "#ff8a2a"
+    }
+  },
+  "goblin_warchief": {
+    "proc": "goblin",
+    "profile": "creature",
+    "scale": 1.4,
+    "params": {
+      "skin": "#5f7a30",
+      "cloth": "#7a1e1a",
+      "leather": "#2a1e16",
+      "eyes": "#ff4a2a",
+      "hair": "#120c08",
+      "weapon": "cleaver"
+    }
   }
 }

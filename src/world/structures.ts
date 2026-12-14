@@ -6,7 +6,7 @@ import { scene } from '../engine/renderer';
 import { PLACES } from '../data';
 import type { PlaceDef } from '../data/types';
 import { addCollider } from './collision';
-import { heightAt } from './terrain';
+import { BRIDGES, deckY, heightAt } from './terrain';
 import { setDoor, updateStolenFire } from './interiors';
 import { state } from '../game/state';
 
@@ -174,6 +174,130 @@ function townKit(p: PlaceDef, rng: () => number) {
 export const PADDOCK = { dx: 5, dz: 0, half: 6.5 };
 
 const BUILDERS: Record<string, (p: PlaceDef, rng: () => number) => void> = {
+  /**
+   * A bridge over a river. Its span and deck come from BRIDGES in terrain.ts (the deck is walkable ground there); this
+   * builds the look: deck, railings or parapets, piers down into the water. `style` stone or wood. `camp` dresses it
+   * as the camp of the monsters holding it (spawns.json): tollmen (a toll gate, a booth, tents), trolls (bones, a nest
+   * of logs, skulls on stakes) or goblins (a barricade of stakes, red banners, tents). Camps face the north bank.
+   */
+  bridge(p, rng) {
+    const b = BRIDGES.reduce((a, c) => (Math.hypot(c.x - p.x, c.z - p.z) < Math.hypot(a.x - p.x, a.z - p.z) ? c : a));
+    const stone = p.style === 'stone';
+    const DECK = stone ? 0x9a948a : 0x7a5a3a, RAIL = stone ? 0x8a847a : 0x5e4228, PIER = stone ? 0x8f897f : 0x4e3a26;
+    const rot = Math.atan2(-b.az, b.ax); // a group turned by rot has its local +x along the deck and +z across it
+    /** World point at t along the deck (0..1) and v metres across it. */
+    const at = (t: number, v: number) => ({ x: b.x + b.ax * (t - 0.5) * b.len - b.az * v, z: b.z + b.az * (t - 0.5) * b.len + b.ax * v });
+    const N = Math.ceil(b.len / 2);
+    for (let i = 0; i < N; i++) {
+      const t0 = i / N, t1 = (i + 1) / N, y0 = deckY(b, t0), y1 = deckY(b, t1), L = b.len / N, c = at((t0 + t1) / 2, 0);
+      const g = new THREE.Group(); g.position.set(c.x, (y0 + y1) / 2, c.z); g.rotation.y = rot; scene.add(g);
+      const tilt = new THREE.Group(); tilt.rotation.z = Math.atan2(y1 - y0, L); g.add(tilt);
+      const shade = stone ? DECK : new THREE.Color(DECK).multiplyScalar(0.9 + rng() * 0.2).getHex();
+      const slab = box(L * 1.03, 0.3, b.hw * 2 + 0.3, shade); slab.position.y = -0.15; tilt.add(slab);
+      if (!stone) for (let k = 0; k < 3; k++) { const seam = box(0.05, 0.02, b.hw * 2 + 0.3, 0x4a3420); seam.position.set(-L / 2 + (k + 0.5) * L / 3, 0.005, 0); tilt.add(seam); }
+      for (const sv of [-1, 1]) {
+        if (stone) { const wall = box(L * 1.02, 0.85, 0.4, RAIL); wall.position.set(0, 0.3, sv * (b.hw + 0.05)); tilt.add(wall); }
+        else {
+          const rail = box(L * 1.02, 0.1, 0.1, RAIL); rail.position.set(0, 1.0, sv * (b.hw + 0.05)); tilt.add(rail);
+          const post = box(0.16, 1.15, 0.16, RAIL); post.position.set(-L / 2, 0.45, sv * (b.hw + 0.05)); tilt.add(post);
+        }
+      }
+    }
+    // piers down into the riverbed
+    for (const t of b.len > 22 ? [0.34, 0.66] : [0.5]) {
+      const c = at(t, 0), top = deckY(b, t) - 0.3, h = top + 6;
+      const g = new THREE.Group(); g.position.set(c.x, top - h / 2, c.z); g.rotation.y = rot; scene.add(g);
+      if (stone) { g.add(box(1.8, h, b.hw * 2 + 0.8, PIER)); const cut = box(1.2, h, 1.2, PIER); cut.rotation.y = Math.PI / 4; cut.position.z = b.hw + 0.4; g.add(cut); const cut2 = cut.clone(); cut2.position.z = -b.hw - 0.4; g.add(cut2); }
+      else for (const sv of [-1, 1]) { const leg = mesh(new THREE.CylinderGeometry(0.22, 0.26, h, 6), PIER); leg.position.z = sv * (b.hw - 0.3); g.add(leg); }
+      if (!stone) { const beam = box(0.3, 0.3, b.hw * 2 + 0.4, PIER); beam.position.y = h / 2 - 0.2; g.add(beam); }
+    }
+    if (!p.camp) return;
+
+    // ---- the camp ----
+    const s = b.az > 0 ? -1 : 1; // which end is north: t = 0 if the deck runs north to south
+    const tN = s < 0 ? 0 : 1;
+    /** A point on the north bank, d metres beyond the end of the deck and v across. */
+    const land = (d: number, v: number) => ({ x: b.x + b.ax * s * (b.len / 2 + d) - b.az * v, z: b.z + b.az * s * (b.len / 2 + d) + b.ax * v });
+    /** Put a prop on the deck at t, v, turned by r from the deck's direction. */
+    const onDeck = (name: string, t: number, v: number, r: number, scale: number, collide = 0) => {
+      const c = at(t, v), o = prop(name, scale); o.position.set(c.x, deckY(b, t) - 0.05, c.z); o.rotation.y = rot + r; scene.add(o);
+      if (collide) addCollider({ x: c.x, z: c.z, r: collide });
+      return o;
+    };
+    const tq = tN === 0 ? 0.2 : 0.8; // a quarter of the way in from the north end
+    const north = (k: number) => (tN === 0 ? k : 1 - k); // t measured from the north end
+    if (p.camp === 'tollmen') {
+      // the toll gate across the deck: two posts, a beam with a sign, and the bar swung up
+      const y = deckY(b, tq), c = at(tq, 0), g = new THREE.Group(); g.position.set(c.x, y, c.z); g.rotation.y = rot; scene.add(g);
+      for (const sv of [-1, 1]) {
+        const post = box(0.45, 3.8, 0.45, 0x5a4028); post.position.set(0, 1.9, sv * (b.hw - 0.2)); g.add(post);
+        const pc = at(tq, sv * (b.hw - 0.2)); addCollider({ x: pc.x, z: pc.z, r: 0.35 });
+      }
+      const beam = box(0.35, 0.4, b.hw * 2 + 0.6, 0x5a4028); beam.position.y = 3.7; g.add(beam);
+      const sign = box(0.1, 0.8, 2.2, 0x9a7650); sign.position.set(0.25, 3.0, 0); g.add(sign);
+      const paint = box(0.02, 0.18, 1.5, 0x3a2414); paint.position.set(0.31, 3.05, 0); g.add(paint);
+      const bar = new THREE.Group(); bar.position.set(0, 1.2, -(b.hw - 0.2)); bar.rotation.x = -1.1; g.add(bar);
+      for (let k = 0; k < 4; k++) { const seg = box(0.16, 0.16, b.hw * 0.55, k % 2 ? 0xd8d0c0 : 0xa03a2a); seg.position.z = (k + 0.5) * b.hw * 0.55; bar.add(seg); }
+      // the booth where they take your coin, with a lantern
+      const bc = land(4, b.hw + 4.5), booth = new THREE.Group(); booth.position.set(bc.x, heightAt(bc.x, bc.z), bc.z); booth.rotation.y = rot; scene.add(booth);
+      const wall = box(3, 2.6, 3, 0x8a6a48); wall.position.y = 1.3; booth.add(wall);
+      const roof = new THREE.Mesh(new THREE.ConeGeometry(2.6, 1.4, 4), new THREE.MeshStandardMaterial({ color: 0x7a3a28, flatShading: true })); roof.position.y = 3.3; roof.rotation.y = Math.PI / 4; booth.add(roof);
+      const win = box(0.05, 0.7, 1.4, 0x1a1410); win.position.set(1.52, 1.5, 0); booth.add(win);
+      const sill = box(0.4, 0.1, 1.6, 0x5a4028); sill.position.set(1.65, 1.1, 0); booth.add(sill);
+      addCollider({ x: bc.x, z: bc.z, r: 2.1 });
+      const lc = land(4, b.hw + 2.6), ly = heightAt(bc.x, bc.z) + 2.4;
+      const lantern = new THREE.Mesh(new THREE.SphereGeometry(0.16, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffd080 })); lantern.position.set(lc.x, ly, lc.z); scene.add(lantern);
+      const lamp = new THREE.PointLight(0xffb060, 12, 14, 1.6); lamp.position.set(lc.x, ly, lc.z); scene.add(lamp);
+      flickers.push({ flame: lantern, light: lamp, base: 12 });
+      const fc = land(9, -(b.hw + 5)); campfire(fc.x, fc.z, true);
+      for (const [d, v] of [[15, 7], [16, -8]]) { const tc = land(d, v); place('tent', tc.x, tc.z, facing(tc.x, tc.z, land(9, 0).x, land(9, 0).z), 7, 0.6, 0); }
+      const goods = ['crate_A_big', 'barrel', 'sack', 'crate_open', 'barrel', 'crate_B_small'];
+      for (let k = 0; k < goods.length; k++) { const gc = land(2 + k * 1.6, b.hw + 1.4 + (k % 2) * 1.2); place(goods[k], gc.x, gc.z, rng() * 6.28, 3.8, 0.6, 0); }
+      for (const sv of [-1, 1]) { const o = onDeck('flag_yellow', tq, sv * (b.hw + 0.4), 0, 5); o.position.y += 0.3; }
+      onDeck('barrel', north(0.32), b.hw - 0.6, 0, 3.6, 0.5); onDeck('crate_A_big', north(0.36), b.hw - 0.7, 0.4, 3.4, 0.6);
+    } else if (p.camp === 'trolls') {
+      // gnawed bones all over the deck, moss on the rails
+      for (let k = 0; k < 18; k++) {
+        const t = rng(), c = at(t, (rng() - 0.5) * b.hw * 1.6), bone = box(0.12, 0.12, 0.6 + rng() * 0.6, 0xe6dcc4);
+        bone.position.set(c.x, deckY(b, t) + 0.06, c.z); bone.rotation.y = rng() * 3; scene.add(bone);
+      }
+      for (let k = 0; k < 14; k++) {
+        const t = rng(), sv = rng() < 0.5 ? -1 : 1, c = at(t, sv * (b.hw + 0.05)), moss = box(0.5 + rng(), 0.14, 0.22, 0x4f6a2e);
+        moss.position.set(c.x, deckY(b, t) + 1.06, c.z); moss.rotation.y = rot; scene.add(moss);
+      }
+      // the nest on the north bank: a ring of logs round a heap of bones, and a pot over a fire
+      const nc = land(10, b.hw + 7), ny = heightAt(nc.x, nc.z);
+      for (let k = 0; k < 9; k++) {
+        const a = (k / 9) * Math.PI * 2, x = nc.x + Math.cos(a) * 3.6, z = nc.z + Math.sin(a) * 3.6;
+        const log = mesh(new THREE.CylinderGeometry(0.35, 0.4, 3.2, 7), 0x5a4028); log.position.set(x, heightAt(x, z) + 0.4, z); log.rotation.set(Math.PI / 2, 0, a); log.rotation.order = 'YXZ'; log.rotation.y = -a; scene.add(log);
+        addCollider({ x, z, r: 0.6 });
+      }
+      for (let k = 0; k < 14; k++) { const bone = box(0.16, 0.16, 0.7 + rng() * 0.8, 0xe6dcc4); bone.position.set(nc.x + (rng() - 0.5) * 3, ny + 0.2 + rng() * 0.5, nc.z + (rng() - 0.5) * 3); bone.rotation.set(rng() * 3, rng() * 3, 0); scene.add(bone); }
+      const fc = land(6, -(b.hw + 6)); campfire(fc.x, fc.z, true);
+      const pot = mesh(new THREE.CylinderGeometry(0.8, 0.6, 1.0, 10), 0x2e2a26); pot.position.set(fc.x, heightAt(fc.x, fc.z) + 1.0, fc.z); scene.add(pot);
+      for (const sv of [-1, 1]) for (const d of [1.5, 5]) {
+        const sc = land(d, sv * (b.hw + 1.2)), y = heightAt(sc.x, sc.z);
+        const stake = mesh(new THREE.CylinderGeometry(0.08, 0.1, 2.4, 5), 0x5a4028); stake.position.set(sc.x, y + 1.2, sc.z); scene.add(stake);
+        const skull = mesh(new THREE.SphereGeometry(0.28, 8, 6), 0xe6dcc4); skull.position.set(sc.x, y + 2.5, sc.z); skull.scale.set(1, 0.85, 1.15); scene.add(skull);
+        addCollider({ x: sc.x, z: sc.z, r: 0.3 });
+      }
+    } else if (p.camp === 'goblins') {
+      // a barricade of stakes across the middle of the deck, with a gap to squeeze through
+      for (let v = -b.hw + 0.3; v < b.hw - 1.8; v += 0.55) {
+        const t = 0.5, c = at(t, v), st = mesh(new THREE.ConeGeometry(0.16, 2.2, 5), 0x6b4a2e);
+        st.position.set(c.x, deckY(b, t) + 0.9, c.z); scene.add(st);
+        addCollider({ x: c.x, z: c.z, r: 0.3 });
+      }
+      for (let k = 1; k < 6; k++) for (const sv of [-1, 1]) if ((k + (sv > 0 ? 1 : 0)) % 2) {
+        const o = onDeck('flag_red', k / 6, sv * (b.hw + 0.4), 0, 5); o.position.y += 0.2;
+      }
+      const fc = land(8, 0.5 * (b.hw + 6)); campfire(fc.x, fc.z, true);
+      for (const [d, v] of [[13, 8], [15, -7], [6, -(b.hw + 7)]]) { const tc = land(d, v); place('tent', tc.x, tc.z, facing(tc.x, tc.z, fc.x, fc.z), 7, 0.6, 0); }
+      const loot = ['crate_A_big', 'weaponrack', 'sack', 'barrel', 'crate_open'];
+      for (let k = 0; k < loot.length; k++) { const gc = land(3 + k * 2, b.hw + 3 + (k % 2)); place(loot[k], gc.x, gc.z, rng() * 6.28, 3.8, 0.6, 0); }
+    }
+  },
+
   /** A stable: an open-fronted shed with three stalls, and a fenced paddock with a gate facing the shed. */
   stable(p, rng) {
     const y = heightAt(p.x, p.z), g = new THREE.Group();

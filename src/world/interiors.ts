@@ -7,7 +7,7 @@ import { hemi, scene, sun } from '../engine/renderer';
 import { state } from '../game/state';
 import { $ } from '../ui/dom';
 import { addCollider } from './collision';
-import { heightAt } from './terrain';
+import { bridgeDeck, heightAt } from './terrain';
 
 /**
  * Buildings you can walk into. Each room is built far outside the map (the world is out of camera range there),
@@ -118,7 +118,8 @@ export const roomPos = (id: string, x: number, z: number) => new THREE.Vector3(r
 /** Raised ground outdoors: floors the player has built (set by game/building.ts). */
 let builtGround: (x: number, z: number) => number = () => -Infinity;
 export function setBuiltGround(f: (x: number, z: number) => number): void { builtGround = f; }
-const outdoorGround = (x: number, z: number) => Math.max(heightAt(x, z), builtGround(x, z));
+/** Ground outdoors: the land, a bridge deck, or a floor the player built. */
+export const outdoorGround = (x: number, z: number) => Math.max(heightAt(x, z), bridgeDeck(x, z), builtGround(x, z));
 
 /** Ground height under (x, z), indoors or out. */
 export const groundAt = (x: number, z: number) => (state.indoors ? FLOOR_Y : outdoorGround(x, z));

@@ -1,5 +1,5 @@
 import { clamp, lerp } from '../core/math';
-import { frostAt, gloomAt, heightAt, inPlaceCore, roadDist, trackDist, WATER, WORLD_D, WORLD_W, X_MIN, Z_MIN } from '../world/terrain';
+import { bridgeDeck, frostAt, gloomAt, heightAt, inPlaceCore, roadDist, trackDist, WATER, WORLD_D, WORLD_W, X_MIN, Z_MIN } from '../world/terrain';
 
 /** A picture of the whole world (terrain, water, roads, the Gloomwood), drawn once at start-up for the minimap and world map. */
 /** Pixels per metre of worldImage, and its size. */
@@ -28,6 +28,7 @@ export function drawWorldImage(): void {
       if (trackDist(x, z) < 2.2) { r = lerp(r, 168, 0.6); g = lerp(g, 150, 0.6); b = lerp(b, 96, 0.6); }
       if (roadDist(x, z) < 2.6) { r = 176; g = 146; b = 100; }
     }
+    if (bridgeDeck(x, z, 1.2) > -Infinity) { r = 120; g = 92; b = 62; } // bridges, darker than the roads
     if (inPlaceCore(x, z, 0.7)) { r = 150; g = 120; b = 84; }
     img.data[k] = r; img.data[k + 1] = g; img.data[k + 2] = b; img.data[k + 3] = 255;
   }

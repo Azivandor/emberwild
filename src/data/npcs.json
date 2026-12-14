@@ -160,6 +160,10 @@
     ],
     "menu": [
       {
+        "label": "Is there anything that needs doing?",
+        "quest": "the_toll_road"
+      },
+      {
         "label": "Any advice?",
         "say": [
           "Fight goblins one at a time if you can. Pull one away from the camp and the rest won't notice.",
@@ -181,6 +185,10 @@
       {
         "label": "Could you help me with herbs?",
         "quest": "herbs_for_ada"
+      },
+      {
+        "label": "Something wrong with the flock?",
+        "quest": "under_mossback"
       },
       {
         "label": "Can you brew me something?",

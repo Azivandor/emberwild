@@ -16,7 +16,7 @@ A large open-world fantasy RPG that runs in the browser. The long-term goal incl
 - Building
 - Good-looking stylized graphics (polished indie quality, not photorealism)
 
-## Current state (v0.20)
+## Current state (v0.21)
 
 One region with a village (Ashvale), two goblin camps, a wolf den and ruins with a boss (Grukk, the Troll King).
 A four-step main quest from Elder Maren. Sword attack, fireball, potions, XP and levels, gold, death and respawn,
@@ -132,6 +132,15 @@ far ends after Wolves of the Ridge. Nothing new is saved, so the save version st
 v0.17 made the world a rectangle, 280 m deeper in the north (chunk rows there have negative j so the old chunks keep
 their numbers, trees and gathering spots), and filled the far north with landmarks, wild game and Keeper Halden's
 diary, which foreshadows the Rimecaller. The owner wants each region fleshed out before moving on.
+
+v0.21 starts the Ashvale depth pass. The Ashwater (`rivers.json`, carved into `heightAt()` by `carveRiver()`) runs
+across the whole map along the foot of the highland ridge, too deep to wade, so the north is reached only over three
+bridges (places of kind `bridge`: `BRIDGES` in `terrain.ts` works out each span from the banks, `bridgeDeck()` gives
+the deck height, and `outdoorGround()` in `interiors.ts` lets the player, horses and monsters walk on it). Each bridge
+has a camp on its north end (`camp`: tollmen with archers and their boss Brack on the stone Tollgate Bridge on the
+north road, river trolls on Mossback Bridge, goblin raiders, firecallers and a warchief on Shardwater Bridge). Enemy
+bolts now come in three looks (`boltLook`: frost, arrow, fire). Side quests from Corin and Ada, river fish (`river`
+in `fishing.json`) and troll-hide armour. Nothing new is saved, so the save version is unchanged.
 
 Phase 1 (foundation) is done: TypeScript modules, content in JSON data files, chunk streaming, versioned saves,
 and an automated smoke test.
@@ -249,6 +258,8 @@ playable:
   quests with a `speaker` complete where the player is); carrying the fire home relights the temple and ends Act 2.
   Fix: a kill quest whose unique boss was already beaten becomes ready to hand in, also when an older save loads
 - [ ] After Act 2: a depth pass on Ashvale and its surroundings (the owner asked for this), then the Gloomwood
+  - [x] v0.21 The Ashwater: a river across the map, three bridges with monster camps, two side quests, river fishing
+  - [ ] More to find on both sides of the river (owner's next idea), then the Gloomwood
 
 Act 2 story (draft): after Vael falls, snow starts falling in summer. Iselde suspects Vael did not wake on its own: someone
 wanted the Ember shrines cold. The trail leads to Hearthold, a mining town cut off by wolves and storms. Its warden asks

@@ -15,7 +15,14 @@ export interface PlaceDef {
   region?: { r: number };
   /** Shown on the world map once the player has come within this many metres (default 40). */
   discover?: number;
+  /** Kind "bridge": a wider deck (a road bridge), built of `style` stone or wood, dressed as a monster `camp`. */
+  wide?: boolean;
+  style?: 'stone' | 'wood';
+  camp?: 'tollmen' | 'trolls' | 'goblins';
 }
+
+/** A river (rivers.json): a chain of [x, z] points carved into the terrain, `width` metres of deep water each side of the line. */
+export interface RiverDef { name: string; points: [number, number][]; width?: number }
 
 /** A dirt road: a chain of [x, z] points. from/to name the places it joins. */
 export interface RoadDef { from: string; to: string; points: [number, number][] }
@@ -48,6 +55,8 @@ export interface EnemyDef {
   abilities?: ('slam' | 'bolt' | 'blink' | 'summon')[];
   slamText?: string;
   bolt?: [number, number];
+  /** What a bolt looks like: frost (the default; it also chills you), arrow (a crossbow bolt) or fire. */
+  boltLook?: 'frost' | 'arrow' | 'fire';
   /** Casters stay about this far from the player while they throw bolts, instead of closing to melee. */
   kite?: number;
   summon?: { enemy: string; count: number };
@@ -168,6 +177,8 @@ export interface FishDef {
   deep?: boolean;
   night?: boolean;
   gloom?: boolean;
+  /** Bites only in a river (rivers.json). */
+  river?: boolean;
   /** Only through a hole in the ice (Glassmere), and those holes give nothing else. */
   ice?: boolean;
 }

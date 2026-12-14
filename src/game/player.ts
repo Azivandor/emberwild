@@ -154,9 +154,9 @@ export function updatePlayer(dt: number): void {
     if (player.attackT < 0) player.facing = angleLerp(player.facing, Math.atan2(ix, iz), Math.min(1, dt * 12));
     const p = player.pos, nx = p.x + ix * speed * dt, nz = p.z + iz * speed * dt, deep = WATER - 1.0;
     // slide along deep water instead of stopping dead
-    if (state.indoors || heightAt(nx, nz) > deep) { p.x = nx; p.z = nz; }
-    else if (heightAt(nx, p.z) > deep) p.x = nx;
-    else if (heightAt(p.x, nz) > deep) p.z = nz;
+    if (state.indoors || groundAt(nx, nz) > deep) { p.x = nx; p.z = nz; }
+    else if (groundAt(nx, p.z) > deep) p.x = nx;
+    else if (groundAt(p.x, nz) > deep) p.z = nz;
     player.phase += dt * speed * 1.6;
   }
   resolveCollisions(player.pos, 0.45, !state.indoors);

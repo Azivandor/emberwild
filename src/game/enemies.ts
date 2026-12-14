@@ -36,19 +36,31 @@ scene.add(slamRing);
 
 const tmp = new THREE.Vector3();
 
-/** Frost bolts thrown by casters (the `bolt` ability): they fly straight, and a hit hurts and chills. */
-interface Bolt { m: THREE.Mesh; vel: THREE.Vector3; t: number; dmg: number; room: Room | null }
+/** Bolts thrown by casters and archers (the `bolt` ability): they fly straight. Frost bolts also chill. */
+interface Bolt { m: THREE.Object3D; vel: THREE.Vector3; t: number; dmg: number; room: Room | null; look: BoltLook }
+type BoltLook = 'frost' | 'arrow' | 'fire';
 const bolts: Bolt[] = [];
-const boltGeo = new THREE.IcosahedronGeometry(0.32, 0);
-const boltMat = new THREE.MeshBasicMaterial({ color: 0xc8f2ff });
-const BOLT_SPEED = 13;
+const frostGeo = new THREE.IcosahedronGeometry(0.32, 0), frostMat = new THREE.MeshBasicMaterial({ color: 0xc8f2ff });
+const fireGeo = new THREE.IcosahedronGeometry(0.28, 0), fireMat = new THREE.MeshBasicMaterial({ color: 0xffa040 });
+const shaftGeo = new THREE.CylinderGeometry(0.03, 0.03, 0.9, 5).rotateX(Math.PI / 2), shaftMat = new THREE.MeshBasicMaterial({ color: 0x6a4a2a });
+const headGeo = new THREE.ConeGeometry(0.06, 0.18, 4).rotateX(Math.PI / 2).translate(0, 0, 0.5), headMat = new THREE.MeshBasicMaterial({ color: 0xcfd4d8 });
+const BOLT_SPEED: Record<BoltLook, number> = { frost: 13, fire: 14, arrow: 22 };
+const BURST: Record<BoltLook, number> = { frost: 0xbfefff, fire: 0xffa040, arrow: 0x9a7a5a };
+
+function boltMesh(look: BoltLook): THREE.Object3D {
+  if (look !== 'arrow') return new THREE.Mesh(look === 'fire' ? fireGeo : frostGeo, look === 'fire' ? fireMat : frostMat);
+  const g = new THREE.Group(); g.add(new THREE.Mesh(shaftGeo, shaftMat), new THREE.Mesh(headGeo, headMat)); return g;
+}
 
 function throwBolt(from: Enemy): void {
+  const look = from.def.boltLook ?? 'frost';
   const start = from.chest(new THREE.Vector3()), aim = new THREE.Vector3(player.pos.x, player.pos.y + 1.1, player.pos.z);
-  const m = new THREE.Mesh(boltGeo, boltMat); m.position.copy(start); scene.add(m);
+  const m = boltMesh(look); m.position.copy(start); scene.add(m);
+  const vel = aim.clone().sub(start).normalize().multiplyScalar(BOLT_SPEED[look]);
+  if (look === 'arrow') m.lookAt(aim);
   const d = from.def.bolt ?? [10, 14];
-  bolts.push({ m, vel: aim.sub(start).normalize().multiplyScalar(BOLT_SPEED), t: 0, dmg: rint(d[0], d[1]), room: from.room });
-  SFX.cast();
+  bolts.push({ m, vel, t: 0, dmg: rint(d[0], d[1]), room: from.room, look });
+  if (look === 'arrow') SFX.swing(); else SFX.cast();
 }
 
 /** How many frost bolts are in the air (for tests). */
@@ -58,11 +70,12 @@ export const boltsInAir = () => bolts.length;
 export function updateBolts(dt: number): void {
   for (let i = bolts.length - 1; i >= 0; i--) {
     const b = bolts[i], p = b.m.position;
-    p.addScaledVector(b.vel, dt); b.t += dt; b.m.rotation.x += dt * 9; b.m.rotation.y += dt * 7;
+    p.addScaledVector(b.vel, dt); b.t += dt;
+    if (b.look !== 'arrow') { b.m.rotation.x += dt * 9; b.m.rotation.y += dt * 7; }
     const hit = !player.dead && Math.hypot(p.x - player.pos.x, p.z - player.pos.z) < 0.8 && Math.abs(p.y - (player.pos.y + 1)) < 1.3;
     const gone = b.t > 2.6 || p.y < groundUnder(p.x, p.z) || (b.room && (Math.abs(p.x - b.room.ox) > b.room.w / 2 || Math.abs(p.z - b.room.oz) > b.room.d / 2));
-    if (hit) { hurtPlayer(b.dmg); cold.level = Math.min(100, cold.level + 10); }
-    if (hit || gone) { spawnBurst(p.clone(), 0xbfefff, 1.2, 0.3); scene.remove(b.m); bolts.splice(i, 1); }
+    if (hit) { hurtPlayer(b.dmg); if (b.look === 'frost') cold.level = Math.min(100, cold.level + 10); }
+    if (hit || gone) { spawnBurst(p.clone(), BURST[b.look], 1.2, 0.3); scene.remove(b.m); bolts.splice(i, 1); }
   }
 }
 
@@ -348,7 +361,8 @@ export class Enemy {
     if (ab.includes('bolt')) {
       this.boltCd -= dt;
       if (free && this.boltCd <= 0 && dist > d.range + 0.5 && dist < 22) {
-        this.char.play('attack', { duration: 0.6, restart: true, fade: 0.08 }); this.hitT = 0.5;
+        const shoot = d.boltLook === 'arrow' && this.char.has('shoot1h') ? 'shoot1h' : 'attack';
+        this.char.play(shoot, { duration: 0.6, restart: true, fade: 0.08 }); this.hitT = 0.5;
         throwBolt(this); this.boltCd = rnd(2.4, 3.6);
       }
     }

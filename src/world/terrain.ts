@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { fbm, lerp, smooth } from '../core/math';
-import { COURSES, PLACES, ROADS } from '../data';
+import { COURSES, PLACES, RIVERS, ROADS } from '../data';
 import type { Flat } from '../data/types';
 
 /**
@@ -70,6 +70,41 @@ export function roadDist(x: number, z: number): number {
   return Math.sqrt(best);
 }
 
+/**
+ * Rivers (rivers.json): channels of deep water carved into the land along a chain of points. Too deep to wade, so they
+ * can only be crossed by a bridge (places of kind "bridge": see BRIDGES below).
+ */
+const RIVER_SEGS = RIVERS.flatMap(r => r.points.slice(1).map((b, i) => {
+  const a = r.points[i], dx = b[0] - a[0], dz = b[1] - a[1];
+  return { ax: a[0], az: a[1], dx, dz, len2: dx * dx + dz * dz, w: r.width ?? 6 };
+}));
+const RIVER_BOX = RIVERS.length ? (() => {
+  const ps = RIVERS.flatMap(r => r.points);
+  return { x0: Math.min(...ps.map(p => p[0])) - 40, x1: Math.max(...ps.map(p => p[0])) + 40, z0: Math.min(...ps.map(p => p[1])) - 40, z1: Math.max(...ps.map(p => p[1])) + 40 };
+})() : null;
+/** Distance from (x, z) to the middle of the nearest river, and that river's width there. */
+function nearestRiver(x: number, z: number): { d: number; w: number; tx: number; tz: number } {
+  let best = Infinity, w = 6, tx = 1, tz = 0;
+  if (!RIVER_BOX || x < RIVER_BOX.x0 || x > RIVER_BOX.x1 || z < RIVER_BOX.z0 || z > RIVER_BOX.z1) return { d: Infinity, w, tx, tz };
+  for (const s of RIVER_SEGS) {
+    const t = Math.max(0, Math.min(1, ((x - s.ax) * s.dx + (z - s.az) * s.dz) / s.len2));
+    const ex = s.ax + s.dx * t - x, ez = s.az + s.dz * t - z, d = ex * ex + ez * ez;
+    if (d < best) { best = d; w = s.w; const l = Math.sqrt(s.len2); tx = s.dx / l; tz = s.dz / l; }
+  }
+  return { d: Math.sqrt(best), w, tx, tz };
+}
+/** Distance from (x, z) to the middle of the nearest river (Infinity far from any). */
+export const riverDist = (x: number, z: number): number => nearestRiver(x, z).d;
+const RIVER_BED = -5;
+/** Cut the river channel into height h: a deep bed, and banks that are wider where the land is higher. */
+function carveRiver(x: number, z: number, h: number): number {
+  const r = nearestRiver(x, z);
+  if (r.d > 60) return h;
+  const d = r.d + fbm(x * 0.06 + 2, z * 0.06 - 5) * 1.6;
+  const bank = Math.min(36, 6 + Math.max(0, h - WATER) * 1.8);
+  return Math.min(h, lerp(RIVER_BED, h, smooth(r.w, r.w + bank, d)));
+}
+
 // horse race courses are closed loops of straight runs between gates
 const TRACKS = Object.values(COURSES.courses).flatMap(c => c.points.map((a, i) => {
   const b = c.points[(i + 1) % c.points.length], dx = b[0] - a[0], dz = b[1] - a[1];
@@ -102,7 +137,31 @@ export function heightAt(x: number, z: number): number {
     const d = Math.hypot(x - f.x, z - f.z);
     if (d < f.R) h = lerp(h, f.h, 1 - smooth(f.r, f.R, d));
   }
-  return h;
+  return carveRiver(x, z, h);
+}
+
+/**
+ * Bridges: places of kind "bridge" sit over a river. Each spans it at right angles, from bank to bank, with a deck you
+ * walk on (bridgeDeck), arched a little so it clears the water. Built in structures.ts.
+ */
+export interface Bridge { x: number; z: number; ax: number; az: number; len: number; hw: number; y0: number; y1: number; arch: number; id: string }
+export const BRIDGES: Bridge[] = Object.entries(PLACES).filter(([, p]) => p.kind === 'bridge').map(([id, p]) => {
+  const r = nearestRiver(p.x, p.z), ax = -r.tz, az = r.tx; // across the river
+  const reach = (s: number) => { let t = 4; while (t < 60 && heightAt(p.x + ax * s * t, p.z + az * s * t) < WATER + 0.7) t += 0.5; return t + 2.5; };
+  const a = reach(-1), b = reach(1), len = a + b, cx = p.x + ax * (b - a) / 2, cz = p.z + az * (b - a) / 2;
+  const y0 = heightAt(cx - ax * len / 2, cz - az * len / 2), y1 = heightAt(cx + ax * len / 2, cz + az * len / 2);
+  const arch = Math.max(0.8, WATER + 2.2 - (y0 + y1) / 2);
+  return { id, x: cx, z: cz, ax, az, len, hw: p.wide ? 2.8 : 2.1, y0, y1, arch };
+});
+/** Height of a bridge deck at t (0 at one end, 1 at the other). */
+export const deckY = (b: Bridge, t: number) => lerp(b.y0, b.y1, t) + b.arch * Math.sin(Math.PI * t);
+/** The bridge deck under (x, z), or -Infinity if there is none (`pad` widens the deck, for drawing maps). */
+export function bridgeDeck(x: number, z: number, pad = 0): number {
+  for (const b of BRIDGES) {
+    const dx = x - b.x, dz = z - b.z, u = dx * b.ax + dz * b.az, v = -dx * b.az + dz * b.ax;
+    if (Math.abs(v) <= b.hw + pad && Math.abs(u) <= b.len / 2) return deckY(b, u / b.len + 0.5);
+  }
+  return -Infinity;
 }
 
 /** Smooth normal from the height function, so chunk edges line up without seams. */
@@ -117,10 +176,16 @@ export function normalAt(x: number, z: number, out: THREE.Vector3): THREE.Vector
 export const meadowAt = (x: number, z: number) => fbm(x * 0.018 + 40, z * 0.018 - 20);
 
 /** True if (x, z) is within pad * r of a settlement or landmark's flattened area. */
+/** Open ground at each end of a bridge, kept clear of trees and rocks: the camp is on the north bank. */
+const CLEARINGS = BRIDGES.flatMap(b => {
+  const end = (s: number, d: number, r: number) => ({ x: b.x + b.ax * s * (b.len / 2 + d), z: b.z + b.az * s * (b.len / 2 + d), r });
+  const n = b.az > 0 ? -1 : 1; // which end is north
+  return [end(n, 7, 13), end(-n, 3, 6)];
+});
 export function nearPlace(x: number, z: number, pad = 1): boolean {
-  return FLATS.some(f => Math.hypot(x - f.x, z - f.z) < f.r * pad);
+  return FLATS.some(f => Math.hypot(x - f.x, z - f.z) < f.r * pad) || CLEARINGS.some(c => Math.hypot(x - c.x, z - c.z) < c.r * pad);
 }
-export const inPlaceCore = (x: number, z: number, k: number) => FLATS.some(f => Math.hypot(x - f.x, z - f.z) < f.r * k);
+export const inPlaceCore = (x: number, z: number, k: number) => FLATS.some(f => Math.hypot(x - f.x, z - f.z) < f.r * k) || CLEARINGS.some(c => Math.hypot(x - c.x, z - c.z) < c.r * k * 0.6);
 
 const sand = new THREE.Color().setRGB(0.8, 0.73, 0.52, THREE.SRGBColorSpace);
 const rock = new THREE.Color().setRGB(0.47, 0.45, 0.42, THREE.SRGBColorSpace);

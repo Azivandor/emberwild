@@ -339,7 +339,7 @@ function slime(P: CreatureParams): Creature {
 /**
  * A goblin: short, hunched and wiry, with a big head, long ears, a hooked nose, tusks and yellow eyes,
  * a ragged tunic and a crude weapon. About 1.5 m tall. Params: skin, cloth, leather, eyes, hair (omit for bald),
- * weapon ("cleaver", "club" or "spear").
+ * weapon ("cleaver", "club", "spear", or "staff": a shaman's stick with a glowing ember on top, colour `glow`).
  */
 function goblin(P: CreatureParams): Creature {
   const model = new THREE.Group();
@@ -425,6 +425,11 @@ function goblin(P: CreatureParams): Creature {
       if (kind === 'club') {
         rod(w, [0, -0.1, 0], [0, 0.45, 0], 0.025, 0.06, wood, 7);
         for (let k = 0; k < 6; k++) { const a = (k / 6) * TAU; add(w, new THREE.ConeGeometry(0.015, 0.06, 4), iron, [Math.cos(a) * 0.06, 0.38 + (k % 2) * 0.05, Math.sin(a) * 0.06], [1, 1, 1], [Math.sin(a) * 1.5, 0, -Math.cos(a) * 1.5]); }
+      } else if (kind === 'staff') {
+        rod(w, [0, -0.55, 0], [0, 0.7, 0], 0.022, 0.026, wood, 6);
+        add(w, new THREE.TorusGeometry(0.07, 0.015, 4, 8), bone, [0, 0.74, 0], [1, 1, 1], [Math.PI / 2, 0, 0]);
+        add(w, sph(0.06, 8, 6), new THREE.MeshBasicMaterial({ color: col(P.glow, 0xff8a2a) }), [0, 0.8, 0]); // the ember, lit from within
+        for (const k of [-1, 1]) add(w, new THREE.ConeGeometry(0.012, 0.12, 4), bone, [0.06 * k, 0.86, 0], [1, 1, 1], [0, 0, -0.5 * k]); // two little horns
       } else if (kind === 'spear') {
         rod(w, [0, -0.5, 0], [0, 0.75, 0], 0.02, 0.02, wood, 6);
         add(w, new THREE.ConeGeometry(0.045, 0.2, 4), iron, [0, 0.85, 0], [1, 1, 0.4]);
@@ -484,6 +489,16 @@ function goblin(P: CreatureParams): Creature {
       torso: { r: t => [keys([[0, 0], [0.45, 0.3], [0.8, 0]])(t), keys([[0, 0], [0.3, 0.4], [0.45, -0.45], [0.8, 0]])(t), 0] },
       hips: { p: t => [0, 0, keys([[0, 0], [0.45, 0.15], [0.8, 0]])(t)] },
       head: { r: t => [0, keys([[0, 0], [0.3, -0.3], [0.45, 0.3], [0.8, 0]])(t), 0] },
+    }),
+    // a two-handed smash into the ground (the `slam` ability): arms high, a hop, then down hard (lands about 0.85 s in)
+    makeClip(model, 'slam', 1.3, {
+      armL: { r: t => [keys([[0, 0], [0.55, -3.0], [0.8, -0.6], [1.3, 0]])(t), 0, 0] },
+      armR: { r: t => [keys([[0, 0], [0.55, -3.2], [0.8, -0.8], [1.3, 0]])(t), 0, 0] },
+      torso: { r: t => [keys([[0, 0], [0.55, -0.35], [0.8, 0.5], [1.3, 0]])(t), 0, 0] },
+      rig: { p: t => [0, keys([[0, 0], [0.45, 0], [0.62, 0.35], [0.8, -0.1], [1.3, 0]])(t), 0] },
+      kneeL: { r: t => [keys([[0, 0], [0.45, 0.6], [0.62, 0.1], [0.85, 0.8], [1.3, 0]])(t), 0, 0] },
+      kneeR: { r: t => [keys([[0, 0], [0.45, 0.6], [0.62, 0.1], [0.85, 0.8], [1.3, 0]])(t), 0, 0] },
+      earL: { r: t => [0, 0, keys([[0, 0], [0.62, -0.4], [0.85, 0.5], [1.3, 0]])(t)] }, earR: { r: t => [0, 0, -keys([[0, 0], [0.62, -0.4], [0.85, 0.5], [1.3, 0]])(t)] },
     }),
     makeClip(model, 'hit', 0.45, {
       torso: { r: t => [keys([[0, 0], [0.1, -0.4], [0.45, 0]])(t), 0, keys([[0, 0], [0.1, 0.15], [0.45, 0]])(t)] },

@@ -635,5 +635,81 @@
     "x": 0,
     "z": -4,
     "unique": "morwen"
+  },
+  {
+    "enemy": "tollman",
+    "x": 111.4,
+    "z": -195.6
+  },
+  {
+    "enemy": "tollman",
+    "x": 109,
+    "z": -195.7
+  },
+  {
+    "enemy": "tollman",
+    "x": 109.8,
+    "z": -184.6
+  },
+  {
+    "enemy": "toll_archer",
+    "x": 105.1,
+    "z": -211.2
+  },
+  {
+    "enemy": "toll_archer",
+    "x": 116.7,
+    "z": -210.7
+  },
+  {
+    "enemy": "tollmaster",
+    "x": 110.8,
+    "z": -209,
+    "unique": "brack"
+  },
+  {
+    "enemy": "river_troll",
+    "x": -140.6,
+    "z": -200.3
+  },
+  {
+    "enemy": "river_troll",
+    "x": -139.8,
+    "z": -186.7
+  },
+  {
+    "enemy": "river_troll",
+    "x": -144.5,
+    "z": -218.3
+  },
+  {
+    "enemy": "goblin_raider",
+    "x": 194.8,
+    "z": -149
+  },
+  {
+    "enemy": "goblin_raider",
+    "x": 193.3,
+    "z": -150.4
+  },
+  {
+    "enemy": "goblin_raider",
+    "x": 182.4,
+    "z": -137
+  },
+  {
+    "enemy": "goblin_shaman",
+    "x": 198.1,
+    "z": -161.7
+  },
+  {
+    "enemy": "goblin_shaman",
+    "x": 205.6,
+    "z": -154.8
+  },
+  {
+    "enemy": "goblin_warchief",
+    "x": 205.2,
+    "z": -161.9
   }
 ]

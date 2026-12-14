@@ -1,5 +1,41 @@
 [
   {
+    "version": "0.21",
+    "title": "The Ashwater",
+    "intro": "A wide river now cuts across the land between Ashvale and the north, and the way over it is not free.",
+    "sections": [
+      {
+        "heading": "A river across the land",
+        "items": [
+          "The **Ashwater** runs from one edge of the map to the other. It is far too deep to wade, so to go north you must cross a bridge.",
+          "Three bridges: a great **stone bridge** on the north road, and two old **wooden bridges** to the west and east. Each shows on the maps once you find it.",
+          "Horses can cross the bridges too."
+        ]
+      },
+      {
+        "heading": "Something on every bridge",
+        "items": [
+          "Each bridge has a camp on its far side, and none of them are friendly. Expect a **gang who think the road is theirs**, something big and green that likes it **under the planks**, and a goblin war band.",
+          "Some of them **shoot from a distance**, and some **throw fire**. Close the gap fast, or find cover.",
+          "The camps come back after a while, so the crossings never stay quite safe."
+        ]
+      },
+      {
+        "heading": "New side quests",
+        "items": [
+          "**Corin the Guard** and **Ada the Farmer** in Ashvale each have a problem at the river, once you have finished Act 1."
+        ]
+      },
+      {
+        "heading": "Fishing and crafting",
+        "items": [
+          "New **river fish** bite only in the Ashwater. Cook them at a fire.",
+          "A new armour piece for the Ashvale smith, made from something you can only get by the river."
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.20",
     "title": "The Rime Spire",
     "intro": "Act 2 reaches its end, far in the north, where something new has risen out of the snow.",
