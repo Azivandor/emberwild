@@ -2,42 +2,40 @@
   {
     "version": "0.20",
     "title": "The Rime Spire",
-    "intro": "Act 2 comes to its end. Morwen the Rimecaller has been behind the cold all along, and she's waiting for you at the top of her tower of ice.",
+    "intro": "Act 2 reaches its end, far in the north, where something new has risen out of the snow.",
     "sections": [
       {
         "heading": "The story continues",
         "items": [
-          "After the deep mine, Dagny sends you to **Ansel the hunter**, who has seen Morwen's mark cut into stones out on the fells.",
-          "Four new main quests: **The Hunter's Eye**, **The Rimecaller's Trail**, **The Rime Spire** and **The North Fire**. If you already finished the deep mine, the next one starts by itself.",
-          "Find **Morwen's notes** at her four **marks**: rings of standing stones guarded by **rime acolytes**, hooded casters who throw frost bolts and keep their distance. A bolt that hits you also chills you."
+          "Four new main quests pick up where the deep mine left off, and bring **Act 2 to its end**.",
+          "If you already finished the deep mine, the next quest starts by itself."
         ]
       },
       {
-        "heading": "The Rime Spire",
+        "heading": "New places",
         "items": [
-          "A black tower of ice between the peaks in the far north, tall enough to see from Hearthold.",
-          "Climb it floor by floor: **the hall**, **the Frozen Stair**, and **the Crown**. Each floor is colder than the last.",
-          "New monsters: **Rimeguards**, the Spire's armoured sentries, and **frost wisps**."
+          "Strange **rings of standing stones** out on the fells.",
+          "**The Rime Spire**: a tower of ice in the far north, tall enough to see from Hearthold. It has more than one floor, and it gets colder the higher you climb."
         ]
       },
       {
-        "heading": "Morwen the Rimecaller",
+        "heading": "New dangers",
         "items": [
-          "The boss of Act 2. She throws frost bolts, **blinks away** when you get close, **calls frost wisps** to help her as she weakens, and calls the frost up through the floor. **Jump** when she does.",
-          "Beat her and carry the **North Fire** home to its temple. Watch what happens when it burns again."
+          "Hooded casters who keep their distance and throw **frost bolts**. A bolt that hits you also chills you.",
+          "Armoured sentries, and something waiting at the very top. Bring warm clothes and plenty of potions."
         ]
       },
       {
-        "heading": "Treasure and gear",
+        "heading": "Treasure",
         "items": [
-          "Morwen's **staff** and **circlet**, a **Spireglass blade** and a **Rimeguard shield**, plus three new chests in the Spire.",
-          "Finish the act for the **Emberbearer's mantle**, the warmest coat in the north."
+          "New epic weapons and armour, and new chests to find."
         ]
       },
       {
         "heading": "Fixes",
         "items": [
-          "If you beat a boss before the story asked you to, its quest could get stuck. Now it's ready to hand in straight away, and old saves are fixed when you load them."
+          "If you beat a boss before the story asked you to, its quest could get stuck. Now it's ready to hand in straight away, and old saves are fixed when you load them.",
+          "In dark places underground, the light you carry no longer makes your hero's head glow bright white."
         ]
       }
     ]
