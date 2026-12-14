@@ -1,5 +1,42 @@
 [
   {
+    "version": "0.22",
+    "title": "Beyond the Ashwater",
+    "intro": "The north bank of the river has its own stories now, if you can get across to hear them.",
+    "sections": [
+      {
+        "heading": "New places",
+        "items": [
+          "**Weirford**, a little fishing hamlet on the north bank, west of the bridges. Friendly faces, a warm fire and something to buy. You can travel there from the map once you have found it.",
+          "**The Old Mill**, long abandoned. Its water wheel still turns in the current.",
+          "A **chapel in the eastern hills** that is not quite where it used to be."
+        ]
+      },
+      {
+        "heading": "New dangers",
+        "items": [
+          "Something has started **walking up out of the river** at night, and by day too. It is cold and wet and does not like visitors.",
+          "Deeper in, some of them **throw water** at you from a distance. It hurts more than it sounds.",
+          "A new **dungeon** to explore, with someone waiting at the bottom."
+        ]
+      },
+      {
+        "heading": "Side quests and stories",
+        "items": [
+          "Three new side quests from the people of Weirford.",
+          "A new set of **lost pages** to find, scattered along the north bank. Read them in your journal."
+        ]
+      },
+      {
+        "heading": "Loot and crafting",
+        "items": [
+          "New treasure chests on the far side of the river.",
+          "**River pearls**: the smith in Ashvale can set them into something worth wearing."
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.21",
     "title": "The Ashwater",
     "intro": "A wide river now cuts across the land between Ashvale and the north, and the way over it is not free.",

@@ -263,6 +263,14 @@
         "river_perch": 1,
         "redcap": 1
       }
+    },
+    "pearl_circlet": {
+      "station": "smithing",
+      "needs": {
+        "river_pearl": 3,
+        "iron_ore": 1
+      },
+      "gold": 40
     }
   }
 }

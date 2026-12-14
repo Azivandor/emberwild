@@ -713,5 +713,63 @@
         "quest": "the_lost_shift"
       }
     ]
+  },
+  "hob": {
+    "name": "Old Hob",
+    "model": "npc_eeler",
+    "x": -327,
+    "z": -186,
+    "facing": -0.8,
+    "idle": [
+      "Eels are running thick. Something's stirring the mud upriver."
+    ],
+    "menu": [
+      {
+        "label": "Something's stirring the mud?",
+        "quest": "things_in_the_shallows"
+      },
+      {
+        "label": "Any tips for fishing?",
+        "say": [
+          "River's not a lake. Trout like the current, perch like it deep and slow. Stand on the bank and cast out past the weeds.",
+          "And don't fish after dark near the old mill. Not these days."
+        ]
+      }
+    ]
+  },
+  "nell": {
+    "name": "Nell the Ferrywoman",
+    "model": "npc_ferry",
+    "x": -312,
+    "z": -184,
+    "facing": -2.6,
+    "idle": [
+      "No ferry these days. Three bridges now, and none of them safe. Folk still need fish, though."
+    ],
+    "menu": [
+      {
+        "label": "What is Weirford?",
+        "say": [
+          "A dozen of us, a weir across the shallows and more eels than sense. My family ran the ferry here for four generations.",
+          "Then the bridges came, then the gangs on the bridges. Now it's fishing, mostly. The river doesn't care who holds the roads."
+        ]
+      },
+      {
+        "label": "Can I buy something?",
+        "shop": "weirford"
+      },
+      {
+        "label": "Can I cook at your fire?",
+        "craft": "cooking"
+      },
+      {
+        "label": "You said your family ran the ferry?",
+        "quest": "brams_log"
+      },
+      {
+        "label": "About the chapel...",
+        "quest": "the_sunken_chapel"
+      }
+    ]
   }
 }

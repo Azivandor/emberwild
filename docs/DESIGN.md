@@ -16,7 +16,7 @@ A large open-world fantasy RPG that runs in the browser. The long-term goal incl
 - Building
 - Good-looking stylized graphics (polished indie quality, not photorealism)
 
-## Current state (v0.21)
+## Current state (v0.22)
 
 One region with a village (Ashvale), two goblin camps, a wolf den and ruins with a boss (Grukk, the Troll King).
 A four-step main quest from Elder Maren. Sword attack, fireball, potions, XP and levels, gold, death and respawn,
@@ -142,6 +142,14 @@ north road, river trolls on Mossback Bridge, goblin raiders, firecallers and a w
 bolts now come in three looks (`boltLook`: frost, arrow, fire). Side quests from Corin and Ada, river fish (`river`
 in `fishing.json`) and troll-hide armour. Nothing new is saved, so the save version is unchanged.
 
+v0.22 fills the north bank: Weirford (kind `hamlet`, a fast-travel fishing hamlet west of Mossback Bridge, with Nell the
+Ferrywoman's shop and cooking fire and Old Hob), the Old Mill (kind `watermill`, a ruin with a turning water wheel:
+`spinners` in `structures.ts`) and the Sunken Chapel (kind `chapel`) in the eastern hills, whose crypt is the dungeon
+`chapel` (flooded nave, crypt hall, sanctum). New monsters: the drowned (green-tinted skeletons that also walk the river
+bank), drowned sisters who throw water (`boltLook: water`) and the boss Mother Ilsabet. A fifth lore page set (Bram's
+ferry log, `ferry`), side quests Bram's Log, The Sunken Chapel and Things in the Shallows, river pearls and a pearl
+circlet. Nothing new is saved, so the save version is unchanged.
+
 Phase 1 (foundation) is done: TypeScript modules, content in JSON data files, chunk streaming, versioned saves,
 and an automated smoke test.
 
@@ -259,7 +267,8 @@ playable:
   Fix: a kill quest whose unique boss was already beaten becomes ready to hand in, also when an older save loads
 - [ ] After Act 2: a depth pass on Ashvale and its surroundings (the owner asked for this), then the Gloomwood
   - [x] v0.21 The Ashwater: a river across the map, three bridges with monster camps, two side quests, river fishing
-  - [ ] More to find on both sides of the river (owner's next idea), then the Gloomwood
+  - [x] v0.22 Beyond the Ashwater: Weirford, the Old Mill, the Sunken Chapel dungeon, Bram's ferry log, three side quests
+  - [ ] More Ashvale depth if the owner wants it (the south side of the river), then the Gloomwood
 
 Act 2 story (draft): after Vael falls, snow starts falling in summer. Iselde suspects Vael did not wake on its own: someone
 wanted the Ember shrines cold. The trail leads to Hearthold, a mining town cut off by wolves and storms. Its warden asks

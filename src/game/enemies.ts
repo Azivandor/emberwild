@@ -36,18 +36,20 @@ scene.add(slamRing);
 
 const tmp = new THREE.Vector3();
 
-/** Bolts thrown by casters and archers (the `bolt` ability): they fly straight. Frost bolts also chill. */
+/** Bolts thrown by casters and archers (the `bolt` ability): they fly straight. Frost bolts also chill; water is just wet. */
 interface Bolt { m: THREE.Object3D; vel: THREE.Vector3; t: number; dmg: number; room: Room | null; look: BoltLook }
-type BoltLook = 'frost' | 'arrow' | 'fire';
+type BoltLook = 'frost' | 'arrow' | 'fire' | 'water';
 const bolts: Bolt[] = [];
 const frostGeo = new THREE.IcosahedronGeometry(0.32, 0), frostMat = new THREE.MeshBasicMaterial({ color: 0xc8f2ff });
 const fireGeo = new THREE.IcosahedronGeometry(0.28, 0), fireMat = new THREE.MeshBasicMaterial({ color: 0xffa040 });
+const waterMat = new THREE.MeshBasicMaterial({ color: 0x5fe0c4, transparent: true, opacity: 0.85 });
 const shaftGeo = new THREE.CylinderGeometry(0.03, 0.03, 0.9, 5).rotateX(Math.PI / 2), shaftMat = new THREE.MeshBasicMaterial({ color: 0x6a4a2a });
 const headGeo = new THREE.ConeGeometry(0.06, 0.18, 4).rotateX(Math.PI / 2).translate(0, 0, 0.5), headMat = new THREE.MeshBasicMaterial({ color: 0xcfd4d8 });
-const BOLT_SPEED: Record<BoltLook, number> = { frost: 13, fire: 14, arrow: 22 };
-const BURST: Record<BoltLook, number> = { frost: 0xbfefff, fire: 0xffa040, arrow: 0x9a7a5a };
+const BOLT_SPEED: Record<BoltLook, number> = { frost: 13, fire: 14, arrow: 22, water: 12 };
+const BURST: Record<BoltLook, number> = { frost: 0xbfefff, fire: 0xffa040, arrow: 0x9a7a5a, water: 0x6fe8d0 };
 
 function boltMesh(look: BoltLook): THREE.Object3D {
+  if (look === 'water') return new THREE.Mesh(frostGeo, waterMat);
   if (look !== 'arrow') return new THREE.Mesh(look === 'fire' ? fireGeo : frostGeo, look === 'fire' ? fireMat : frostMat);
   const g = new THREE.Group(); g.add(new THREE.Mesh(shaftGeo, shaftMat), new THREE.Mesh(headGeo, headMat)); return g;
 }

@@ -201,5 +201,11 @@
   "ashwater_trout": {"name": "Ashwater trout", "type": "material", "icon": "🐟", "value": 6, "desc": "A speckled river trout. Fights hard for its size."},
   "river_perch": {"name": "Striped perch", "type": "material", "icon": "🐟", "value": 10, "desc": "Caught where the river runs deep and slow."},
   "trout_on_a_stick": {"name": "Trout on a stick", "type": "consumable", "food": true, "icon": "🍢", "heal": 60, "value": 10, "desc": "Restores 60 health."},
-  "riverside_supper": {"name": "Riverside supper", "type": "consumable", "food": true, "icon": "🍲", "heal": 120, "value": 22, "desc": "Restores 120 health."}
+  "riverside_supper": {"name": "Riverside supper", "type": "consumable", "food": true, "icon": "🍲", "heal": 120, "value": 22, "desc": "Restores 120 health."},
+  "ferry_page": {"name": "Ferry log page", "type": "quest", "icon": "📜", "value": 0, "desc": "A page from a ferryman's log, water-stained, the ink run but still readable."},
+  "river_pearl": {"name": "River pearl", "type": "material", "icon": "⚪", "value": 15, "desc": "A pale, lumpy pearl. The drowned seem to collect them."},
+  "pearl_circlet": {"name": "Pearl circlet", "type": "head", "icon": "👑", "armor": 3, "bonus": {"int": 3, "vit": 1}, "rarity": "uncommon", "value": 140, "model": {"file": "kaykit/Mage.glb", "node": "Mage_Hat", "tint": "#cfe8e0"}, "desc": "River pearls set in thin iron. Cool on the brow, and it helps you think."},
+  "tidecaller_staff": {"name": "Tidecaller", "type": "weapon", "kind": "staff", "icon": "🪄", "damage": [22, 29], "bonus": {"int": 5, "vit": 1}, "rarity": "rare", "value": 300, "model": {"file": "kaykit/Mage.glb", "node": "2H_Staff", "tint": "#7fe0c8"}, "desc": "Its head is always damp, and on still nights it drips."},
+  "still_water_rosary": {"name": "Still-water rosary", "type": "trinket", "icon": "📿", "bonus": {"int": 2, "vit": 2}, "rarity": "rare", "value": 160, "desc": "Grey beads on a cord. Count them and the world goes quiet."},
+  "ferrymans_lantern": {"name": "Ferryman's lantern", "type": "trinket", "icon": "🏮", "bonus": {"vit": 2, "dex": 2}, "rarity": "rare", "value": 150, "desc": "Bram's old lantern. The glass is cracked, but it still throws a warm light across dark water."}
 }

@@ -738,5 +738,79 @@
       "hair": "#120c08",
       "weapon": "cleaver"
     }
+  },
+  "drowned": {
+    "file": "kaykit/Skeleton_Minion.glb",
+    "clips": "kaykit/anims.glb",
+    "profile": "kaykit",
+    "scale": 0.95,
+    "tint": "#8fb0a0",
+    "glow": "#3fd0a0",
+    "glowStrength": 0.12,
+    "attach": {
+      "handslotr": "skeleton_blade"
+    },
+    "anims": {
+      "walk": "Walking_D_Skeletons",
+      "idle": "Idle_Combat",
+      "death": "Death_C_Skeletons"
+    }
+  },
+  "drowned_priest": {
+    "file": "kaykit/Skeleton_Mage.glb",
+    "clips": "kaykit/anims.glb",
+    "profile": "kaykit",
+    "scale": 0.95,
+    "tint": "#a0c8b8",
+    "glow": "#4fe0c0",
+    "glowStrength": 0.25,
+    "anims": {
+      "walk": "Walking_D_Skeletons",
+      "idle": "Idle_Combat",
+      "death": "Death_C_Skeletons"
+    }
+  },
+  "prioress": {
+    "file": "kaykit/Skeleton_Mage.glb",
+    "clips": "kaykit/anims.glb",
+    "profile": "kaykit",
+    "scale": 1.45,
+    "tint": "#c0e0d0",
+    "glow": "#5ff0d0",
+    "glowStrength": 0.4,
+    "animSpeed": 0.9,
+    "anims": {
+      "walk": "Walking_D_Skeletons",
+      "idle": "Idle_Combat",
+      "death": "Death_C_Skeletons"
+    }
+  },
+  "npc_ferry": {
+    "file": "kaykit/Rogue_Hooded.glb",
+    "clips": "kaykit/anims.glb",
+    "profile": "kaykit",
+    "scale": 0.9,
+    "tint": "#c8d4b8",
+    "hide": [
+      "Knife_Offhand",
+      "1H_Crossbow",
+      "2H_Crossbow",
+      "Knife",
+      "Throwable"
+    ]
+  },
+  "npc_eeler": {
+    "file": "kaykit/Barbarian.glb",
+    "clips": "kaykit/anims.glb",
+    "profile": "kaykit",
+    "scale": 0.85,
+    "tint": "#e0d0b8",
+    "hide": [
+      "1H_Axe_Offhand",
+      "Barbarian_Round_Shield",
+      "1H_Axe",
+      "2H_Axe",
+      "Barbarian_Cape"
+    ]
   }
 }

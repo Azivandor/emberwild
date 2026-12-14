@@ -352,6 +352,40 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
     check(await quest('under_mossback') === 'done', 'three river trolls gone, and Ada pays up');
     check(await g(() => { const G = window.__game, b = G.BRIDGES[1], at = { x: b.x + 12, y: 0, z: b.z }, lake = { x: -18.5, y: 0, z: -72 }; const r = new Set(), l = new Set(); for (let i = 0; i < 200; i++) { r.add(G.pickFish(at)); l.add(G.pickFish(lake)); } return r.has('ashwater_trout') && !l.has('ashwater_trout') && !l.has('river_perch'); }), 'trout bite in the river, not in the lakes');
 
+    // --- Beyond the river: Weirford, the Old Mill, the Sunken Chapel ---
+    check(await g(() => ['weirford', 'oldMill', 'sunkenChapel'].every(p => window.__game.PLACES[p] && window.__game.PLACES[p].z < -180)), 'Weirford, the Old Mill and the Sunken Chapel lie north of the river');
+    await g(() => { const G = window.__game, p = G.PLACES.weirford; G.state.indoors = null; G.player.pos.set(-312, G.heightAt(-312, -186), -186); });
+    await page.waitForTimeout(800);
+    await g(() => window.__game.talkTo('hob'));
+    await pick('Something'); await pick('I will do it'); await closeDialogs();
+    check(await quest('things_in_the_shallows') === 'active', 'Old Hob asks you to put down the drowned');
+    await kill('drowned', 5);
+    await talkAll('hob');
+    check(await quest('things_in_the_shallows') === 'done', 'five drowned, and Hob pays up');
+    await g(() => window.__game.talkTo('nell'));
+    await pick('You said'); await pick('I will do it'); await closeDialogs();
+    check(await quest('brams_log') === 'active', "Nell asks you to find her father's log");
+    for (let i = 1; i <= 4; i++) { await g(id => window.__game.openTreasure(id), 'ferry_' + i); await closeDialogs(); }
+    check(await quest('brams_log') === 'ready', "all four pages of Bram's log found");
+    await g(() => { const G = window.__game; G.state.indoors = null; G.player.pos.set(-312, G.heightAt(-312, -186), -186); });
+    await talkAll('nell');
+    check(await quest('brams_log') === 'done' && await g(() => window.__game.state.inventory.ferrymans_lantern === 1), "Nell gives you Bram's lantern");
+    await g(() => window.__game.talkTo('nell'));
+    await pick('About the chapel'); await pick('I will do it'); await closeDialogs();
+    check(await quest('the_sunken_chapel') === 'active', 'Nell sends you to the Sunken Chapel');
+    await g(() => { const G = window.__game, o = G.rooms.chapel.outside; G.state.indoors = null; G.player.pos.set(o.x, G.heightAt(o.x, o.z), o.z); });
+    check(await g(() => window.__game.doorAt(window.__game.player.pos)?.room.id === 'chapel'), 'the chapel has a door');
+    await enter();
+    check(await g(() => window.__game.state.indoors === 'chapel' && window.__game.enemies.some(e => e.type === 'prioress' && e.room?.id === 'chapel')), 'down into the flooded crypt, where its prioress waits');
+    await g(() => { for (const e of window.__game.enemies) if (e.type === 'drowned_priest' && e.room && !e.dead) e.reset && e.reset(); const G = window.__game, r = G.rooms.chapel; G.player.pos.set(r.ox, 0.05, r.oz + 6); G.state.hp = 99999; });
+    await page.waitForFunction(() => window.__game.boltsInAir() > 0, null, { timeout: 25000 }).catch(() => {});
+    check(await g(() => window.__game.boltsInAir() > 0), 'drowned sisters throw water from a distance');
+    await kill('prioress', 1);
+    check(await quest('the_sunken_chapel') === 'ready' && await g(() => window.__game.rollLoot('prioress').includes('tidecaller_staff')), 'the prioress falls, and always drops her staff');
+    await g(hp => { const G = window.__game; G.state.indoors = null; G.player.pos.set(-312, G.heightAt(-312, -186), -186); G.state.hp = hp; }, hpBefore);
+    await talkAll('nell');
+    check(await quest('the_sunken_chapel') === 'done', 'Nell thanks you for ending it');
+
 
     // --- Treasure: chests, lore pages, the Ember Chronicle ---
     await g(() => { const G = window.__game; G.state.indoors = null; G.player.pos.set(48, G.heightAt(48, -16), -16); });
@@ -552,7 +586,7 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
     await page.keyboard.press('KeyE'); await page.waitForTimeout(300);
     check(await g(() => { const G = window.__game, h = G._tamed; return !G.horses.taming.on && !G.horses.mounted() && h.mode === 'flee' && h.shyUntil > G.state.time; }), 'missing the mark throws you off and the horse bolts');
     await page.waitForTimeout(1500);
-    await g(() => { for (const h of window.__game.horses.debug.herds[0].horses) { h.mode = 'wild'; h.t = 5; } });
+    await g(() => { for (const h of window.__game.horses.debug.herds[0].horses) { h.mode = 'wild'; h.t = 5; h.shyUntil = 0; } });
     await besideWild(1); await page.waitForTimeout(300);
     await page.keyboard.press('KeyE'); await page.waitForTimeout(200);
     for (let i = 0; i < 3; i++) { await g(() => { const t = window.__game.horses.taming; t.speed = 0; t.dir = 0; t.marker = t.zoneAt + t.zone / 2; }); await page.keyboard.press('KeyE'); await page.waitForTimeout(150); }

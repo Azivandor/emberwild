@@ -871,7 +871,134 @@ const BUILDERS: Record<string, (p: PlaceDef, rng: () => number) => void> = {
     place('flag_blue', p.x + 4, p.z - 1, 0, 6, 0, 0); addCollider({ x: p.x + 4, z: p.z - 1, r: 0.3 });
     rime(p.x + 3, p.z + 3, heightAt(p.x + 3, p.z + 3), 1.4, rng);
   },
+  /**
+   * Weirford: a fishing hamlet on the north bank of the Ashwater. Cottages around a small green, a jetty out into the
+   * river, boats pulled up on the shore, fish drying on racks, and the weir of stakes across the shallows it is named for.
+   */
+  hamlet(p, rng) {
+    const X = p.x, Z = p.z;
+    const home = (name: string, dx: number, dz: number) => { const x = X + dx, z = Z + dz; building(name, x, z, facing(x, z, X, Z), 7); };
+    home('building_home_A_green', -13, -6);
+    home('building_home_B_green', 0, -15);
+    home('building_home_A_red', 12, -10);
+    home('building_home_B_blue', -15, 7);
+    place('building_well_green', X - 3, Z - 3, 0.4, 5, 0.7, 0.1, true);
+    campfire(X + 4, Z + 1, true);
+    for (const [dx, dz] of [[2.4, -0.6], [5.6, -0.2]]) place('stool', X + dx, Z + dz, rng() * 6, 3, 0, 0);
+    // fish drying on racks
+    for (const [dx, dz, rot] of [[-7, 5, 0.2], [-9, 10, -0.3], [9, 3, 1.4]] as const) {
+      const g = new THREE.Group(); g.position.set(X + dx, heightAt(X + dx, Z + dz), Z + dz); g.rotation.y = rot;
+      for (const sd of [-1, 1]) { const post = box(0.16, 2.0, 0.16, 0x5a4028); post.position.set(sd * 1.5, 1.0, 0); g.add(post); }
+      const bar = box(3.3, 0.12, 0.12, 0x5a4028); bar.position.y = 1.9; g.add(bar);
+      for (let i = 0; i < 5; i++) {
+        const fish = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.6, 5), new THREE.MeshStandardMaterial({ color: [0x9aa6a0, 0xb8b0a0, 0x8a9890][i % 3], roughness: 0.6, flatShading: true }));
+        fish.position.set(-1.2 + i * 0.6, 1.55, 0); fish.rotation.x = Math.PI; g.add(fish);
+      }
+      scene.add(g); addCollider({ x: X + dx, z: Z + dz, r: 1.0 });
+    }
+    // the jetty runs south from the green out over the water; the weir is a line of stakes across the shallows to the east
+    const jx = X + 3, jz0 = Z + 13, jz1 = Z + 25, jy = 0.25;
+    for (let z = jz0; z <= jz1; z += 1.1) {
+      const plank = box(2.6, 0.12, 1.0, rng() < 0.5 ? 0x7a5a3a : 0x6e5034); plank.position.set(jx, Math.max(heightAt(jx, z) + 0.06, jy), z); scene.add(plank);
+    }
+    for (let z = jz0 + 2; z <= jz1; z += 3.3) for (const sd of [-1, 1]) {
+      const post = box(0.22, 3, 0.22, 0x4a3422); post.position.set(jx + sd * 1.3, jy - 1.2, z); scene.add(post);
+    }
+    for (let i = 0; i < 16; i++) {
+      const x = X + 9 + i * 1.6, z = Z + 18 + Math.sin(i * 0.8) * 0.8;
+      const stake = box(0.16, 2.4, 0.16, 0x4e3a26); stake.position.set(x, -1.0 + rng() * 0.25, z); stake.rotation.z = (rng() - 0.5) * 0.15; scene.add(stake);
+    }
+    // boats: two pulled up on the shore, one tied to the jetty
+    const boat = (x: number, z: number, rot: number, y: number) => {
+      const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = rot;
+      const hull = mesh(new THREE.CylinderGeometry(0.85, 0.55, 3.6, 8, 1, false, Math.PI, Math.PI), 0x6a4a30, { flatShading: true });
+      hull.rotation.set(Math.PI / 2, 0, 0); hull.scale.set(1, 1, 0.75); hull.position.y = 0.45; g.add(hull);
+      const seat = box(1.4, 0.08, 0.35, 0x8a6a48); seat.position.set(0, 0.4, 0.2); g.add(seat);
+      scene.add(g);
+    };
+    boat(X - 4, Z + 14, 0.4, heightAt(X - 4, Z + 14) - 0.05);
+    boat(X - 8, Z + 16, -0.3, heightAt(X - 8, Z + 16) - 0.05);
+    boat(jx + 2.6, jz1 - 2, 0.05, -1.4);
+    addCollider({ x: X - 4, z: Z + 14, r: 1.2 }); addCollider({ x: X - 8, z: Z + 16, r: 1.2 });
+    // nets, barrels, crates
+    for (const [dx, dz] of [[6, 12], [-1, 10]]) { const net = box(2.2, 0.04, 1.6, 0x3e4a44); net.position.set(X + dx, heightAt(X + dx, Z + dz) + 0.05, Z + dz); net.rotation.y = rng() * 3; scene.add(net); }
+    place('barrel', X + 6, Z + 7, 0, 3.8, 0.7, 0);
+    place('barrel', X + 7, Z + 8.2, 0.4, 3.8, 0.7, 0);
+    place('crate_A_big', X - 10, Z - 1, 0.3, 3.8, 0.7, 0);
+    place('bucket_water', X + 1.5, Z + 12, 0, 4, 0, 0);
+    place('sack', X + 13, Z - 3, 0.6, 3.8, 0.6, 0);
+    for (let i = 0; i < 4; i++) place('fence_wood_straight', X - 20 + i * 0.5, Z - 6 + i * 4.6, 1.5, 5, 1, 0.05);
+    place('flag_green', X + 9, Z - 2, 0, 7, 0, 0); addCollider({ x: X + 9, z: Z - 2, r: 0.3 });
+  },
+  /** The Old Mill on the north bank: a mill house gone to ruin, its water wheel still turning in the current. */
+  watermill(p) {
+    const X = p.x, Z = p.z;
+    building('building_home_B_red', X, Z - 1, Math.PI, 7);
+    building('building_destroyed', X - 9, Z - 3, 0.7, 5);
+    // the wheel: an axle along x out of the mill's south wall, paddles dipping into the river
+    const wheel = new THREE.Group(); wheel.position.set(X + 1.5, 0.8, Z + 9.5);
+    const wood = new THREE.MeshStandardMaterial({ color: 0x6a4a2e, roughness: 0.85, flatShading: true });
+    const axle = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.25, 2.2, 8).rotateZ(Math.PI / 2), wood); wheel.add(axle);
+    for (const sx of [-0.7, 0.7]) {
+      const rim = new THREE.Mesh(new THREE.TorusGeometry(3, 0.14, 5, 16).rotateY(Math.PI / 2), wood); rim.position.x = sx; wheel.add(rim);
+    }
+    for (let i = 0; i < 10; i++) {
+      const a = (i / 10) * Math.PI * 2, paddle = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.9, 0.12), wood);
+      paddle.position.set(0, Math.cos(a) * 3, Math.sin(a) * 3); paddle.rotation.x = -a; wheel.add(paddle);
+      const spoke = new THREE.Mesh(new THREE.BoxGeometry(0.12, 3, 0.12), wood); spoke.position.set(0, Math.cos(a) * 1.5, Math.sin(a) * 1.5); spoke.rotation.x = -a; wheel.add(spoke);
+    }
+    scene.add(wheel); spinners.push({ o: wheel, speed: -0.35 });
+    for (const sx of [-1.4, 1.4]) { const post = box(0.4, 3.2, 0.4, 0x4a3422); post.position.set(X + 1.5 + sx, 0.4, Z + 9.5); scene.add(post); }
+    addCollider({ x: X + 1.5, z: Z + 8, r: 1.6 });
+    // millstones, sacks of old grain gone to seed, a broken fence
+    for (const [dx, dz, tilt] of [[5, 2, 1.4], [6.4, 4.5, 0]] as const) {
+      const st = mesh(new THREE.CylinderGeometry(1.1, 1.1, 0.35, 14), 0x8a8780, { flatShading: true });
+      st.position.set(X + dx, heightAt(X + dx, Z + dz) + (tilt ? 0.9 : 0.18), Z + dz); st.rotation.z = tilt; scene.add(st);
+      addCollider({ x: X + dx, z: Z + dz, r: 1.0 });
+    }
+    place('sack', X - 4, Z + 4, 0.3, 4, 0.6, 0);
+    place('sack', X - 5, Z + 5.2, 1.2, 4, 0.6, 0);
+    place('wheelbarrow', X + 6, Z - 5, 2.2, 4, 0.7, 0);
+    for (let i = 0; i < 3; i++) place('fence_wood_straight', X - 7 + i * 3.4, Z - 8, 0.05 * i, 5, 1, 0.05);
+  },
+  /**
+   * The Sunken Chapel: an old church sunk into a marshy hollow in the eastern hills, tilting, with still pools and
+   * reeds around it, leaning gravestones and a cold green light in its door. Its crypt is the dungeon `chapel`.
+   */
+  chapel(p, rng) {
+    const X = p.x, Z = p.z;
+    const rot = facing(X, Z, PLACES.shardfall.x, PLACES.shardfall.z), sx = Math.sin(rot), sz = Math.cos(rot);
+    const at = (d: number, side: number) => [X + sx * d + sz * side, Z + sz * d - sx * side] as const;
+    const church = place('building_church_green', X, Z, rot, 9.5, 0.8, 1.4, true);
+    church.rotation.z = 0.05; church.rotation.x = -0.03;
+    const front = (propSize('building_church_green').z / 2) * 9.5;
+    { const [x, z] = at(front + 1.4, 0); setDoor('chapel', x, z, rot); }
+    // the doorway light: cold and green
+    { const [x, z] = at(front, 0); const l = new THREE.PointLight(0x6fe8c0, 12, 14, 1.6); l.position.set(x, heightAt(x, z) + 1.6, z); scene.add(l); }
+    // still pools, lilies and reeds
+    const water = new THREE.MeshStandardMaterial({ color: 0x3e6a5e, roughness: 0.1, metalness: 0.1, transparent: true, opacity: 0.85 });
+    for (const [d, side, r] of [[4, -10, 3.2], [-6, -9, 2.6], [-9, 6, 3.6], [6, 10, 2.8], [12, -5, 2]] as const) {
+      const [x, z] = at(d, side), pool = new THREE.Mesh(new THREE.CircleGeometry(r, 16).rotateX(-Math.PI / 2), water);
+      pool.position.set(x, heightAt(x, z) + 0.05, z); scene.add(pool);
+      for (let i = 0; i < 3; i++) place('waterlily_A', x + (rng() - 0.5) * r, z + (rng() - 0.5) * r, rng() * 6, 4, 0, -0.07);
+      for (let i = 0; i < 4; i++) { const a = rng() * 6.28; place('waterplant_A', x + Math.cos(a) * r, z + Math.sin(a) * r, rng() * 6, 5, 0, 0); }
+    }
+    // a churchyard of leaning stones
+    for (let i = 0; i < 12; i++) {
+      const [x, z] = at(4 + (i % 4) * 2.6, (i < 6 ? -1 : 1) * (5 + Math.floor((i % 6) / 4) * 2.4 + rng()));
+      const g = box(0.7, 1.1 + rng() * 0.4, 0.2, 0x7e8078); g.position.set(x, heightAt(x, z) + 0.4, z); g.rotation.set((rng() - 0.5) * 0.4, rot + (rng() - 0.5) * 0.3, (rng() - 0.5) * 0.4); scene.add(g);
+      addCollider({ x, z, r: 0.45 });
+    }
+    for (let i = 0; i < 9; i++) {
+      const a = rot + 0.6 + (i / 9) * (Math.PI * 2 - 1.2), d = 16 + rng() * 2;
+      if (i % 3 === 1) continue;
+      place('fence_stone_straight', X + Math.sin(a) * d, Z + Math.cos(a) * d, a + Math.PI / 2, 5, 1, 0.4);
+    }
+    { const [x, z] = at(11, 3); place('torch_lit', x, z, rot, 1, 0, 0); }
+  },
 };
+
+const spinners: { o: THREE.Object3D; speed: number }[] = [];
 
 export function buildStructures(): void {
   const rng = mulberry32(4242);
@@ -885,6 +1012,7 @@ export function buildStructures(): void {
 const GOLD = new THREE.Color(0xffb347), COLD = new THREE.Color(0x6fb4ff);
 export function updateStructures(time: number): void {
   updateStolenFire();
+  for (const sp of spinners) sp.o.rotation.x = time * sp.speed;
   for (const f of shrineFires) {
     const lit = state.killedUniques.includes(f.unique);
     if (lit === f.lit) continue;

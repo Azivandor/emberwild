@@ -98,5 +98,16 @@
       "venison_stew",
       "potion"
     ]
+  },
+  "weirford": {
+    "name": "Nell's catch",
+    "greeting": "Fresh from the river, or near enough. Rods too, if you've a mind to try your luck.",
+    "stock": [
+      "fishing_rod",
+      "trout_on_a_stick",
+      "riverside_supper",
+      "grilled_silverfin",
+      "potion"
+    ]
   }
 }

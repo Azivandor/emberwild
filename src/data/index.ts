@@ -25,7 +25,7 @@ export const PLACES = placesJson as Record<string, PlaceDef>;
 export const ENEMIES = enemiesJson as unknown as Record<string, EnemyDef>;
 export const SPAWNS = spawnsJson as SpawnDef[];
 /** Ids of the rooms built in world/interiors.ts (DEFS there), for checking `room` references in the data. */
-export const ROOM_IDS = ['tavern', 'smithy', 'store', 'inn', 'keep', 'barrow', 'lodge', 'grotto', 'mine', 'deepmine', 'spire', 'spirestair', 'spirecrown'];
+export const ROOM_IDS = ['tavern', 'smithy', 'store', 'inn', 'keep', 'barrow', 'lodge', 'grotto', 'mine', 'deepmine', 'spire', 'spirestair', 'spirecrown', 'chapel'];
 export const NPCS = npcsJson as Record<string, NpcDef>;
 export const ITEMS = itemsJson as unknown as Record<string, ItemDef>;
 export const QUESTS = questsJson as unknown as QuestFile;

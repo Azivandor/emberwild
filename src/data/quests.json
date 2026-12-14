@@ -1187,6 +1187,108 @@
           "greater_potion": 2
         }
       }
+    },
+    "the_sunken_chapel": {
+      "title": "The Sunken Chapel",
+      "giver": "nell",
+      "side": true,
+      "after": "brams_log",
+      "objective": {
+        "type": "kill",
+        "enemy": "prioress",
+        "count": 1
+      },
+      "text": "Go down into the Sunken Chapel in the eastern hills and put its prioress to rest. ({progress}/{count})",
+      "marker": {
+        "places": [
+          "sunkenChapel"
+        ],
+        "enemy": "prioress"
+      },
+      "offer": [
+        "The chapel is in a hollow in the hills east of Shardfall. Father wrote that the sisters are still in there. All of them.",
+        "I can't go. He asked me not to, and I've a hamlet to feed. But the drowned that crawl out of the river at night come from somewhere. End it, if it can be ended."
+      ],
+      "progress": [
+        "East of Shardfall, in a marshy hollow. The door is half under the mud. Whatever keeps the sisters there will be deepest inside."
+      ],
+      "complete": [
+        "Quiet, then. I felt it, I think. The eels stopped running this morning.",
+        "Thank you. For him, and for the sisters too. Here, this is all the ferry ever earned that I didn't spend."
+      ],
+      "reward": {
+        "xp": 900,
+        "gold": 250,
+        "items": {
+          "greater_potion": 3
+        }
+      }
+    },
+    "things_in_the_shallows": {
+      "title": "Things in the Shallows",
+      "giver": "hob",
+      "side": true,
+      "objective": {
+        "type": "kill",
+        "enemy": "drowned",
+        "count": 5
+      },
+      "text": "Put down five of the drowned that come up out of the Ashwater. ({progress}/{count})",
+      "marker": {
+        "places": [
+          "oldMill",
+          "sunkenChapel"
+        ],
+        "enemy": "drowned"
+      },
+      "offer": [
+        "Pulled my net up last week and there was a hand in it. Not a dead man's hand. A hand that let go.",
+        "They walk up out of the water now. Around the old mill, mostly, and once right here on the shore. Grey and green and dripping. Put five of them back down for me, and I'll sleep again."
+      ],
+      "progress": [
+        "The old mill, down the bank east of here. And the hills further east, if you're brave. Five of them."
+      ],
+      "complete": [
+        "Five. And none of them came back up? Good.",
+        "Here. Not much, but it's honest coin, and these potions came off a trader who won't miss them."
+      ],
+      "reward": {
+        "xp": 450,
+        "gold": 110,
+        "items": {
+          "greater_potion": 2
+        }
+      }
+    },
+    "brams_log": {
+      "title": "Bram's Log",
+      "giver": "nell",
+      "side": true,
+      "objective": {
+        "type": "collect",
+        "item": "ferry_page",
+        "count": 4
+      },
+      "text": "Find the four pages of the ferryman Bram's log, lost somewhere north of the river. ({progress}/{count})",
+      "offer": [
+        "My father, Bram, kept a log of every crossing. Who, what, how much they paid. He took it with him the night he went up into the hills, and he never came back.",
+        "Pages turn up now and then. A fisherman found one by the old mill. If you're wandering the north bank, keep an eye out. I'd like to know what he saw."
+      ],
+      "progress": [
+        "Look along the north bank: the old mill, the bridges, the hills to the east. He walked everywhere, my father."
+      ],
+      "complete": [
+        "Coffins. Pearls. A chapel sinking into the marsh... and he went back for a girl.",
+        "'Tell her not to come.' Well, I won't. But you could.",
+        "Take his lantern. He'd want it lighting someone's way."
+      ],
+      "reward": {
+        "xp": 500,
+        "gold": 120,
+        "items": {
+          "ferrymans_lantern": 1
+        }
+      }
     }
   }
 }

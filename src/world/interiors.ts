@@ -70,6 +70,7 @@ const DEFS: Record<string, RoomDef> = {
     name: 'The Deep Workings', tw: 7, td: 7, build: buildDeepMine, combat: true, dark: true, cold: 1.6,
     floor: 'floor_tile_large_rocks', under: { room: 'mine', x: -7, z: -12 },
   },
+  chapel: { name: 'The Sunken Chapel', tw: 6, td: 7, build: buildChapel, combat: true, dark: true, floor: 'floor_tile_large_rocks' },
   spire: { name: 'The Rime Spire', tw: 6, td: 6, build: buildSpireHall, combat: true, dark: true, cold: 1.3, floor: 'floor_tile_large' },
   spirestair: {
     name: 'The Frozen Stair', tw: 5, td: 7, build: buildSpireStair, combat: true, dark: true, cold: 1.6,
@@ -867,3 +868,49 @@ function buildGrotto(r: Room): void {
   put(r, 'trunk_medium_A', -W + 1.2, -D + 4.4, Math.PI / 2, 1, 0.8);
   const glow = new THREE.PointLight(0x7fd0ff, 10, 14, 1.6); glow.position.set(r.ox + 2.5, 1.2, r.oz - 2); scene.add(glow);
 }
+
+/**
+ * The Sunken Chapel's crypt (24 x 28 m), from the door (south) inwards: the flooded nave with its broken pews, the crypt
+ * hall of coffins between columns, and the sanctum at the north end, where the water is deepest and an altar stands on a
+ * dais. Water lies on the floor in sheets (only a look: it is shallow). Enemies and the chest: spawns.json, treasure.json.
+ */
+function buildChapel(r: Room): void {
+  const W = r.w / 2, D = r.d / 2; // 12, 14
+  innerWall(r, -W, 4, 6, false, [2]);   // nave | crypt hall, door at x = -2
+  innerWall(r, -W, -6, 6, false, [4]);  // crypt hall | sanctum, door at x = 6
+  const water = new THREE.MeshStandardMaterial({ color: 0x2f5a50, emissive: 0x0c2a24, emissiveIntensity: 0.6, roughness: 0.05, metalness: 0.2, transparent: true, opacity: 0.75 });
+  const sheet = (x: number, z: number, w: number, d: number) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d).rotateX(-Math.PI / 2), water);
+    m.position.set(r.ox + x, FLOOR_Y + 0.06, r.oz + z); scene.add(m);
+  };
+  // the nave: broken pews in two rows, water pooled along the west side
+  sheet(-6, 9, 10, 8);
+  for (const z of [6.5, 9, 11.5]) for (const x of [-7, 5]) {
+    put(r, z === 9 && x === 5 ? 'table_long_broken' : 'table_long', x, z, 0, 0.8, 0.6, z === 9 && x === 5 ? 0 : -0.35);
+  }
+  put(r, 'rubble_half', 10, 12, 0.4, 1, 0);
+  put(r, 'candle_melted', -10.5, 5, 0, 1, 0);
+  // the crypt hall: columns and stone coffins, water across the middle
+  sheet(1, -1, 16, 6);
+  for (const x of [-8, -2, 4, 10]) for (const z of [-4.2, 2.2]) put(r, 'column', x, z, 0, 1, 0.55);
+  const coffin = (x: number, z: number, open: boolean) => {
+    const base = box(1.1, 0.7, 2.4, 0x5e5c56); base.position.set(r.ox + x, FLOOR_Y + 0.35, r.oz + z); scene.add(base);
+    const lid = box(1.2, 0.18, 2.5, 0x6e6c66); lid.position.set(r.ox + x + (open ? 0.7 : 0), FLOOR_Y + 0.79, r.oz + z + (open ? 0.3 : 0)); lid.rotation.set(0, open ? 0.35 : 0, open ? 0.2 : 0); scene.add(lid);
+    addCollider({ x: r.ox + x, z: r.oz + z - 0.6, r: 0.6 }); addCollider({ x: r.ox + x, z: r.oz + z + 0.6, r: 0.6 });
+  };
+  coffin(-10, -1, true); coffin(-5, -1, false); coffin(7, -1, true); coffin(-10, 3, false);
+  put(r, 'candle_triple', -5, -1, 0, 1, 0, 0.88);
+  put(r, 'skeleton_shield', 9.8, 3, 0.5, 1, 0);
+  // the sanctum: a dais with the altar, deep water before it, lilies growing in the dark
+  sheet(-2, -9, 18, 5);
+  const dais = box(9, 0.4, 3.2, 0x4a4842); dais.position.set(r.ox - 2, FLOOR_Y + 0.2, r.oz - D + 1.8); scene.add(dais);
+  const altar = box(2.6, 1.0, 1.1, 0x6a6860); altar.position.set(r.ox - 2, FLOOR_Y + 0.9, r.oz - D + 1.5); scene.add(altar);
+  addCollider({ x: r.ox - 2, z: r.oz - D + 1.5, r: 1.2 });
+  for (const x of [-3, -1]) put(r, 'candle_lit', x, -D + 1.5, 0, 1, 0, 1.4);
+  for (const x of [-9, 5]) put(r, 'pillar_decorated', x, -D + 2, 0, 1, 0.55);
+  put(r, 'banner_patternC_green', -6, -D + 0.1, 0, 1, 0);
+  put(r, 'banner_patternC_green', 2, -D + 0.1, 0, 1, 0);
+  for (const [x, z] of [[-8, -9], [-4, -8], [3, -9.5], [6, -8.5]]) put(r, 'waterlily_A', x, z, x, 3, 0, 0.02);
+  const glow = new THREE.PointLight(0x5fe0c0, 9, 16, 1.6); glow.position.set(r.ox - 2, 2, r.oz - D + 3); scene.add(glow);
+}
+

@@ -15,6 +15,10 @@
     "rimecaller": {
       "name": "Morwen's notes",
       "item": "rime_note"
+    },
+    "ferry": {
+      "name": "Bram's ferry log",
+      "item": "ferry_page"
     }
   },
   "chests": {
@@ -328,6 +332,40 @@
         380
       ],
       "loot": "chest_epic"
+    },
+    "mill_chest": {
+      "x": -24,
+      "z": -217,
+      "rot": 0.4,
+      "tier": "common",
+      "gold": [
+        20,
+        40
+      ],
+      "loot": "chest_common"
+    },
+    "chapel_yard": {
+      "x": 358,
+      "z": -206,
+      "rot": 2.2,
+      "tier": "common",
+      "gold": [
+        25,
+        45
+      ],
+      "loot": "chest_common"
+    },
+    "chapel_sanctum": {
+      "room": "chapel",
+      "x": 8,
+      "z": -12,
+      "rot": 3.14,
+      "tier": "rare",
+      "gold": [
+        70,
+        120
+      ],
+      "loot": "chest_rare"
     }
   },
   "pages": {
@@ -573,6 +611,48 @@
       "text": [
         "The fourth stone, the last. With all four sung, the cold runs in a ring round the highlands, and the Spire drinks from it.",
         "I keep their fire at the top, under the ice, where I can watch it turn blue. When it is blue all the way through, the north is mine."
+      ]
+    },
+    "ferry_1": {
+      "x": -21,
+      "z": -225,
+      "set": "ferry",
+      "title": "I. High Water",
+      "text": [
+        "Spring flood. River up past the second post at the jetty. Took the sisters across twice today: two coffins, both very small, both very heavy.",
+        "Mother Ilsabet rode with them. Never says a word on the water. Just counts her beads and watches it go by."
+      ]
+    },
+    "ferry_2": {
+      "x": 212,
+      "z": -162,
+      "set": "ferry",
+      "title": "II. The Still Water",
+      "text": [
+        "Asked one of the younger sisters what the chapel is for. She said they keep the dead the way the river keeps stones: cool, and quiet, and whole.",
+        "Paid me in pearls. River pearls. Where does a chapel up in the marsh get river pearls?"
+      ]
+    },
+    "ferry_3": {
+      "x": 100,
+      "z": -214,
+      "set": "ferry",
+      "title": "III. No More Crossings",
+      "text": [
+        "No call for the ferry this month. No sisters, no bell from the hills.",
+        "Walked up to the marsh with a lantern. The chapel is lower than it was. I swear it. The doorstep that was at my knee is under the mud. Water standing in the yard, and none of it moving."
+      ]
+    },
+    "ferry_4": {
+      "room": "chapel",
+      "x": -10,
+      "z": 12,
+      "set": "ferry",
+      "title": "IV. The Last Page",
+      "text": [
+        "Came back for the girl. Nell was asking after her, and I could not say I had not looked.",
+        "Mother Ilsabet is still here. They all are. She says the river took them in, and the river does not give back what it keeps.",
+        "If someone finds this: tell my daughter I am sorry about the boat. Tell her not to come."
       ]
     }
   }

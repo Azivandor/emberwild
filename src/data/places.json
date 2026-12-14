@@ -439,5 +439,45 @@
     "discover": 45,
     "style": "wood",
     "camp": "goblins"
+  },
+  "weirford": {
+    "name": "Weirford",
+    "kind": "hamlet",
+    "x": -318,
+    "z": -194,
+    "flat": {
+      "r": 18,
+      "R": 34,
+      "h": 2.6
+    },
+    "mapLabel": true,
+    "travel": true,
+    "discover": 50
+  },
+  "oldMill": {
+    "name": "The Old Mill",
+    "kind": "watermill",
+    "x": -15,
+    "z": -219,
+    "flat": {
+      "r": 9,
+      "R": 20,
+      "h": 3.6
+    },
+    "mapLabel": true,
+    "discover": 40
+  },
+  "sunkenChapel": {
+    "name": "The Sunken Chapel",
+    "kind": "chapel",
+    "x": 346,
+    "z": -214,
+    "flat": {
+      "r": 14,
+      "R": 28,
+      "h": 8
+    },
+    "mapLabel": true,
+    "discover": 45
   }
 }

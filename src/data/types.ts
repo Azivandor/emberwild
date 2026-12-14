@@ -56,7 +56,7 @@ export interface EnemyDef {
   slamText?: string;
   bolt?: [number, number];
   /** What a bolt looks like: frost (the default; it also chills you), arrow (a crossbow bolt) or fire. */
-  boltLook?: 'frost' | 'arrow' | 'fire';
+  boltLook?: 'frost' | 'arrow' | 'fire' | 'water';
   /** Casters stay about this far from the player while they throw bolts, instead of closing to melee. */
   kite?: number;
   summon?: { enemy: string; count: number };

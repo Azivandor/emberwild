@@ -711,5 +711,89 @@
     "enemy": "goblin_warchief",
     "x": 205.2,
     "z": -161.9
+  },
+  {
+    "enemy": "drowned",
+    "x": -8,
+    "z": -213
+  },
+  {
+    "enemy": "drowned",
+    "x": -22,
+    "z": -213
+  },
+  {
+    "enemy": "drowned",
+    "x": -280,
+    "z": -190
+  },
+  {
+    "enemy": "drowned",
+    "x": 330,
+    "z": -200
+  },
+  {
+    "enemy": "drowned",
+    "x": 352,
+    "z": -228
+  },
+  {
+    "enemy": "drowned",
+    "x": 338,
+    "z": -226
+  },
+  {
+    "enemy": "drowned_priest",
+    "x": 358,
+    "z": -206
+  },
+  {
+    "enemy": "drowned",
+    "room": "chapel",
+    "x": -6,
+    "z": 9
+  },
+  {
+    "enemy": "drowned",
+    "room": "chapel",
+    "x": 6,
+    "z": 7
+  },
+  {
+    "enemy": "drowned",
+    "room": "chapel",
+    "x": -8,
+    "z": 12
+  },
+  {
+    "enemy": "drowned",
+    "room": "chapel",
+    "x": -3,
+    "z": 0
+  },
+  {
+    "enemy": "drowned",
+    "room": "chapel",
+    "x": 6,
+    "z": 1
+  },
+  {
+    "enemy": "drowned_priest",
+    "room": "chapel",
+    "x": -8,
+    "z": -2
+  },
+  {
+    "enemy": "drowned_priest",
+    "room": "chapel",
+    "x": 9,
+    "z": -3
+  },
+  {
+    "enemy": "prioress",
+    "room": "chapel",
+    "x": -2,
+    "z": -10,
+    "unique": "prioress"
   }
 ]
