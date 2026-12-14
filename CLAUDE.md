@@ -60,7 +60,7 @@ The owner is not a programmer: explain changes in plain language, and keep the g
 
 ## Update log
 
-Players see what changed in an update log on the title screen (`src/ui/updates.ts`, styled as a wooden log). It opens by itself once per new update. Before deploying a release, add an entry at the top of `src/data/updates.json` (`version`, `title`, `intro`, `sections` with `heading` and `items`; `**bold**` works) written for players, in plain words, and bump `package.json` to match. Leave out developer details (branches, tests).
+Players see what changed in an update log on the title screen (`src/ui/updates.ts`, styled as a wooden log). It opens by itself once per new update. Before deploying a release, add an entry at the top of `src/data/updates.json` (`version`, `title`, `intro`, `sections` with `heading` and `items`; `**bold**` works) written for players, in plain words, and bump `package.json` to match. Leave out developer details (branches, tests). No spoilers: tease new places, kinds of enemies and features, but never name bosses or story items, or give away twists, who is behind things, or how the story ends.
 
 ## Deploy
 

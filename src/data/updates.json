@@ -57,23 +57,22 @@
         "heading": "Two levels underground",
         "items": [
           "**The upper workings**: rails, carts, silver seams in the walls, and frost creeping in from the back.",
-          "A **shaft with a ladder** at the very back goes down to **the Deep Workings**, a cavern of black ice around the frozen heart of the mountain.",
+          "A **shaft with a ladder** at the very back goes down to **the Deep Workings**, where the cold comes from.",
           "It's **cold** down there: colder than the fells, and colder still at the bottom. Stand by the miners' **braziers** to warm up."
         ]
       },
       {
         "heading": "What's waiting",
         "items": [
-          "**Frostbound miners**: Brisk's shift, frozen and still walking.",
-          "**Rime crawlers** and a **Rimestone golem**.",
-          "And at the bottom, the boss: **Rimeheart, the Buried Colossus**. When it raises its fists, jump."
+          "Things that walk the upper workings that shouldn't be walking at all.",
+          "**Rime crawlers**, golems of frozen stone, and something much bigger at the bottom. Bring potions."
         ]
       },
       {
         "heading": "Treasure and gear",
         "items": [
           "**Cold iron**: blue-black metal from the deep, dropped by the mine's monsters. Ragna can forge it into a **Coldiron helm**, **shield** and **greataxe**.",
-          "New finds: the **Miner's lantern** (it still holds a warm coal), the **Rimeheart shard**, and **Brisk's pick**.",
+          "New finds, including a lantern that still holds a warm coal, and a few rarer things deeper down.",
           "Three new chests in the mine, and the six pages of **Foreman Brisk's ledger**, which tell what really happened down there. Dagny has a side quest for them."
         ]
       }
@@ -173,7 +172,7 @@
         "heading": "A new region",
         "items": [
           "The whole north of the map is now the **Frozen Highlands**: snowy hills, frosted pines, icy lakes and snow that never stops falling.",
-          "Take the road north from the old ruins (where you fought Grukk) and over the mountain pass to get there."
+          "Take the road north from the old ruins and over the mountain pass to get there."
         ]
       },
       {
@@ -186,7 +185,7 @@
       {
         "heading": "Act 2 begins",
         "items": [
-          "After you defeat Vael, Iselde has one more worry: a letter from the north, and snow at midsummer.",
+          "Once Act 1 is over, Iselde has one more worry: a letter from the north, and snow at midsummer.",
           "Two new story quests: **A Chill from the North** and **Wolves of the Ridge**.",
           "**Already finished the story?** Load your save and the new quest starts by itself."
         ]
