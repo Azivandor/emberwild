@@ -1,5 +1,22 @@
 [
   {
+    "version": "0.24.1",
+    "title": "Smoother Going",
+    "intro": "A tune-up for slower computers, so High graphics stays smooth.",
+    "sections": [
+      {
+        "heading": "Smoother play",
+        "items": [
+          "Fewer **freezes**: the game now prepares its graphics while the loading bar is up, instead of the first time something new appears on screen.",
+          "New stretches of land now load in small pieces as you travel, rather than all at once.",
+          "Lamps, campfires and glowing things now share a handful of lights that follow you, so the far-away ones no longer slow every frame down. They look just the same.",
+          "On **High**, if the game notices it is running slowly, it draws the picture a little less sharp until it catches up. The glow, soft shadows and colours stay. When it runs smoothly again, the sharpness comes back.",
+          "Press **P** to show the frame rate at the top of the screen."
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.24",
     "title": "The Walking Wood",
     "intro": "Something at the edge of the Gloomwood has started to move. And your bag finally has some order to it.",

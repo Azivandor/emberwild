@@ -3,7 +3,7 @@ import { initAudio } from './audio/sfx';
 import { validateData } from './data';
 import { camera, hemi, lightDir, sun, updateLighting } from './engine/renderer';
 import { updateWater } from './world/water';
-import { initPostFX, quality, renderFrame, setQuality } from './engine/postfx';
+import { initPostFX, quality, renderFrame, setQuality, adaptResolution } from './engine/postfx';
 import { motes, updateMotes } from './engine/motes';
 import { day } from './engine/sky';
 import { updateSeeThrough } from './engine/materials';
@@ -40,7 +40,7 @@ import { drawMinimap, initMinimap } from './ui/minimap';
 import { drawWorldImage } from './ui/mapimage';
 import { fastTravel, initWorldMap, openMap, updateDiscovery } from './ui/worldmap';
 import { applyRegionLook } from './world/regions';
-import { initWorld, loadedChunkCount, updateChunks, windTime } from './world/chunks';
+import { initWorld, loadedChunkCount, stepChunkBuild, updateChunks, windTime } from './world/chunks';
 import { buildStructures, updateStructures } from './world/structures';
 import { applyIndoorLighting, buildInteriors, doorAt, groundAt, mapPos, rooms, torchAt, useDoor } from './world/interiors';
 import { initTreasure, openTreasure, syncTreasure, treasureAt, updateTreasure } from './game/treasure';
@@ -50,6 +50,7 @@ import { preloadModels } from './engine/assets';
 import { modelFiles } from './models/characters';
 import { CLASSES, COURSES, ENEMIES, ITEM_FILES, NPCS, PLACES, RACES } from './data';
 import { poison, poisonPlayer, updatePoison } from './game/poison';
+import { initLightPool, lightSources, prewarmShaders, updateLightPool } from './engine/lightpool';
 import { initLanterns, lanternAt, lightLantern, syncLanterns, updateLanterns } from './game/lanterns';
 import { cold, exposure, setBlizzard, updateCold, updateWeather, warmth } from './game/cold';
 import { ICE_HOLES } from './world/structures';
@@ -84,6 +85,9 @@ async function boot(): Promise<void> {
   initMinimap();
   initWorldMap();
   updateChunks(player.pos.x, player.pos.z, Infinity);
+  initLightPool();
+  updateMotes(0, 0, player.pos, 0, false); // puts the fireflies in the scene, so their shader is warmed up too
+  await prewarmShaders();
   if (hasSave()) $('btnContinue').classList.remove('hidden');
   $('loading').classList.add('hidden');
   ready = true;
@@ -161,6 +165,7 @@ function loop(): void {
     { const m = mapPos(player.pos); updateWeather(dt, !state.indoors && frostAt(m.x, m.z) > 0.5); }
     chunkTimer += dt;
     if (chunkTimer > 0.25) { chunkTimer = 0; const m = mapPos(player.pos); updateChunks(m.x, m.z, 1); updateDiscovery(); }
+    stepChunkBuild();
     saveTimer += dt;
     if (saveTimer > 10) { saveTimer = 0; writeSave(); }
   }
@@ -172,12 +177,14 @@ function loop(): void {
   // the torch in dark rooms: between the hero and the camera, so it lights them evenly instead of burning out the top of their head
   torchAt.copy(player.pos).lerp(camera.position, 0.75); torchAt.y = Math.min(player.pos.y + 3.6, Math.max(torchAt.y, player.pos.y + 2.4));
   applyIndoorLighting();
+  updateLightPool(player.pos.x, player.pos.y, player.pos.z);
   updateWater(state.time, lightDir, sun, hemi);
   updateCamera(dt);
   seeTarget.copy(player.pos).setY(player.pos.y + 1.1);
   updateSeeThrough(camera, state.started ? seeTarget : null);
   updateMotes(dt, state.time, player.pos, day.night, !!state.indoors);
   renderFrame(1 + day.night * 0.8);
+  adaptResolution(t);
   if (state.started) { updateHUD(dt); updateLabels(); drawMinimap(); }
 }
 boot().catch(err => {
@@ -187,4 +194,4 @@ boot().catch(err => {
 
 // Hooks for automated tests (scripts/smoke.cjs). Not used by the game itself.
 declare global { interface Window { __game: unknown } }
-window.__game = { get ready() { return ready; }, mapPos, riverDist, BRIDGES, poison, poisonPlayer, boltsInAir, cold, setBlizzard, warmth, exposure, ICE_HOLES, races: { race, debug: raceDebug, COURSES }, horses: { debug: horseDebug, ride, get mine() { return mine; }, dismount, horseKey, mount, mounted, myHorse, riderHorse, rollHorse, startTaming, taming, tameAction, wildNear, syncPaddocks }, motes, setQuality, useItem, frostAt, gloomAt, meadowAt, roadDist, PLACES, fishing, fishSpot, startFishing, stopFishing, fishAction, pickFish, cam, day, state, openBag, closeBag, renderBag, setBagTab, equip, rebuildPlayer, rollLoot, currentWeapon, cast, cooldowns, player, enemies, heightAt, startGame, keys, talkTo, doorAt, useDoor, rooms, openShop, openJournal, openMap, fastTravel, treasureAt, openTreasure, lanternAt, lightLantern, nodeAt, nearestNode, gather, openCraft, craft, openUpdates, closeUpdates, updatesOpen, build, buildTarget, canPlace, placePiece, removePiece, selectPiece, toggleBuild, usableAt, sleep, homePoint, groundAt, choose, writeSave, loadSave, SAVE_VERSION, loadedChunkCount };
+window.__game = { get ready() { return ready; }, mapPos, riverDist, BRIDGES, poison, poisonPlayer, boltsInAir, cold, setBlizzard, warmth, exposure, ICE_HOLES, races: { race, debug: raceDebug, COURSES }, horses: { debug: horseDebug, ride, get mine() { return mine; }, dismount, horseKey, mount, mounted, myHorse, riderHorse, rollHorse, startTaming, taming, tameAction, wildNear, syncPaddocks }, motes, setQuality, useItem, frostAt, gloomAt, meadowAt, roadDist, PLACES, fishing, fishSpot, startFishing, stopFishing, fishAction, pickFish, cam, day, state, openBag, closeBag, renderBag, setBagTab, equip, rebuildPlayer, rollLoot, currentWeapon, cast, cooldowns, player, enemies, heightAt, startGame, keys, talkTo, doorAt, useDoor, rooms, openShop, openJournal, openMap, fastTravel, treasureAt, openTreasure, lanternAt, lightLantern, nodeAt, nearestNode, gather, openCraft, craft, openUpdates, closeUpdates, updatesOpen, build, buildTarget, canPlace, placePiece, removePiece, selectPiece, toggleBuild, usableAt, sleep, homePoint, groundAt, choose, writeSave, loadSave, SAVE_VERSION, loadedChunkCount, lightSources };

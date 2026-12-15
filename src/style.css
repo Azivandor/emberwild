@@ -321,3 +321,7 @@ button.ghost { background: rgba(0,0,0,.3); color: #e8dcc2; border-color: rgba(21
 #raceList { display: flex; justify-content: center; gap: 10px; font-size: 12px; opacity: .85; }
 #raceList .me { color: #7fd36a; font-weight: bold; opacity: 1; }
 #racecount { position: absolute; top: 30%; left: 50%; transform: translate(-50%, -50%); font: bold 84px Georgia, serif; color: #f3d36b; text-shadow: 0 3px 0 #3a2410, 0 0 24px rgba(0,0,0,.6); pointer-events: none; }
+
+/* frame counter (P) */
+.perf { position: fixed; left: 50%; top: 8px; transform: translateX(-50%); padding: 3px 10px; border-radius: 6px;
+  background: rgba(20, 16, 12, 0.72); color: #f3e6c4; font: 12px/1.4 ui-monospace, monospace; pointer-events: none; z-index: 30; }

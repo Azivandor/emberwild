@@ -155,7 +155,11 @@ function instancedProp(name: string, list: Placement[], scale: number, rng: () =
   });
 }
 
-function buildChunk(i: number, j: number): Chunk {
+/**
+ * Build one chunk in steps (terrain, trees and rocks, grass, meshes), yielding between them so that streaming a
+ * chunk in while walking spreads over a few frames instead of one long hitch. Nothing is shown until the last step.
+ */
+function* buildChunk(i: number, j: number): Generator<void, Chunk> {
   const x0 = X_MIN + i * CHUNK, z0 = Z_ANCHOR + j * CHUNK;
   const group = new THREE.Group();
   const colliders: Collider[] = [];
@@ -175,6 +179,7 @@ function buildChunk(i: number, j: number): Chunk {
   const terrain = new THREE.Mesh(g, terrainMat);
   terrain.receiveShadow = true;
   group.add(terrain);
+  yield;
 
   // Scatter: trees and rocks
   const rng = mulberry32(Math.floor(hash2(i * 7 + 3, j * 13 + 5) * 2 ** 31) + 1337);
@@ -202,6 +207,7 @@ function buildChunk(i: number, j: number): Chunk {
     rocks[Math.floor(rng() * ROCKS.length)].push({ x, z, y: h - s * 0.15, s, r: rr(0, 6), g: gloomAt(x, z), f: frostAt(x, z) });
     if (s > 1) colliders.push({ x, z, r: s * 1.0 });
   }
+  yield;
   // Grass on gentle green slopes, thinning out near villages and shores
   const grassAt: Placement[] = [];
   for (let k = 0; k < GRASS_PER_CHUNK * 2 && grassAt.length < GRASS_PER_CHUNK; k++) {
@@ -225,6 +231,7 @@ function buildChunk(i: number, j: number): Chunk {
     grass.computeBoundingSphere();
     group.add(grass);
   }
+  yield;
 
   for (const im of [
     instanced(trunkGeo, 0x6b4a2e, oaks, rng, false),
@@ -266,7 +273,21 @@ export function updateChunks(x: number, z: number, maxBuilds = 1): void {
     else if (!ch && d < LOAD_R) wanted.push({ i, j, d });
   }
   wanted.sort((a, b) => a.d - b.d);
-  for (const w of wanted.slice(0, maxBuilds)) chunks.set(chunkKey(w.i, w.j), buildChunk(w.i, w.j));
+  if (maxBuilds === Infinity) { // all at once (start-up, fast travel): finish any half-built one first
+    while (pending) stepChunkBuild();
+    for (const w of wanted) { const k = chunkKey(w.i, w.j); if (chunks.has(k)) continue; const gen = buildChunk(w.i, w.j); let r = gen.next(); while (!r.done) r = gen.next(); chunks.set(k, r.value); }
+    return;
+  }
+  if (!pending && wanted.length) { const w = wanted[0]; pending = { key: chunkKey(w.i, w.j), gen: buildChunk(w.i, w.j) }; stepChunkBuild(); }
+}
+
+/** The chunk being built a step per frame, if any. */
+let pending: { key: number; gen: Generator<void, Chunk> } | null = null;
+/** Each frame: one more step of the chunk being built. */
+export function stepChunkBuild(): void {
+  if (!pending) return;
+  const r = pending.gen.next();
+  if (r.done) { chunks.set(pending.key, r.value); pending = null; }
 }
 
 export const loadedChunkCount = () => chunks.size;

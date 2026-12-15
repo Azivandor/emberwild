@@ -41,9 +41,10 @@ const GradeShader = {
 let composer: EffectComposer | null = null;
 let bloom: UnrealBloomPass | null = null;
 
+let samples = 4;
 function build(): void {
   const size = renderer.getDrawingBufferSize(new THREE.Vector2());
-  const target = new THREE.WebGLRenderTarget(size.x, size.y, { type: THREE.HalfFloatType, samples: 4 });
+  const target = new THREE.WebGLRenderTarget(size.x, size.y, { type: THREE.HalfFloatType, samples });
   composer = new EffectComposer(renderer, target);
   composer.addPass(new RenderPass(scene, camera));
   // half-resolution glow: only very bright things (above the threshold) spill light around them
@@ -55,7 +56,7 @@ function build(): void {
 
 function apply(): void {
   const high = quality === 'high';
-  renderer.setPixelRatio(Math.min(devicePixelRatio, high ? 2 : 1));
+  renderer.setPixelRatio(maxRatio());
   renderer.setSize(innerWidth, innerHeight);
   renderer.shadowMap.type = high ? THREE.PCFSoftShadowMap : THREE.PCFShadowMap;
   const ms = high ? 2048 : 1024;
@@ -64,8 +65,9 @@ function apply(): void {
     sun.shadow.map?.dispose(); sun.shadow.map = null;
   }
   renderer.shadowMap.needsUpdate = true;
+  upBlocked = false; goodFor = 0;
   if (high) {
-    if (!composer) build();
+    if (!composer) { samples = 4; build(); }
     composer!.setPixelRatio(renderer.getPixelRatio());
     composer!.setSize(innerWidth, innerHeight);
   } else if (composer) {
@@ -95,4 +97,49 @@ export function initPostFX(): void {
 export function renderFrame(glow = 1): void {
   if (composer && bloom) { bloom.strength = 0.45 * glow; composer.render(); }
   else renderer.render(scene, camera);
+}
+
+/** The sharpest the picture is drawn: up to twice the screen's pixels on High (sharp screens), the screen's own on Low. */
+const maxRatio = () => Math.min(devicePixelRatio, quality === 'high' ? 2 : 1);
+
+/** Frame rate and how sharp the picture is now (shown by the P key). */
+export const perf = { fps: 0, ms: 0, sharp: 1, smooth: true };
+
+function setRatio(r: number): void {
+  renderer.setPixelRatio(r);
+  renderer.setSize(innerWidth, innerHeight);
+  if (composer) { composer.setPixelRatio(r); composer.setSize(innerWidth, innerHeight); }
+}
+function setSmoothing(on: boolean): void {
+  samples = on ? 4 : 0;
+  if (composer) { composer.dispose(); composer = null; bloom = null; build(); composer!.setPixelRatio(renderer.getPixelRatio()); composer!.setSize(innerWidth, innerHeight); }
+}
+
+let lastT = 0, acc = 0, frames = 0, goodFor = 0, sinceUp = 999, upBlocked = false;
+/**
+ * Keep High smooth on slower computers: every two seconds, look at the frame rate. Below about 38 frames a second,
+ * draw the picture a step less sharp (down to the screen's own pixels), then without edge smoothing. After ten
+ * seconds at a steady 57 or more, step back up; if that makes it slow again straight away, stay down for this visit.
+ * The glow, soft shadows and colours of High always stay.
+ */
+export function adaptResolution(now: number): void {
+  const d = now - lastT; lastT = now;
+  if (d <= 0 || d > 1000) return; // paused, or the tab was hidden
+  acc += d; frames++;
+  if (acc < 2000) return;
+  const ms = acc / frames; acc = 0; frames = 0; sinceUp += 2;
+  perf.fps = Math.round(1000 / ms); perf.ms = ms;
+  if (quality === 'high') {
+    const r = renderer.getPixelRatio(), max = maxRatio();
+    if (ms > 26) {
+      goodFor = 0;
+      if (sinceUp <= 10) upBlocked = true;
+      if (r > 1.001) setRatio(Math.max(1, r - 0.25));
+      else if (samples > 0) setSmoothing(false);
+    } else if (ms < 17.5 && !upBlocked && (samples === 0 || r < max - 0.001)) {
+      goodFor += 2;
+      if (goodFor >= 10) { goodFor = 0; sinceUp = 0; if (samples === 0) setSmoothing(true); else setRatio(Math.min(max, r + 0.25)); }
+    } else goodFor = 0;
+  }
+  perf.sharp = renderer.getPixelRatio() / maxRatio(); perf.smooth = quality === 'high' && samples > 0;
 }

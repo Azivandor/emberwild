@@ -849,6 +849,7 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
     await page.click('#plus_str');
     check(await g(() => window.__game.state.attrs.str) === str0 + 1 && await g(() => window.__game.state.attrPoints) === 8, 'spending a point raises strength');
     await g(() => { window.__game.state.inventory.hand_axe = 1; window.__game.state.inventory.potion = 2; window.__game.renderBag(); });
+    check(await g(() => window.__game.lightSources()) >= 20, "the world's lamps and fires share a small pool of real lights");
     await page.click('#tab_weapons'); await page.waitForTimeout(150);
     check(await page.isVisible('#item_hand_axe') && !(await page.isVisible('#item_potion')), 'the Weapons tab shows only weapons');
     await page.keyboard.press('ArrowRight'); await page.waitForTimeout(150);
@@ -858,6 +859,11 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
     await page.click('#item_hand_axe'); await page.click('#itemAct');
     check(await g(() => window.__game.state.equipped.weapon === 'hand_axe' && window.__game.state.inventory.iron_sword === 1), 'equipping swaps the weapon into the hand and the old one into the bag');
     await shot('5-bag');
+    await page.keyboard.press('Escape'); await page.waitForTimeout(200);
+    await page.keyboard.press('KeyP'); await page.waitForTimeout(2600);
+    check(await page.isVisible('#perf') && /fps/.test(await page.textContent('#perf')), 'P shows the frame counter');
+    await page.keyboard.press('KeyP'); await page.waitForTimeout(100);
+    await page.keyboard.press('KeyI'); await page.waitForTimeout(300);
     await page.keyboard.press('Escape'); await page.waitForTimeout(200);
     check(!(await page.isVisible('#bag')) && !(await g(() => window.__game.state.paused)), 'Esc closes the bag');
     check(await g(() => window.__game.rollLoot('troll').includes('grukks_crown')), "Grukk always drops his crown");

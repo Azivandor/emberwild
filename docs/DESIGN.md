@@ -16,7 +16,7 @@ A large open-world fantasy RPG that runs in the browser. The long-term goal incl
 - Building
 - Good-looking stylized graphics (polished indie quality, not photorealism)
 
-## Current state (v0.24)
+## Current state (v0.24.1)
 
 One region with a village (Ashvale), two goblin camps, a wolf den and ruins with a boss (Grukk, the Troll King).
 A four-step main quest from Elder Maren. Sword attack, fireball, potions, XP and levels, gold, death and respawn,
@@ -170,6 +170,11 @@ The Pilgrims' Way: six lantern posts along the Gloomwood roads (treasure.json `l
 with E and saved in `state.found`; a lit lantern mends health and mana fast and burns off venom. A new quest objective,
 `light`, counts them (Iselde's side quest after the Hollow Flame). The bag has category tabs (`BAG_TABS` in
 `src/ui/bag.ts`; arrow keys switch them). Nothing new is saved, so the save version is unchanged.
+
+v0.24.1 is a speed pass after the owner reported one-second freezes and slowness on a Chromebook (High graphics).
+Shaders are built behind the loading bar (`prewarmShaders()`, measured: 9 mid-game shader builds down to none), chunks
+stream in four steps over four frames (`stepChunkBuild()`), the 27 point lights share a pool of 8 (`lightpool.ts`), and
+High lowers its sharpness, then its edge smoothing, while frames are slow (`adaptResolution()`). P shows the frame rate.
 
 Phase 1 (foundation) is done: TypeScript modules, content in JSON data files, chunk streaming, versioned saves,
 and an automated smoke test.

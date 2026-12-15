@@ -1,3 +1,4 @@
+import { perf, quality } from '../engine/postfx';
 import { inLanternLight, lanternAt } from '../game/lanterns';
 import { poison } from '../game/poison';
 import { SPELLS } from '../data';
@@ -100,6 +101,13 @@ export function updateHUD(dt: number): void {
     prompt.replaceChildren('Press ', Object.assign(document.createElement('b'), { textContent: 'E' }), ` to ${action}`);
   }
 
+  {
+    const el = $('perf');
+    if (!el.classList.contains('hidden')) {
+      const t = `${perf.fps} fps · ${quality === 'high' ? 'High' : 'Low'} · sharpness ${Math.round(perf.sharp * 100)}%${quality === 'high' && !perf.smooth ? ' · edges unsmoothed' : ''}`;
+      if (el.textContent !== t) el.textContent = t;
+    }
+  }
   const boss = activeBoss();
   $('bossbar').classList.toggle('hidden', !boss);
   if (boss) {

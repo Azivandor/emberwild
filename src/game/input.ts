@@ -93,6 +93,7 @@ export function initInput(): void {
       if (e.code === 'KeyX') { removeTarget(); return; }
       if (e.code === 'KeyB' || e.code === 'Escape') { toggleBuild(false); return; }
     } else if (e.code === 'KeyB') { if (!inSaddle()) toggleBuild(true); return; }
+    if (e.code === 'KeyP') { document.getElementById('perf')!.classList.toggle('hidden'); return; }
     if (e.code === 'KeyH') { horseKey(); return; }
     if (e.code === 'KeyE' && taming.on) { tameAction(); return; }
     const digit = ['Digit1', 'Digit2', 'Digit3', 'Digit4'].indexOf(e.code);
