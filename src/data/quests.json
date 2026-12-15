@@ -1289,6 +1289,210 @@
           "ferrymans_lantern": 1
         }
       }
+    },
+    "the_marsh_witch": {
+      "title": "The Marsh Witch",
+      "giver": "iselde",
+      "side": true,
+      "objective": {
+        "type": "talk",
+        "npc": "grisel"
+      },
+      "text": "Find the hedge-witch Grisel, who lives in the marsh on the east side of the Gloomwood.",
+      "marker": {
+        "places": [
+          "griselsHut"
+        ]
+      },
+      "offer": [
+        "Live there? One person. A hedge-witch called Grisel, out in the marsh on the east side of the wood, past the Hollow Shrine.",
+        "She knows more about the Gloomwood than all my books together, and she trades potions to anyone brave enough to knock. Take the road east from the shrine. Be polite."
+      ],
+      "complete": [
+        "Iselde sent you? Hm. She still owes me for a jar of moonpetal.",
+        "Well, you found the door, which is more than most. Come in. Don't touch the cauldron."
+      ],
+      "reward": {
+        "xp": 250,
+        "gold": 40,
+        "items": {
+          "antidote": 2
+        }
+      }
+    },
+    "silk_for_the_loom": {
+      "title": "Silk for the Loom",
+      "giver": "grisel",
+      "side": true,
+      "after": "the_marsh_witch",
+      "objective": {
+        "type": "collect",
+        "item": "spider_silk",
+        "count": 6
+      },
+      "text": "Bring Grisel six skeins of spider silk from the gloom spiders. ({progress}/{count})",
+      "marker": {
+        "places": [
+          "hollowOak"
+        ],
+        "enemy": "gloom_spider"
+      },
+      "offer": [
+        "The spiders came up out of the Hollow Oak's roots a few years back, and now they're everywhere. Big as ponies, some of them.",
+        "Their silk, though. Best thread in the world. Bring me six skeins and I'll show you what a loom can do. Mind their bite: it burns. Take an antidote if it does."
+      ],
+      "progress": [
+        "Six skeins. The spiders crawl all round the Hollow Oak, west of the lake. Their bite poisons you, so carry antidotes."
+      ],
+      "complete": [
+        "Lovely. Feel that. Like water.",
+        "Here, for your trouble. And now you know: bring me silk and I'll weave it into anything you like."
+      ],
+      "reward": {
+        "xp": 400,
+        "gold": 90,
+        "items": {
+          "antidote": 2,
+          "gloom_draught": 1
+        }
+      }
+    },
+    "venom_for_the_pot": {
+      "title": "Venom for the Pot",
+      "giver": "grisel",
+      "side": true,
+      "after": "the_marsh_witch",
+      "objective": {
+        "type": "collect",
+        "item": "venom_sac",
+        "count": 4
+      },
+      "text": "Bring Grisel four venom sacs from the spitting spiders. ({progress}/{count})",
+      "marker": {
+        "places": [
+          "hollowOak"
+        ],
+        "enemy": "venom_spider"
+      },
+      "offer": [
+        "There's a smaller kind that hangs back and spits. Green, nasty. Its venom is the base of every antidote I make.",
+        "Bring me four sacs, whole, and I'll keep your bag full of cures. Close in fast: they hate that."
+      ],
+      "progress": [
+        "Four venom sacs. The spitters keep their distance and lob venom at you. Rush them."
+      ],
+      "complete": [
+        "Four, and not one of them burst. You've gentle hands for a killer.",
+        "Antidotes, as promised. And a little something extra."
+      ],
+      "reward": {
+        "xp": 400,
+        "gold": 100,
+        "items": {
+          "antidote": 4
+        }
+      }
+    },
+    "the_wisplight": {
+      "title": "The Wisplight",
+      "giver": "grisel",
+      "side": true,
+      "after": "the_marsh_witch",
+      "objective": {
+        "type": "visit",
+        "place": "wisplight",
+        "r": 10
+      },
+      "speaker": "Wisplight Glade",
+      "text": "Find the hidden glade where the wisps still dance, south of Grisel's hut, beyond the marsh pools.",
+      "offer": [
+        "Safe? Nowhere. But there's a place the gloom can't quite get into. A glade, south of here, past the marsh pools. No road. You find it by the light.",
+        "The wisps still dance there. My teacher used to take me. Go and see it, and tell me it's still there."
+      ],
+      "progress": [
+        "South of my hut, past the marsh pools. No road goes there. Follow the light between the trees."
+      ],
+      "complete": [
+        "The trees open on a ring of giant mushrooms glowing blue and violet round a still, shining pool.",
+        "Little lights drift over the water. The grey of the wood stops at the edge of the ring, as if it isn't allowed in.",
+        "Somewhere far behind you, you could swear you hear an old woman laugh."
+      ],
+      "reward": {
+        "xp": 450,
+        "gold": 60,
+        "items": {
+          "gloom_draught": 2
+        }
+      }
+    },
+    "hespers_leaves": {
+      "title": "Hesper's Leaves",
+      "giver": "grisel",
+      "side": true,
+      "after": "the_wisplight",
+      "objective": {
+        "type": "collect",
+        "item": "leaf_page",
+        "count": 4
+      },
+      "text": "Find the four pages of Hesper's leaf-book, lost somewhere in the Gloomwood. ({progress}/{count})",
+      "offer": [
+        "Hesper taught me. Every herb, every cure, every rude word I know.",
+        "She kept a little book with a leaf pressed in every page. When the oak went grey she went to see why, and she took the book with her. She didn't come back.",
+        "If you find its pages, bring them. I'd like to know what she found."
+      ],
+      "progress": [
+        "She loved the glade, and she went to the oak. The rest, I don't know. Look there first."
+      ],
+      "complete": [
+        "Her hand. Small and tidy, even at the end.",
+        "So she went down there. The stubborn old goat. Thank you. Truly.",
+        "Take this. It was hers. She'd want it walking about instead of sitting in a drawer."
+      ],
+      "reward": {
+        "xp": 700,
+        "gold": 150,
+        "items": {
+          "silkweave_hat": 1
+        }
+      }
+    },
+    "mother_of_the_brood": {
+      "title": "Mother of the Brood",
+      "giver": "grisel",
+      "side": true,
+      "after": "silk_for_the_loom",
+      "objective": {
+        "type": "kill",
+        "enemy": "broodmother",
+        "count": 1
+      },
+      "text": "Go down into the Rootdeep under the Hollow Oak and kill the mother of the spiders. ({progress}/{count})",
+      "marker": {
+        "places": [
+          "hollowOak"
+        ],
+        "enemy": "broodmother"
+      },
+      "offer": [
+        "Every spider in this wood comes from one mother, down in the roots under the Hollow Oak. Kill her and the brood will dwindle.",
+        "She's big. She calls her children when she's hurt, and when she rears up, get off the ground, because she lands hard. Bring antidotes. Bring a lot."
+      ],
+      "progress": [
+        "Through the split in the Hollow Oak's trunk and down. She'll be at the bottom, in the deepest part of the roots."
+      ],
+      "complete": [
+        "You smell of her. Good. That smell means she's dead.",
+        "The oak won't come back. But the wood might, slowly. Here. You've earned every coin."
+      ],
+      "reward": {
+        "xp": 1000,
+        "gold": 280,
+        "items": {
+          "gloom_draught": 3,
+          "antidote": 3
+        }
+      }
     }
   }
 }

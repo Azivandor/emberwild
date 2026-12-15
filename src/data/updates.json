@@ -1,5 +1,44 @@
 [
   {
+    "version": "0.23",
+    "title": "Into the Gloom",
+    "intro": "The Gloomwood goes deeper than the road. Step off it, if you dare, and see what lives in the grey.",
+    "sections": [
+      {
+        "heading": "New places",
+        "items": [
+          "A **hedge-witch's hut** out in the marsh on the east side of the Gloomwood. Mind the cauldron. Ask in Fernhold if you need directions.",
+          "A **giant dead oak** on the hill west of the lake, with something living in its roots.",
+          "A **hidden glade** somewhere in the wood, where the gloom can't quite reach. No road leads there: follow the light."
+        ]
+      },
+      {
+        "heading": "New dangers",
+        "items": [
+          "**Spiders**. Big ones. Some bite, some keep their distance and spit.",
+          "**Venom**: a spider bite poisons you and wears your health down for a while. **Antidotes** cure it and keep it out for a couple of minutes.",
+          "A new **dungeon** under the roots, with someone very large waiting at the bottom."
+        ]
+      },
+      {
+        "heading": "Side quests and stories",
+        "items": [
+          "Six new side quests, most of them from the witch, who is less frightening than she looks. Mostly.",
+          "A new set of **lost pages** to find in the Gloomwood. Read them in your journal."
+        ]
+      },
+      {
+        "heading": "Gathering and crafting",
+        "items": [
+          "**Gloomcaps**: glowing mushrooms that grow only in the deepest part of the wood. Good for potions.",
+          "New brews at the alchemist: **antidotes** and a **gloomcap draught** that restores health and mana together.",
+          "The witch can weave **spider silk** into clothes and make a wicked little knife from venom. Bring her the makings.",
+          "New treasure chests in the Gloomwood."
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.22",
     "title": "Beyond the Ashwater",
     "intro": "The north bank of the river has its own stories now, if you can get across to hear them.",

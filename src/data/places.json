@@ -479,5 +479,44 @@
     },
     "mapLabel": true,
     "discover": 45
+  },
+  "griselsHut": {
+    "name": "Grisel's Hut",
+    "kind": "witchhut",
+    "x": -10,
+    "z": 285,
+    "flat": {
+      "r": 12,
+      "R": 24,
+      "h": 1.6
+    },
+    "mapLabel": true,
+    "discover": 40
+  },
+  "hollowOak": {
+    "name": "The Hollow Oak",
+    "kind": "deadoak",
+    "x": -150,
+    "z": 352,
+    "flat": {
+      "r": 16,
+      "R": 30,
+      "h": 10.5
+    },
+    "mapLabel": true,
+    "discover": 50
+  },
+  "wisplight": {
+    "name": "Wisplight Glade",
+    "kind": "glade",
+    "x": 15,
+    "z": 345,
+    "flat": {
+      "r": 12,
+      "R": 22,
+      "h": 3.5
+    },
+    "mapLabel": true,
+    "discover": 30
   }
 }

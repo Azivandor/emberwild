@@ -56,7 +56,9 @@ export interface EnemyDef {
   slamText?: string;
   bolt?: [number, number];
   /** What a bolt looks like: frost (the default; it also chills you), arrow (a crossbow bolt) or fire. */
-  boltLook?: 'frost' | 'arrow' | 'fire' | 'water';
+  boltLook?: 'frost' | 'arrow' | 'fire' | 'water' | 'venom';
+  /** Its bites (and venom bolts) poison you: [seconds, damage per second] (game/poison.ts). */
+  venom?: [number, number];
   /** Casters stay about this far from the player while they throw bolts, instead of closing to melee. */
   kite?: number;
   summon?: { enemy: string; count: number };
@@ -126,6 +128,8 @@ export interface ItemDef {
   damage?: [number, number];
   /** Consumables: a hot drink, warm against the highland cold for this many seconds. */
   warm?: number;
+  /** Consumables: an antidote. Cures poison and keeps venom out for this many seconds. */
+  cure?: number;
   /** Equipment */
   armor?: number;
   /** Keeps out the highland cold (game/cold.ts): fur clothes 1-2. */
@@ -192,7 +196,7 @@ export interface FishingFile {
 }
 
 /** Gathering nodes in the wild (gathering.json): herbs, ore veins and crystals. */
-export interface NodeDef { item: string; verb: string; look: 'herb' | 'ore' | 'crystal' | 'log' | 'boulder'; color: string; count: [number, number] }
+export interface NodeDef { item: string; verb: string; look: 'herb' | 'ore' | 'crystal' | 'log' | 'boulder' | 'mushroom'; color: string; count: [number, number] }
 export interface GatheringFile { respawn: number; nodes: Record<string, NodeDef> }
 
 export interface LootTable {

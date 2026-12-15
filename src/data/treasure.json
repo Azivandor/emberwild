@@ -19,6 +19,10 @@
     "ferry": {
       "name": "Bram's ferry log",
       "item": "ferry_page"
+    },
+    "hesper": {
+      "name": "Hesper's leaf-book",
+      "item": "leaf_page"
     }
   },
   "chests": {
@@ -366,6 +370,52 @@
         120
       ],
       "loot": "chest_rare"
+    },
+    "oak_roots": {
+      "x": -162,
+      "z": 340,
+      "rot": 0.8,
+      "tier": "common",
+      "gold": [
+        25,
+        45
+      ],
+      "loot": "chest_common"
+    },
+    "wisplight": {
+      "x": 19,
+      "z": 338,
+      "rot": 3.6,
+      "tier": "rare",
+      "gold": [
+        50,
+        90
+      ],
+      "loot": "chest_rare"
+    },
+    "rootdeep_eggs": {
+      "room": "rootdeep",
+      "x": -12,
+      "z": -2.4,
+      "rot": 1.57,
+      "tier": "common",
+      "gold": [
+        30,
+        50
+      ],
+      "loot": "chest_common"
+    },
+    "rootdeep_nest": {
+      "room": "rootdeep",
+      "x": 0,
+      "z": -15,
+      "rot": 0,
+      "tier": "epic",
+      "gold": [
+        110,
+        170
+      ],
+      "loot": "chest_epic"
     }
   },
   "pages": {
@@ -653,6 +703,52 @@
         "Came back for the girl. Nell was asking after her, and I could not say I had not looked.",
         "Mother Ilsabet is still here. They all are. She says the river took them in, and the river does not give back what it keeps.",
         "If someone finds this: tell my daughter I am sorry about the boat. Tell her not to come."
+      ]
+    },
+    "leaf_1": {
+      "x": 12,
+      "z": 339,
+      "set": "hesper",
+      "title": "I. The Glade",
+      "text": [
+        "Brought Grisel to the glade again. She caught a wisp in her hands and let it go, and cried, and would not say why.",
+        "The gloom creeps closer every year, but it stops at the mushroom ring. Old light here. Older than the shrine.",
+        "Note: gloomcap, two caps to a moonpetal, steeped. Better than anything Iselde sells."
+      ]
+    },
+    "leaf_2": {
+      "x": -138,
+      "z": 366,
+      "set": "hesper",
+      "title": "II. Grey Leaves",
+      "text": [
+        "The Heart-Oak's leaves went grey this spring, all at once, the same week the shrine fire went cold.",
+        "Something is in its roots. I hear it at night: a dry clicking, a great many legs.",
+        "Found eggs between the roots today. Pale, the size of my fist, and warm."
+      ]
+    },
+    "leaf_3": {
+      "room": "rootdeep",
+      "x": 3,
+      "z": 4.6,
+      "set": "hesper",
+      "title": "III. Below the Roots",
+      "text": [
+        "Went down through the split in the trunk. Fool. The roots go deeper than the hill.",
+        "Everything is silk down here. They are eating the oak's heart from below, and it is feeding them. That is why it went grey.",
+        "Their bite burns. Gloomcap and redcap, chewed raw, takes the sting out. Remember that, Grisel."
+      ]
+    },
+    "leaf_4": {
+      "room": "rootdeep",
+      "x": -11,
+      "z": -11,
+      "set": "hesper",
+      "title": "IV. For Grisel",
+      "text": [
+        "The mother is here. She is the size of a cart. She knows I am here too.",
+        "When she is hurt she calls her children. When she rears up, jump, or she will break you on the ground.",
+        "Grisel, if this reaches you: I was too stubborn to go home. Do not be like me. Keep the glade."
       ]
     }
   }

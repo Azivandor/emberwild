@@ -812,5 +812,58 @@
       "2H_Axe",
       "Barbarian_Cape"
     ]
+  },
+  "gloom_spider": {
+    "proc": "spider",
+    "profile": "creature",
+    "scale": 1,
+    "params": {
+      "body": "#2a2430",
+      "abdomen": "#3a2e44",
+      "marks": "#9a6bff",
+      "eyes": "#d8ff6a",
+      "legs": "#241e28",
+      "hair": "#4a3e52"
+    }
+  },
+  "venom_spider": {
+    "proc": "spider",
+    "profile": "creature",
+    "scale": 0.8,
+    "params": {
+      "body": "#24301e",
+      "abdomen": "#2e3a22",
+      "marks": "#8aff4a",
+      "eyes": "#ff6a3a",
+      "legs": "#1e2618",
+      "hair": "#3a4a2e"
+    }
+  },
+  "broodmother": {
+    "proc": "spider",
+    "profile": "creature",
+    "scale": 2.3,
+    "params": {
+      "body": "#221c28",
+      "abdomen": "#2e2236",
+      "marks": "#c06bff",
+      "eyes": "#ff4a8a",
+      "legs": "#1c1620",
+      "hair": "#5a4a66",
+      "fangs": "#e8dcc0"
+    }
+  },
+  "npc_witch": {
+    "file": "kaykit/Mage.glb",
+    "clips": "kaykit/anims.glb",
+    "profile": "kaykit",
+    "scale": 0.84,
+    "tint": "#a8b89a",
+    "hide": [
+      "Spellbook",
+      "Spellbook_open",
+      "1H_Wand",
+      "2H_Staff"
+    ]
   }
 }

@@ -19,6 +19,10 @@
     "hearthforge": {
       "name": "The Hearthold forge",
       "greeting": "Silver from the rocks, fur off the wolves. Everything up here is for keeping warm or keeping alive."
+    },
+    "witchcraft": {
+      "name": "Grisel's craft",
+      "greeting": "Silk, venom and a little spite. Bring me the makings and I'll make you something the spiders will regret."
     }
   },
   "recipes": {
@@ -271,6 +275,45 @@
         "iron_ore": 1
       },
       "gold": 40
+    },
+    "antidote": {
+      "station": "alchemy",
+      "needs": {
+        "gloomcap": 1,
+        "redcap": 1
+      }
+    },
+    "gloom_draught": {
+      "station": "alchemy",
+      "needs": {
+        "gloomcap": 2,
+        "moonpetal": 1
+      }
+    },
+    "silkweave_hat": {
+      "station": "witchcraft",
+      "needs": {
+        "spider_silk": 5,
+        "gloomcap": 2
+      },
+      "gold": 30
+    },
+    "silkweave_robe": {
+      "station": "witchcraft",
+      "needs": {
+        "spider_silk": 8,
+        "venom_sac": 2
+      },
+      "gold": 60
+    },
+    "fangknife": {
+      "station": "witchcraft",
+      "needs": {
+        "venom_sac": 3,
+        "iron_ore": 3,
+        "spider_silk": 2
+      },
+      "gold": 50
     }
   }
 }

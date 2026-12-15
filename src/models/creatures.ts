@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 
 /**
- * Monsters built in code: no model files. Each body plan ("golem", "beetle", "slime") makes a set of named parts
+ * Monsters built in code: no model files. Each body plan ("golem", "beetle", "slime", "goblin", "spider") makes a set of named parts
  * from simple shapes, and its animations are written as functions of time and turned into ordinary three.js clips,
  * so `Character` plays them exactly like the clips in a .glb file.
  *
@@ -519,7 +519,125 @@ function goblin(P: CreatureParams): Creature {
   return { model, clips };
 }
 
-const PLANS: Record<string, (p: CreatureParams) => Creature> = { golem, beetle, slime, goblin };
+/**
+ * A big spider: a round abdomen with glowing markings, a small head with a cluster of glowing eyes and two fangs,
+ * and eight long legs that arch up high and come down to the ground. About 1.1 m tall at scale 1 (a broodmother is
+ * the same plan scaled up). Params: body, abdomen, marks (glowing pattern), eyes, legs, hair (bristles).
+ */
+function spider(P: CreatureParams): Creature {
+  const model = new THREE.Group();
+  const body = mat(col(P.body, 0x2a2430)), belly = mat(col(P.abdomen, 0x3a2e44), { roughness: 0.55 });
+  const mark = glowMat(col(P.marks, 0x9a6bff), 0.9), eye = glowMat(col(P.eyes, 0xd8ff6a), 1.8);
+  const leg = mat(col(P.legs, 0x241e28)), fang = mat(col(P.fangs, 0xd8ccb0), { roughness: 0.4 }), hair = mat(col(P.hair, 0x4a3e52));
+  const rig = joint(model, 'rig');
+  const thorax = joint(rig, 'body', [0, 0.75, 0]);
+  const top = joint(thorax, 'shell'); // everything but the legs
+  add(top, new THREE.SphereGeometry(0.36, 10, 7), body, [0, 0, 0.05], [1, 0.7, 1.15]); // cephalothorax
+  // the abdomen hangs off the back on its own joint, so it can bob and pulse
+  const abd = joint(top, 'abdomen', [0, 0.12, -0.42]);
+  add(abd, new THREE.SphereGeometry(0.62, 12, 9), belly, [0, 0.12, -0.38], [1, 0.85, 1.15]);
+  for (let i = 0; i < 3; i++) add(abd, new THREE.SphereGeometry(0.1 - i * 0.02, 6, 4), mark, [0, 0.66 - i * 0.04, -0.2 - i * 0.28], [1.6, 0.4, 1]); // a row of spots down the back
+  for (const sd of [1, -1]) add(abd, new THREE.SphereGeometry(0.07, 6, 4), mark, [0.3 * sd, 0.5, -0.45], [1.3, 0.4, 1.3]);
+  for (let i = 0; i < 10; i++) { // bristles
+    const a = (i / 10) * TAU, r0: V3 = [Math.cos(a) * 0.45, 0.42 + Math.sin(a * 3) * 0.08, -0.38 + Math.sin(a) * 0.5];
+    rod(abd, r0, [r0[0] * 1.25, r0[1] + 0.14, r0[2] * 1.1], 0.015, 0.004, hair, 4);
+  }
+  const head = joint(top, 'head', [0, 0.02, 0.42]);
+  add(head, new THREE.SphereGeometry(0.2, 8, 6), body, [0, 0, 0.04], [1.1, 0.85, 1]);
+  // eight eyes: two big ones in front, the rest in a curve above them
+  for (const sd of [1, -1]) {
+    add(head, new THREE.SphereGeometry(0.055, 6, 4), eye, [0.06 * sd, 0.06, 0.2]);
+    add(head, new THREE.SphereGeometry(0.035, 5, 4), eye, [0.13 * sd, 0.1, 0.16]);
+    add(head, new THREE.SphereGeometry(0.03, 5, 4), eye, [0.05 * sd, 0.15, 0.15]);
+    add(head, new THREE.SphereGeometry(0.025, 5, 4), eye, [0.16 * sd, 0.05, 0.1]);
+    const f = joint(head, sd > 0 ? 'fangL' : 'fangR', [0.06 * sd, -0.08, 0.18]);
+    rod(f, [0, 0, 0], [0, -0.14, 0.06], 0.04, 0.03, body);
+    rod(f, [0, -0.14, 0.06], [-0.03 * sd, -0.24, 0.02], 0.025, 0.004, fang);
+    // two little feelers (pedipalps)
+    const palp = joint(head, sd > 0 ? 'palpL' : 'palpR', [0.12 * sd, -0.04, 0.16]);
+    rod(palp, [0, 0, 0], [0.08 * sd, -0.1, 0.16], 0.025, 0.02, leg);
+    rod(palp, [0.08 * sd, -0.1, 0.16], [0.06 * sd, -0.2, 0.26], 0.02, 0.012, leg);
+  }
+  // eight legs: hip (swing), knee high above the body, then the long shin down to the ground
+  const legNames: string[] = [];
+  [0.26, 0.1, -0.06, -0.22].forEach((z, i) => {
+    for (const sd of [1, -1]) {
+      const name = `leg${sd > 0 ? 'L' : 'R'}${i}`; legNames.push(name);
+      const yaw = -(1.5 - i) * 0.55 * sd; // front pair reach forward, back pair reach back
+      const hip = joint(thorax, name, [0.2 * sd, 0, z], [0, yaw, 0]);
+      const reach = i === 0 || i === 3 ? 1.1 : 1;
+      rod(hip, [0, 0, 0], [0.5 * sd * reach, 0.42, 0], 0.06, 0.05, leg);
+      add(hip, new THREE.SphereGeometry(0.055, 5, 4), leg, [0.5 * sd * reach, 0.42, 0]);
+      const knee = joint(hip, name + 'k', [0.5 * sd * reach, 0.42, 0]);
+      rod(knee, [0, 0, 0], [0.42 * sd * reach, -0.62, 0], 0.05, 0.035, leg);
+      add(knee, new THREE.SphereGeometry(0.04, 5, 4), leg, [0.42 * sd * reach, -0.62, 0]);
+      rod(knee, [0.42 * sd * reach, -0.62, 0], [0.62 * sd * reach, -1.16, 0], 0.035, 0.012, leg);
+      for (let k = 0; k < 2; k++) rod(knee, [0.2 * sd * reach + k * 0.1 * sd, -0.3 - k * 0.15, 0], [0.3 * sd * reach + k * 0.1 * sd, -0.22 - k * 0.15, 0], 0.01, 0.003, hair, 3);
+    }
+  });
+
+  const gait = (T: number, a: number): Motion => {
+    const m: Motion = {};
+    for (const name of legNames) {
+      const sd = name[3] === 'L' ? 1 : -1, i = Number(name[4]);
+      const ph = ((i + (sd > 0 ? 0 : 1)) % 2) * Math.PI; // alternating fours: L0 R1 L2 R3 step together
+      m[name] = { r: t => { const u = (t / T) * TAU + ph; return [0, -sd * a * Math.sin(u), sd * 0.28 * Math.max(0, Math.cos(u))]; } };
+    }
+    m.body = { r: t => [0, Math.sin((t / T) * TAU) * 0.04, 0], p: t => [0, Math.abs(Math.sin((t / T) * TAU * 2)) * 0.03, 0] };
+    m.abdomen = { r: t => [Math.sin((t / T) * TAU * 2) * 0.06, Math.sin((t / T) * TAU) * 0.08, 0] };
+    return m;
+  };
+  /** Body lunges forward by d(t) while the feet stay put. */
+  const lunge = (d: (t: number) => number): Motion => {
+    const m: Motion = { body: { p: t => [0, 0, d(t)] } };
+    for (const name of legNames) { const sd = name[3] === 'L' ? 1 : -1, reach = 1 + Math.abs(1.5 - Number(name[4])) * 0.2; m[name] = { r: t => [0, sd * d(t) / reach, 0] }; }
+    return m;
+  };
+  const fangs = (close: (t: number) => number): Motion => ({ fangL: { r: t => [close(t), 0, -close(t) * 0.5] }, fangR: { r: t => [close(t), 0, close(t) * 0.5] } });
+  /** Rear up on the back legs: the body tips back and the front two pairs lift. */
+  const rear = (k: (t: number) => number, extra: Motion = {}): Motion => {
+    const m: Motion = { shell: { r: t => [-0.5 * k(t), 0, 0] }, body: { p: t => [0, 0.3 * k(t), -0.15 * k(t)] } };
+    for (const name of legNames) {
+      const sd = name[3] === 'L' ? 1 : -1, i = Number(name[4]);
+      if (i < 2) m[name] = { r: t => [0, -sd * 0.25 * k(t), sd * (i === 0 ? 1.0 : 0.6) * k(t)] };
+    }
+    return { ...m, ...extra };
+  };
+  const clips = [
+    makeClip(model, 'idle', 2.4, {
+      body: { p: t => [0, Math.sin((t / 2.4) * TAU) * 0.02, 0] },
+      abdomen: { s: t => { const k = 1 + Math.sin((t / 2.4) * TAU) * 0.03; return [k, k, k]; } },
+      head: { r: t => [0, keys([[0, 0], [0.6, 0.25], [1.2, 0.25], [1.6, -0.2], [2.4, 0]])(t), 0] },
+      palpL: { r: t => [Math.max(0, Math.sin((t / 2.4) * TAU * 3)) * 0.4, 0, 0] },
+      palpR: { r: t => [Math.max(0, Math.sin((t / 2.4) * TAU * 3 + 1.5)) * 0.4, 0, 0] },
+      legL0: { r: t => [0, 0, keys([[0, 0], [1.0, 0], [1.15, 0.3], [1.3, 0], [2.4, 0]])(t)] }, // taps a front foot
+      ...fangs(t => Math.max(0, Math.sin((t / 2.4) * TAU * 2)) * 0.15),
+    }),
+    makeClip(model, 'walk', 0.6, gait(0.6, 0.3)),
+    makeClip(model, 'run', 0.36, gait(0.36, 0.38)),
+    makeClip(model, 'attack', 0.9, { // rears up, then strikes down with the fangs
+      ...rear(keys([[0, 0], [0.4, 1], [0.55, -0.2], [0.9, 0]])),
+      ...fangs(keys([[0, 0], [0.4, -0.5], [0.55, 0.5], [0.9, 0]])),
+    }),
+    makeClip(model, 'attack2', 0.7, { // a quick bite
+      ...lunge(keys([[0, 0], [0.25, 0.35], [0.7, 0]])),
+      ...fangs(keys([[0, -0.3], [0.2, -0.5], [0.3, 0.5], [0.7, 0]])),
+      head: { r: t => [keys([[0, 0], [0.25, 0.3], [0.7, 0]])(t), 0, 0] },
+    }),
+    makeClip(model, 'hit', 0.45, { ...lunge(keys([[0, 0], [0.1, -0.18], [0.45, 0]])), abdomen: { r: t => [keys([[0, 0], [0.1, 0.3], [0.45, 0]])(t), 0, 0] } }),
+    makeClip(model, 'slam', 1.3, rear(keys([[0, 0], [0.55, 1.4], [0.8, -0.35], [1.0, -0.2], [1.3, 0]]), {
+      rig: { p: t => [0, keys([[0, 0], [0.55, 0.25], [0.75, 0], [1.3, 0]])(t), 0] },
+      ...fangs(keys([[0, 0], [0.55, -0.6], [0.8, 0.4], [1.3, 0]])),
+    })),
+    makeClip(model, 'death', 1.8, {
+      rig: { r: t => [0, 0, keys([[0, 0], [0.3, -0.25], [0.9, Math.PI]])(t)], p: t => [0, keys([[0, 0], [0.45, 1.0], [0.9, 1.25]])(t), 0] },
+      ...Object.fromEntries(legNames.map(n => [n + 'k', { r: (t: number) => [0, 0, keys([[0, 0], [1.4, (n[3] === 'L' ? 1 : -1) * 1.3]])(t)] as V3 }])),
+    }),
+  ];
+  return { model, clips };
+}
+
+const PLANS: Record<string, (p: CreatureParams) => Creature> = { golem, beetle, slime, goblin, spider };
 export const creaturePlans = Object.keys(PLANS);
 
 export function buildCreature(plan: string, params: CreatureParams = {}): Creature {

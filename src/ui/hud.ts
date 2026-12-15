@@ -1,3 +1,4 @@
+import { poison } from '../game/poison';
 import { SPELLS } from '../data';
 import { cooldowns } from '../game/spells';
 import { activeBoss } from '../game/enemies';
@@ -73,7 +74,7 @@ export function updateHUD(dt: number): void {
       $('coldText').textContent = `❄ ${text}`;
     }
   }
-  const buffs = [...Object.entries(state.buffs).map(([id, t]) => `${SPELLS[id].icon} ${Math.ceil(t)}s`), ...(cold.drinkT > 0 ? [`☕ ${Math.ceil(cold.drinkT)}s`] : [])].join('|');
+  const buffs = [...Object.entries(state.buffs).map(([id, t]) => `${SPELLS[id].icon} ${Math.ceil(t)}s`), ...(cold.drinkT > 0 ? [`☕ ${Math.ceil(cold.drinkT)}s`] : []), ...(poison.t > 0 ? [`☠️ ${Math.ceil(poison.t)}s`] : []), ...(poison.ward > 0 ? [`🌿 ${Math.ceil(poison.ward)}s`] : [])].join('|');
   const bEl = $('buffs');
   if (bEl.dataset.k !== buffs) {
     bEl.dataset.k = buffs;

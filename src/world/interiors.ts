@@ -70,6 +70,8 @@ const DEFS: Record<string, RoomDef> = {
     name: 'The Deep Workings', tw: 7, td: 7, build: buildDeepMine, combat: true, dark: true, cold: 1.6,
     floor: 'floor_tile_large_rocks', under: { room: 'mine', x: -7, z: -12 },
   },
+  hut: { name: "Grisel's Hut", tw: 3, td: 3, build: buildHut, floor: 'floor_wood_large_dark' },
+  rootdeep: { name: 'The Rootdeep', tw: 7, td: 8, build: buildRootdeep, combat: true, dark: true, floor: 'floor_dirt_large' },
   chapel: { name: 'The Sunken Chapel', tw: 6, td: 7, build: buildChapel, combat: true, dark: true, floor: 'floor_tile_large_rocks' },
   spire: { name: 'The Rime Spire', tw: 6, td: 6, build: buildSpireHall, combat: true, dark: true, cold: 1.3, floor: 'floor_tile_large' },
   spirestair: {
@@ -253,6 +255,22 @@ export function applyIndoorLighting(): void {
 }
 
 // ---- building the rooms ----
+
+/** Cobweb material: spokes and a spiral drawn on a canvas, pale and see-through. */
+let _webMat: THREE.MeshBasicMaterial | null = null;
+export function webMat(): THREE.MeshBasicMaterial {
+  if (_webMat) return _webMat;
+  const c = document.createElement('canvas'); c.width = c.height = 256;
+  const g = c.getContext('2d')!;
+  g.strokeStyle = 'rgba(235,235,245,0.85)'; g.lineWidth = 2;
+  for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2; g.beginPath(); g.moveTo(128, 128); g.lineTo(128 + Math.cos(a) * 128, 128 + Math.sin(a) * 128); g.stroke(); }
+  g.lineWidth = 1.4; g.beginPath();
+  for (let t = 0; t < 1; t += 0.002) { const a = t * Math.PI * 2 * 9, r = 8 + t * 118; const px = 128 + Math.cos(a) * r, py = 128 + Math.sin(a) * r; if (t === 0) g.moveTo(px, py); else g.lineTo(px, py); }
+  g.stroke();
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+  return (_webMat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, side: THREE.DoubleSide, depthWrite: false, opacity: 0.8 }));
+}
+
 
 export function buildInteriors(): void {
   for (const [id, def] of Object.entries(DEFS)) {
@@ -914,3 +932,115 @@ function buildChapel(r: Room): void {
   const glow = new THREE.PointLight(0x5fe0c0, 9, 16, 1.6); glow.position.set(r.ox - 2, 2, r.oz - D + 3); scene.add(glow);
 }
 
+/** Grisel's hut: one cluttered room round a cauldron, bottles on every shelf, herbs hanging from the beams. */
+function buildHut(r: Room): void {
+  const W = r.w / 2, D = r.d / 2; // 6, 6
+  const rng = mulberry32(313);
+  // the cauldron at the back, glowing green
+  const pot = new THREE.Group(); pot.position.set(r.ox - 1.5, FLOOR_Y, r.oz - 2.6); scene.add(pot);
+  const bowl = new THREE.Mesh(new THREE.SphereGeometry(0.85, 12, 8, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x23211f, side: THREE.DoubleSide, roughness: 0.6 }));
+  bowl.position.y = 0.9; pot.add(bowl);
+  const brew = new THREE.Mesh(new THREE.CircleGeometry(0.8, 16).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x8aff5a })); brew.position.y = 0.8; pot.add(brew);
+  const embers = new THREE.Mesh(new THREE.CircleGeometry(0.6, 10).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xff7a2a })); embers.position.y = 0.03; pot.add(embers);
+  addCollider({ x: pot.position.x, z: pot.position.z, r: 1.0 });
+  // shelves of bottles, a table of jars, her bed in the corner
+  put(r, 'shelf_B_large_decorated', W - 0.5, -2, -Math.PI / 2, 1, 0.8);
+  put(r, 'shelves', -W + 0.5, -2.5, Math.PI / 2, 1, 0.8);
+  put(r, 'table_medium', 2.6, 1.4, 0.2, 1, 0.9);
+  for (const [x, z, b] of [[2.1, 1.2, 'bottle_A_labeled_green'], [2.9, 1.6, 'bottle_B_brown'], [3.2, 1.0, 'bottle_A_labeled_green'], [2.4, 1.8, 'candle_lit']] as const) put(r, b, x, z, rng() * 6, 1, 0, 0.95);
+  put(r, 'book_set', 1.9, 0.9, 0.5, 1, 0, 0.95);
+  put(r, 'bed_floor', -W + 1.6, D - 2.6, 0, 1, 0.8);
+  put(r, 'rug_oval_A', -1, 0.8, 0.3, 1, 0);
+  put(r, 'armchair', -3.4, 1.2, 2.4, 1, 0.8);
+  put(r, 'candle_triple', -W + 0.6, 1.5, 0, 1, 0, 0);
+  put(r, 'barrel_small', W - 0.8, D - 2.2, 0, 1, 0.8);
+  // herbs and charms hanging from the beams
+  for (let i = 0; i < 16; i++) {
+    const x = -W + 1 + rng() * (r.w - 2), z = -D + 1 + rng() * (r.d - 3);
+    const len = 0.4 + rng() * 0.5;
+    const bunch = new THREE.Mesh(new THREE.ConeGeometry(0.14, len, 5), new THREE.MeshStandardMaterial({ color: [0x5a7a3a, 0x7a5a8a, 0x8a7a3a, 0x3f6a5a][i % 4], roughness: 0.9, flatShading: true }));
+    bunch.position.set(r.ox + x, 4 - 0.5 - len / 2, r.oz + z); scene.add(bunch);
+  }
+  for (let i = 0; i < 4; i++) {
+    const skull = new THREE.Mesh(new THREE.IcosahedronGeometry(0.16, 1), new THREE.MeshStandardMaterial({ color: 0xe0d8c4, flatShading: true }));
+    skull.position.set(r.ox + W - 0.5, FLOOR_Y + 2.45 + (i % 2) * 0.05, r.oz - 3.4 + i * 0.5); scene.add(skull);
+  }
+}
+
+/**
+ * The Rootdeep (28 x 32 m), under the Hollow Oak, from the door (south) inwards: a tunnel of roots strung with webs,
+ * the egg hall, and the brood chamber at the north end, its walls and ceiling hung with silk. Enemies and chests for it
+ * are in spawns.json and treasure.json (room "rootdeep").
+ */
+function buildRootdeep(r: Room): void {
+  const W = r.w / 2, D = r.d / 2; // 14, 16
+  const rng = mulberry32(919);
+  innerWall(r, -W, 6, 7, false, [2]);   // root tunnel | egg hall, door at x = -4
+  innerWall(r, -W, -4, 7, false, [5]);  // egg hall | brood chamber, door at x = 8
+  const bark = new THREE.MeshStandardMaterial({ color: 0x3e3028, roughness: 1, flatShading: true });
+  /** A root from a to b (local, with heights), thick at a. */
+  const root = (ax: number, ay: number, az: number, bx: number, by: number, bz: number, rad: number) => {
+    const a = new THREE.Vector3(r.ox + ax, ay, r.oz + az), b = new THREE.Vector3(r.ox + bx, by, r.oz + bz), len = a.distanceTo(b);
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(rad * 0.4, rad, len, 6).translate(0, len / 2, 0), bark);
+    m.position.copy(a); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize()); scene.add(m);
+  };
+  // roots pushing down through the ceiling and along the walls everywhere
+  for (let i = 0; i < 34; i++) {
+    const x = -W + 1 + rng() * (r.w - 2), z = -D + 1 + rng() * (r.d - 2);
+    const side = rng() < 0.5;
+    if (side) { const wx = x < 0 ? -W + 0.4 : W - 0.4; root(wx, 4, z, wx + (x < 0 ? 1 : -1) * (0.6 + rng()), 0.1, z + (rng() - 0.5) * 3, 0.35 + rng() * 0.25); }
+    else root(x, 4.1, z, x + (rng() - 0.5) * 2, 3.3 + rng() * 0.4, z + (rng() - 0.5) * 2, 0.2 + rng() * 0.15);
+  }
+  /** A web filling a corner or spanning a gap: a flat sheet, local centre (x, y, z), turned rot. */
+  const sheet = (x: number, y: number, z: number, size: number, rot: number, tilt = 0) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(size, size), webMat());
+    m.position.set(r.ox + x, y, r.oz + z); m.rotation.set(tilt, rot, 0); scene.add(m);
+  };
+  const cocoon = (x: number, z: number, hang: boolean) => {
+    const c = new THREE.Mesh(new THREE.SphereGeometry(0.45, 8, 6), new THREE.MeshStandardMaterial({ color: 0xe4e0d4, roughness: 0.9, flatShading: true }));
+    c.scale.set(0.85, 1.7, 0.85);
+    if (hang) { c.position.set(r.ox + x, 2.4 + rng() * 0.6, r.oz + z); const t = box(0.03, 1.2, 0.03, 0xe8e8f0); t.position.set(r.ox + x, 3.6, r.oz + z); scene.add(t); }
+    else { c.position.set(r.ox + x, FLOOR_Y + 0.4, r.oz + z); c.rotation.z = Math.PI / 2 - 0.1; c.rotation.y = rng() * 3; addCollider({ x: r.ox + x, z: r.oz + z, r: 0.7 }); }
+    scene.add(c);
+  };
+  const eggMat = new THREE.MeshStandardMaterial({ color: 0xe8e4f0, emissive: 0x7a5aa0, emissiveIntensity: 0.5, roughness: 0.4 });
+  const clutch = (x: number, z: number, n: number) => {
+    for (let i = 0; i < n; i++) {
+      const e = new THREE.Mesh(new THREE.SphereGeometry(0.28 + rng() * 0.12, 8, 6), eggMat);
+      e.position.set(r.ox + x + (rng() - 0.5) * 1.6, FLOOR_Y + 0.25, r.oz + z + (rng() - 0.5) * 1.6); e.scale.y = 1.25; scene.add(e);
+    }
+    addCollider({ x: r.ox + x, z: r.oz + z, r: 1.0 });
+  };
+  const fungus = (x: number, z: number, color: number) => {
+    const m = new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.9, roughness: 0.5, flatShading: true });
+    for (let i = 0; i < 4; i++) {
+      const s = 0.18 + rng() * 0.22, h = s * 1.8;
+      const stem = box(s * 0.35, h, s * 0.35, 0xd8d2c0); stem.position.set(r.ox + x + (rng() - 0.5), FLOOR_Y + h / 2, r.oz + z + (rng() - 0.5)); scene.add(stem);
+      const cap = new THREE.Mesh(new THREE.SphereGeometry(s, 8, 4, 0, Math.PI * 2, 0, Math.PI / 2), m); cap.scale.y = 0.5; cap.position.set(stem.position.x, FLOOR_Y + h, stem.position.z); scene.add(cap);
+    }
+  };
+  // the root tunnel: webs in the corners, a few old bones, glowing fungi
+  sheet(-W + 1.6, 2.6, D - 1.6, 3.4, Math.PI / 4);
+  sheet(W - 1.6, 2.6, D - 3, 3.4, -Math.PI / 4);
+  sheet(4, 3.6, 10, 4.2, 0, -0.5);
+  cocoon(6, 9, false); cocoon(-9, 12, true); cocoon(10, 12, true);
+  put(r, 'skeleton_blade', -8, 9, 0.6, 1, 0);
+  fungus(-11, 8, 0x9a6bff); fungus(11.5, 14, 0x6fe0c0);
+  // the egg hall
+  for (const [x, z, n] of [[-9, 2, 7], [-2, -1, 5], [6, 3, 8], [11, -1, 6]] as const) clutch(x, z, n);
+  for (const [x, z] of [[-12, -1], [3, 0.5], [9, 4.8]]) cocoon(x, z, true);
+  sheet(-W + 1.6, 2.6, -4 + 1.6, 3.4, -Math.PI / 4); sheet(W - 1.6, 2.6, 4.4, 3.4, Math.PI / 4);
+  sheet(0, 3.85, 1, 6, 0, -Math.PI / 2 + 0.15);
+  fungus(-5, 4, 0x6fe0c0); fungus(12, 1.5, 0x9a6bff);
+  // the brood chamber: silk across the ceiling, cocoons all round the walls, a great nest in the middle
+  for (let i = 0; i < 5; i++) sheet(-10 + i * 5, 3.85, -10 + (rng() - 0.5) * 4, 6, rng() * 3, -Math.PI / 2 + (rng() - 0.5) * 0.3);
+  for (const [x, z] of [[-12, -14], [-12, -8], [12, -13], [12, -7], [-6, -15], [5, -15]]) cocoon(x, z, rng() < 0.5);
+  for (let i = 0; i < 9; i++) {
+    const a = (i / 9) * Math.PI * 2, nest = new THREE.Mesh(new THREE.TorusGeometry(3.2, 0.5, 5, 9, 0.7), bark);
+    nest.position.set(r.ox + Math.cos(a) * 0.3, FLOOR_Y + 0.25, r.oz - 10 + Math.sin(a) * 0.3); nest.rotation.set(-Math.PI / 2 + (rng() - 0.5) * 0.3, 0, a); scene.add(nest);
+  }
+  const silk = new THREE.Mesh(new THREE.CircleGeometry(3, 16).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xd8d4e4, roughness: 0.9 }));
+  silk.position.set(r.ox, FLOOR_Y + 0.08, r.oz - 10); scene.add(silk);
+  clutch(-8, -12, 8); clutch(8, -11, 7);
+  fungus(-12, -4.8, 0x9a6bff); fungus(12.5, -15, 0x6fe0c0); fungus(-1, -15, 0xc07bff);
+}

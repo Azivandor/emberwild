@@ -1,13 +1,95 @@
 {
   "respawn": 240,
   "nodes": {
-    "redcap":    { "item": "redcap",        "verb": "pick",  "look": "herb",    "color": "#d8322e", "count": [1, 2] },
-    "moonpetal": { "item": "moonpetal",     "verb": "pick",  "look": "herb",    "color": "#8fb8ff", "count": [1, 2] },
-    "iron":      { "item": "iron_ore",      "verb": "mine",  "look": "ore",     "color": "#b0603a", "count": [1, 2] },
-    "log":       { "item": "timber",        "verb": "chop",  "look": "log",     "color": "#6b4a2e", "count": [2, 3] },
-    "boulder":   { "item": "stone",         "verb": "quarry", "look": "boulder", "color": "#9a958a", "count": [2, 3] },
-    "crystal":   { "item": "crystal_shard", "verb": "break", "look": "crystal", "color": "#7fe8ff", "count": [1, 1] },
-    "frostbloom": { "item": "frostbloom",   "verb": "pick",  "look": "herb",    "color": "#f4f0dc", "count": [1, 2] },
-    "silver":    { "item": "silver_ore",    "verb": "mine",  "look": "ore",     "color": "#d8e2ec", "count": [1, 2] }
+    "redcap": {
+      "item": "redcap",
+      "verb": "pick",
+      "look": "herb",
+      "color": "#d8322e",
+      "count": [
+        1,
+        2
+      ]
+    },
+    "moonpetal": {
+      "item": "moonpetal",
+      "verb": "pick",
+      "look": "herb",
+      "color": "#8fb8ff",
+      "count": [
+        1,
+        2
+      ]
+    },
+    "iron": {
+      "item": "iron_ore",
+      "verb": "mine",
+      "look": "ore",
+      "color": "#b0603a",
+      "count": [
+        1,
+        2
+      ]
+    },
+    "log": {
+      "item": "timber",
+      "verb": "chop",
+      "look": "log",
+      "color": "#6b4a2e",
+      "count": [
+        2,
+        3
+      ]
+    },
+    "boulder": {
+      "item": "stone",
+      "verb": "quarry",
+      "look": "boulder",
+      "color": "#9a958a",
+      "count": [
+        2,
+        3
+      ]
+    },
+    "crystal": {
+      "item": "crystal_shard",
+      "verb": "break",
+      "look": "crystal",
+      "color": "#7fe8ff",
+      "count": [
+        1,
+        1
+      ]
+    },
+    "frostbloom": {
+      "item": "frostbloom",
+      "verb": "pick",
+      "look": "herb",
+      "color": "#f4f0dc",
+      "count": [
+        1,
+        2
+      ]
+    },
+    "silver": {
+      "item": "silver_ore",
+      "verb": "mine",
+      "look": "ore",
+      "color": "#d8e2ec",
+      "count": [
+        1,
+        2
+      ]
+    },
+    "gloomcap": {
+      "item": "gloomcap",
+      "verb": "pick",
+      "look": "mushroom",
+      "color": "#9a6bff",
+      "count": [
+        1,
+        2
+      ]
+    }
   }
 }

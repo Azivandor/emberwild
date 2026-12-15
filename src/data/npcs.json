@@ -226,6 +226,10 @@
         "quest": "ember_chronicle"
       },
       {
+        "label": "Does anyone live in the Gloomwood?",
+        "quest": "the_marsh_witch"
+      },
+      {
         "label": "Could you brew something for me?",
         "craft": "alchemy"
       },
@@ -769,6 +773,66 @@
       {
         "label": "About the chapel...",
         "quest": "the_sunken_chapel"
+      }
+    ]
+  },
+  "grisel": {
+    "name": "Grisel the Hedge-witch",
+    "model": "npc_witch",
+    "room": "hut",
+    "x": 0.4,
+    "z": -2.2,
+    "facing": 0.2,
+    "idle": [
+      "Shut the door, you're letting the gloom in.",
+      "Don't mind the skulls. They're mostly friends."
+    ],
+    "menu": [
+      {
+        "label": "Who are you?",
+        "say": [
+          "Grisel. I mend what the wood breaks, and I sell what the wood grows. Folk in Fernhold call me a witch when they think I can't hear.",
+          "I can always hear."
+        ]
+      },
+      {
+        "label": "What do you sell?",
+        "shop": "grisel"
+      },
+      {
+        "label": "Brew me something",
+        "craft": "alchemy"
+      },
+      {
+        "label": "Make me something from silk",
+        "craft": "witchcraft"
+      },
+      {
+        "label": "Need any silk?",
+        "quest": "silk_for_the_loom"
+      },
+      {
+        "label": "Need any venom?",
+        "quest": "venom_for_the_pot"
+      },
+      {
+        "label": "Is there anywhere safe in this wood?",
+        "quest": "the_wisplight"
+      },
+      {
+        "label": "Who taught you all this?",
+        "quest": "hespers_leaves"
+      },
+      {
+        "label": "About the Hollow Oak...",
+        "quest": "mother_of_the_brood"
+      },
+      {
+        "label": "Tell me about the Gloomwood",
+        "say": [
+          "It went grey from the inside, like a tooth. First the shrine fire, then the oak, then everything between.",
+          "Gloomcaps grow where the gloom is thickest. Pick them. They're the one good thing it makes."
+        ]
       }
     ]
   }

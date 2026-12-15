@@ -38,6 +38,8 @@ const ringMat = new THREE.MeshStandardMaterial({ color: 0xc9a46a, roughness: 1 }
 const shardGeo = new THREE.ConeGeometry(0.16, 1, 5).translate(0, 0.5, 0);
 const leafMat = new THREE.MeshStandardMaterial({ color: 0x3f8a3a, roughness: 0.9, flatShading: true });
 const rockMat = new THREE.MeshStandardMaterial({ color: 0x77736c, roughness: 1, flatShading: true });
+const stemMat = new THREE.MeshStandardMaterial({ color: 0xd8d2c0, roughness: 0.9, flatShading: true });
+const mushCapGeo = new THREE.SphereGeometry(0.2, 8, 4, 0, Math.PI * 2, 0, Math.PI / 2);
 const mats = new Map<string, THREE.Material>();
 function glowMat(color: string, glow: number, metal = 0): THREE.Material {
   const k = `${color}:${glow}:${metal}`;
@@ -60,6 +62,15 @@ function nodeMesh(def: NodeDef, rng: () => number): THREE.Group {
       const a = rng() * 6.28, d = 0.08 + rng() * 0.1, h = 0.75 + rng() * 0.3;
       const s = add(stemGeo, leafMat, Math.cos(a) * d, 0, Math.sin(a) * d, 1); s.scale.y = h * 2;
       add(bloomGeo, bloom, Math.cos(a) * d, h, Math.sin(a) * d, 1 + rng() * 0.4);
+    }
+  } else if (def.look === 'mushroom') {
+    // a cluster of glowing caps on pale stems
+    const cap = glowMat(def.color, 0.9);
+    g.scale.setScalar(1.7);
+    for (let i = 0; i < 4; i++) {
+      const a = rng() * 6.28, d = i ? 0.18 + rng() * 0.15 : 0, h = i ? 0.25 + rng() * 0.15 : 0.45, s = i ? 0.13 + rng() * 0.06 : 0.22;
+      const st = add(stemGeo, stemMat, Math.cos(a) * d, 0, Math.sin(a) * d, 1); st.scale.set(2.2, h * 2, 2.2);
+      add(mushCapGeo, cap, Math.cos(a) * d, h, Math.sin(a) * d, s / 0.2).scale.y *= 0.55;
     }
   } else if (def.look === 'ore') {
     g.scale.setScalar(1.25);
@@ -100,6 +111,8 @@ function kindAt(x: number, z: number, h: number, rng: () => number): string | nu
   if (slope > 0.2) return null;
   if (roll < 0.3) return 'log';
   if (roll < 0.42) return 'boulder';
+  // deep in the Gloomwood gloomcaps glow between the roots
+  if (g > 0.6) return roll < 0.62 ? 'moonpetal' : roll < 0.9 ? 'gloomcap' : 'redcap';
   if (g > 0.3) return roll < 0.8 ? 'moonpetal' : 'redcap';
   return roll < 0.82 ? 'redcap' : 'moonpetal';
 }

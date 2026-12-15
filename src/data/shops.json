@@ -109,5 +109,16 @@
       "grilled_silverfin",
       "potion"
     ]
+  },
+  "grisel": {
+    "name": "Grisel's shelves",
+    "greeting": "Touch nothing that's bubbling. Everything else has a price.",
+    "stock": [
+      "antidote",
+      "potion",
+      "mana_potion",
+      "gloom_draught",
+      "greater_potion"
+    ]
   }
 }

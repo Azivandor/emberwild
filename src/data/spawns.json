@@ -795,5 +795,83 @@
     "x": -2,
     "z": -10,
     "unique": "prioress"
+  },
+  {
+    "enemy": "gloom_spider",
+    "x": -140,
+    "z": 340,
+    "count": 2,
+    "radius": 4
+  },
+  {
+    "enemy": "gloom_spider",
+    "x": -160,
+    "z": 365,
+    "count": 2,
+    "radius": 4
+  },
+  {
+    "enemy": "venom_spider",
+    "x": -165,
+    "z": 345
+  },
+  {
+    "enemy": "venom_spider",
+    "x": -135,
+    "z": 362
+  },
+  {
+    "enemy": "gloom_spider",
+    "x": -185,
+    "z": 322,
+    "count": 2,
+    "radius": 5
+  },
+  {
+    "enemy": "gloom_spider",
+    "room": "rootdeep",
+    "x": 2,
+    "z": 11,
+    "count": 2,
+    "radius": 2
+  },
+  {
+    "enemy": "gloom_spider",
+    "room": "rootdeep",
+    "x": 1,
+    "z": 2,
+    "count": 2,
+    "radius": 3
+  },
+  {
+    "enemy": "venom_spider",
+    "room": "rootdeep",
+    "x": -8,
+    "z": -1
+  },
+  {
+    "enemy": "venom_spider",
+    "room": "rootdeep",
+    "x": 9,
+    "z": 0
+  },
+  {
+    "enemy": "venom_spider",
+    "room": "rootdeep",
+    "x": -9,
+    "z": -8
+  },
+  {
+    "enemy": "venom_spider",
+    "room": "rootdeep",
+    "x": 9,
+    "z": -8
+  },
+  {
+    "enemy": "broodmother",
+    "room": "rootdeep",
+    "x": 0,
+    "z": -10,
+    "unique": "broodmother"
   }
 ]

@@ -18,6 +18,7 @@ import { gainXp } from './progression';
 import { writeSave } from './save';
 import { state } from './state';
 import { cold } from './cold';
+import { poisonPlayer } from './poison';
 
 /** Enemies further than this from the player and not busy are frozen to save work. */
 const ACTIVE_RANGE = 160;
@@ -37,19 +38,21 @@ scene.add(slamRing);
 const tmp = new THREE.Vector3();
 
 /** Bolts thrown by casters and archers (the `bolt` ability): they fly straight. Frost bolts also chill; water is just wet. */
-interface Bolt { m: THREE.Object3D; vel: THREE.Vector3; t: number; dmg: number; room: Room | null; look: BoltLook }
-type BoltLook = 'frost' | 'arrow' | 'fire' | 'water';
+interface Bolt { m: THREE.Object3D; vel: THREE.Vector3; t: number; dmg: number; room: Room | null; look: BoltLook; venom?: [number, number] }
+type BoltLook = 'frost' | 'arrow' | 'fire' | 'water' | 'venom';
 const bolts: Bolt[] = [];
 const frostGeo = new THREE.IcosahedronGeometry(0.32, 0), frostMat = new THREE.MeshBasicMaterial({ color: 0xc8f2ff });
 const fireGeo = new THREE.IcosahedronGeometry(0.28, 0), fireMat = new THREE.MeshBasicMaterial({ color: 0xffa040 });
 const waterMat = new THREE.MeshBasicMaterial({ color: 0x5fe0c4, transparent: true, opacity: 0.85 });
+const venomMat = new THREE.MeshBasicMaterial({ color: 0x9aff4a, transparent: true, opacity: 0.9 });
 const shaftGeo = new THREE.CylinderGeometry(0.03, 0.03, 0.9, 5).rotateX(Math.PI / 2), shaftMat = new THREE.MeshBasicMaterial({ color: 0x6a4a2a });
 const headGeo = new THREE.ConeGeometry(0.06, 0.18, 4).rotateX(Math.PI / 2).translate(0, 0, 0.5), headMat = new THREE.MeshBasicMaterial({ color: 0xcfd4d8 });
-const BOLT_SPEED: Record<BoltLook, number> = { frost: 13, fire: 14, arrow: 22, water: 12 };
-const BURST: Record<BoltLook, number> = { frost: 0xbfefff, fire: 0xffa040, arrow: 0x9a7a5a, water: 0x6fe8d0 };
+const BOLT_SPEED: Record<BoltLook, number> = { frost: 13, fire: 14, arrow: 22, water: 12, venom: 13 };
+const BURST: Record<BoltLook, number> = { frost: 0xbfefff, fire: 0xffa040, arrow: 0x9a7a5a, water: 0x6fe8d0, venom: 0x9aff4a };
 
 function boltMesh(look: BoltLook): THREE.Object3D {
   if (look === 'water') return new THREE.Mesh(frostGeo, waterMat);
+  if (look === 'venom') return new THREE.Mesh(fireGeo, venomMat);
   if (look !== 'arrow') return new THREE.Mesh(look === 'fire' ? fireGeo : frostGeo, look === 'fire' ? fireMat : frostMat);
   const g = new THREE.Group(); g.add(new THREE.Mesh(shaftGeo, shaftMat), new THREE.Mesh(headGeo, headMat)); return g;
 }
@@ -61,7 +64,7 @@ function throwBolt(from: Enemy): void {
   const vel = aim.clone().sub(start).normalize().multiplyScalar(BOLT_SPEED[look]);
   if (look === 'arrow') m.lookAt(aim);
   const d = from.def.bolt ?? [10, 14];
-  bolts.push({ m, vel, t: 0, dmg: rint(d[0], d[1]), room: from.room, look });
+  bolts.push({ m, vel, t: 0, dmg: rint(d[0], d[1]), room: from.room, look, venom: from.def.venom });
   if (look === 'arrow') SFX.swing(); else SFX.cast();
 }
 
@@ -76,7 +79,7 @@ export function updateBolts(dt: number): void {
     if (b.look !== 'arrow') { b.m.rotation.x += dt * 9; b.m.rotation.y += dt * 7; }
     const hit = !player.dead && Math.hypot(p.x - player.pos.x, p.z - player.pos.z) < 0.8 && Math.abs(p.y - (player.pos.y + 1)) < 1.3;
     const gone = b.t > 2.6 || p.y < groundUnder(p.x, p.z) || (b.room && (Math.abs(p.x - b.room.ox) > b.room.w / 2 || Math.abs(p.z - b.room.oz) > b.room.d / 2));
-    if (hit) { hurtPlayer(b.dmg); if (b.look === 'frost') cold.level = Math.min(100, cold.level + 10); }
+    if (hit) { hurtPlayer(b.dmg); if (b.look === 'frost') cold.level = Math.min(100, cold.level + 10); if (b.venom) poisonPlayer(b.venom[0], b.venom[1]); }
     if (hit || gone) { spawnBurst(p.clone(), BURST[b.look], 1.2, 0.3); scene.remove(b.m); bolts.splice(i, 1); }
   }
 }
@@ -315,7 +318,7 @@ export class Enemy {
       this.atkT += dt * slow;
       if (!this.atkHit && this.atkT >= d.windup) {
         this.atkHit = true;
-        if (dist < d.range + 0.9 && !player.dead) hurtPlayer(rint(d.damage[0], d.damage[1]));
+        if (dist < d.range + 0.9 && !player.dead) { hurtPlayer(rint(d.damage[0], d.damage[1])); if (d.venom && !d.abilities?.includes('bolt')) poisonPlayer(d.venom[0], d.venom[1]); }
       }
       if (this.atkT >= d.windup + 0.35) { this.atkT = -1; this.cd = d.cooldown * rnd(0.8, 1.2); }
     }

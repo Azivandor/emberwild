@@ -7,7 +7,7 @@ import { PLACES } from '../data';
 import type { PlaceDef } from '../data/types';
 import { addCollider } from './collision';
 import { BRIDGES, deckY, heightAt } from './terrain';
-import { setDoor, updateStolenFire } from './interiors';
+import { setDoor, updateStolenFire, webMat } from './interiors';
 import { state } from '../game/state';
 
 /** Hand-placed buildings and landmarks. Each place kind in places.json has a builder here. */
@@ -996,9 +996,235 @@ const BUILDERS: Record<string, (p: PlaceDef, rng: () => number) => void> = {
     }
     { const [x, z] = at(11, 3); place('torch_lit', x, z, rot, 1, 0, 0); }
   },
+  /**
+   * Grisel's hut: a crooked cottage deep in the Gloomwood marsh (its inside is the room `hut`). Outside: her cauldron
+   * on a fire with a green glow, herbs drying on racks, bone charms on poles, a fenced patch of glowing mushrooms.
+   */
+  witchhut(p, rng) {
+    const X = p.x, Z = p.z;
+    const hx = X + 1, hz = Z - 3, rot = facing(hx, hz, X - 16, Z + 6);
+    const hut = building('building_home_A_green', hx, hz, rot, 6.5);
+    hut.rotation.z = 0.04;
+    const front = (propSize('building_home_A_green').z / 2) * 6.5 + 1.4;
+    setDoor('hut', hx + Math.sin(rot) * front, hz + Math.cos(rot) * front, rot);
+    // the cauldron, bubbling on a low fire
+    const cx = X - 6, cz = Z + 5, cy = heightAt(cx, cz);
+    const pot = new THREE.Group(); pot.position.set(cx, cy, cz); scene.add(pot);
+    for (let i = 0; i < 3; i++) { const l = box(0.16, 0.16, 1.4, 0x3a2818); l.position.y = 0.12; l.rotation.y = i * 1.05; pot.add(l); }
+    const flame = new THREE.Mesh(new THREE.ConeGeometry(0.4, 0.7, 6), new THREE.MeshBasicMaterial({ color: 0xffa23a })); flame.position.y = 0.4; pot.add(flame);
+    const bowl = mesh(new THREE.SphereGeometry(0.95, 12, 8, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), 0x23211f, { side: THREE.DoubleSide });
+    bowl.position.y = 1.35; pot.add(bowl);
+    const rim = mesh(new THREE.TorusGeometry(0.95, 0.08, 6, 18).rotateX(Math.PI / 2), 0x1c1a18); rim.position.y = 1.35; pot.add(rim);
+    const brew = new THREE.Mesh(new THREE.CircleGeometry(0.88, 16).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x8aff5a }));
+    brew.position.y = 1.22; pot.add(brew);
+    for (let i = 0; i < 3; i++) {
+      const a = (i / 3) * Math.PI * 2, leg = box(0.12, 0.9, 0.12, 0x1c1a18);
+      leg.position.set(Math.cos(a) * 0.75, 0.45, Math.sin(a) * 0.75); pot.add(leg);
+    }
+    const light = new THREE.PointLight(0x8aff5a, 16, 16, 1.6); light.position.y = 2.2; pot.add(light);
+    flickers.push({ flame, light, base: 16 });
+    for (let i = 0; i < 4; i++) {
+      const b = new THREE.Mesh(new THREE.SphereGeometry(0.12, 6, 4), new THREE.MeshBasicMaterial({ color: 0xc8ff9a, transparent: true, opacity: 0.8 }));
+      scene.add(b); bubbles.push({ m: b, x: cx + (rng() - 0.5) * 1.1, z: cz + (rng() - 0.5) * 1.1, y: cy + 1.25, t0: rng() * 3 });
+    }
+    addCollider({ x: cx, z: cz, r: 1.2 });
+    // herbs drying on racks
+    for (const [dx, dz, r] of [[7, 6, 0.4], [9, -1, 1.6]] as const) {
+      const g = new THREE.Group(); g.position.set(X + dx, heightAt(X + dx, Z + dz), Z + dz); g.rotation.y = r;
+      for (const sd of [-1, 1]) { const post = box(0.14, 2.1, 0.14, 0x4a3422); post.position.set(sd * 1.4, 1.05, 0); g.add(post); }
+      const bar = box(3.1, 0.1, 0.1, 0x4a3422); bar.position.y = 2.0; g.add(bar);
+      for (let i = 0; i < 6; i++) {
+        const bunch = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.6, 5), new THREE.MeshStandardMaterial({ color: [0x5a7a3a, 0x7a5a8a, 0x8a7a3a][i % 3], roughness: 0.9, flatShading: true }));
+        bunch.position.set(-1.25 + i * 0.5, 1.62, 0); g.add(bunch);
+      }
+      scene.add(g); addCollider({ x: X + dx, z: Z + dz, r: 1.0 });
+    }
+    // bone charms on poles around the clearing, little green lights in bottles
+    for (let i = 0; i < 6; i++) {
+      const a = rng() * 6.28, d = 13 + rng() * 4, x = X + Math.cos(a) * d, z = Z + Math.sin(a) * d;
+      if (Math.hypot(x - (X - 16), z - (Z + 6)) < 6) continue;
+      charm(x, z, rng);
+    }
+    // the mushroom patch behind a crooked fence
+    const gx = X + 8, gz = Z + 10;
+    for (let i = 0; i < 9; i++) {
+      const a = (i / 9) * Math.PI * 2, d = 4.2;
+      const post = box(0.12, 1.1 + rng() * 0.5, 0.12, 0x4a3a2a); post.position.set(gx + Math.cos(a) * d, heightAt(gx + Math.cos(a) * d, gz + Math.sin(a) * d) + 0.5, gz + Math.sin(a) * d);
+      post.rotation.set((rng() - 0.5) * 0.3, 0, (rng() - 0.5) * 0.3); scene.add(post);
+      if (i % 3 !== 0) { const rail = box(0.08, 0.08, 2.9, 0x5a4a3a); rail.position.set(gx + Math.cos(a + 0.35) * d, post.position.y + 0.2, gz + Math.sin(a + 0.35) * d); rail.rotation.y = -a - 0.35; scene.add(rail); }
+    }
+    for (let i = 0; i < 9; i++) { const a = rng() * 6.28, d = rng() * 3; mushroom(gx + Math.cos(a) * d, gz + Math.sin(a) * d, 0.35 + rng() * 0.35, i % 3 ? 0x9a6bff : 0x6fe0c0, rng); }
+    addCollider({ x: gx, z: gz, r: 3.6 });
+    // marsh pools with reeds
+    const water = new THREE.MeshStandardMaterial({ color: 0x2e4a3e, roughness: 0.1, metalness: 0.1, transparent: true, opacity: 0.85 });
+    for (const [dx, dz, r] of [[-12, -8, 3], [12, -10, 2.4], [-3, 14, 2.2]] as const) {
+      const x = X + dx, z = Z + dz, pool = new THREE.Mesh(new THREE.CircleGeometry(r, 14).rotateX(-Math.PI / 2), water);
+      pool.position.set(x, heightAt(x, z) + 0.05, z); scene.add(pool);
+      for (let i = 0; i < 4; i++) { const a = rng() * 6.28; place('waterplant_A', x + Math.cos(a) * r, z + Math.sin(a) * r, rng() * 6, 5, 0, 0); }
+      place('waterlily_A', x, z, rng() * 6, 4, 0, -0.07);
+    }
+    place('barrel', hx - 4, hz + 2, 0.3, 3.8, 0.6, 0);
+    place('sack', hx + 4.5, hz + 3, 0.9, 3.8, 0.6, 0);
+    place('bucket_water', cx + 1.8, cz - 1.2, 0, 4, 0, 0);
+    place('resource_lumber', X - 9, Z - 4, 1.2, 4, 0.6, 0);
+  },
+  /**
+   * The Hollow Oak: a giant dead oak on a rise west of the Gloomwood lake, its roots gripping the hill, webs strung
+   * between its bare branches and cocoons hanging from them. A split in its trunk leads down into the Rootdeep.
+   */
+  deadoak(p, rng) {
+    const X = p.x, Z = p.z, y = heightAt(X, Z);
+    const rot = facing(X, Z, X + 9, Z - 14), sx = Math.sin(rot), sz = Math.cos(rot);
+    const bark = 0x3a322c;
+    const trunk = mesh(new THREE.CylinderGeometry(3.6, 6.2, 24, 11, 3), bark, { flatShading: true });
+    trunk.position.set(X, y + 11, Z); trunk.rotation.set(0.03, 0, -0.04); scene.add(trunk);
+    addCollider({ x: X, z: Z, r: 6, cam: true });
+    // roots spreading over the ground
+    for (let i = 0; i < 9; i++) {
+      const a = (i / 9) * Math.PI * 2 + rng() * 0.3;
+      if (Math.abs(Math.atan2(Math.sin(a - (Math.PI / 2 - rot)), Math.cos(a - (Math.PI / 2 - rot)))) < 0.4) continue; // keep the door clear
+      const len = 9 + rng() * 5, root = mesh(new THREE.CylinderGeometry(0.5, 1.6, len, 6), bark, { flatShading: true });
+      const mx = X + Math.cos(a) * (4 + len / 2 * 0.8), mz = Z + Math.sin(a) * (4 + len / 2 * 0.8);
+      root.position.set(mx, heightAt(mx, mz) + 0.5, mz);
+      root.rotation.set(0, -a, Math.PI / 2 - 0.22); scene.add(root);
+      for (let t = 0.3; t < 1; t += 0.35) addCollider({ x: X + Math.cos(a) * (4 + len * t * 0.8), z: Z + Math.sin(a) * (4 + len * t * 0.8), r: 1.1 });
+    }
+    // bare branches, each with a fork
+    const tips: THREE.Vector3[] = [];
+    for (let i = 0; i < 7; i++) {
+      const a = (i / 7) * Math.PI * 2 + rng() * 0.5, up = 0.5 + rng() * 0.5, len = 9 + rng() * 5, h = y + 15 + rng() * 8;
+      const dir = new THREE.Vector3(Math.cos(a) * Math.cos(up), Math.sin(up), Math.sin(a) * Math.cos(up));
+      const base = new THREE.Vector3(X + Math.cos(a) * 2.5, h, Z + Math.sin(a) * 2.5);
+      const tip = limb(base, dir, len, 1.1, bark);
+      tips.push(tip);
+      const fork = dir.clone().add(new THREE.Vector3((rng() - 0.5), 0.6, (rng() - 0.5))).normalize();
+      tips.push(limb(base.clone().lerp(tip, 0.6), fork, len * 0.55, 0.5, bark));
+    }
+    tips.push(limb(new THREE.Vector3(X, y + 22.5, Z), new THREE.Vector3(0.15, 1, -0.1).normalize(), 7, 1.6, bark));
+    // webs strung between branches, and from the low branches down to the roots
+    for (let i = 0; i < tips.length - 2; i += 2) web(tips[i], tips[i + 2], new THREE.Vector3(X, y + 18, Z));
+    for (const k of [0, 4, 8]) { const t = tips[k]; web(t, new THREE.Vector3(t.x * 0.7 + X * 0.3, heightAt(t.x, t.z) + 1, t.z * 0.7 + Z * 0.3), new THREE.Vector3(X, y + 6, Z)); }
+    // cocoons hanging from the branches
+    for (let i = 0; i < 8; i++) {
+      const t = tips[Math.floor(rng() * tips.length)], base = new THREE.Vector3(X, y + 16, Z).lerp(t, 0.5 + rng() * 0.4);
+      cocoon(base.x, base.y - 2.5 - rng() * 3, base.z, base.y, rng);
+    }
+    // the split in the trunk: a dark doorway with a faint violet glow inside
+    const dx = X + sx * 5.4, dz = Z + sz * 5.4;
+    const hole = new THREE.Mesh(new THREE.CircleGeometry(1.6, 14), new THREE.MeshBasicMaterial({ color: 0x0a0610 }));
+    hole.scale.set(1, 1.8, 1); hole.position.set(dx, y + 2.3, dz); hole.rotation.y = rot; scene.add(hole);
+    const lip = mesh(new THREE.TorusGeometry(1.7, 0.35, 5, 14), bark, { flatShading: true });
+    lip.scale.set(1, 1.8, 1); lip.position.copy(hole.position); lip.rotation.y = rot; scene.add(lip);
+    // a faint violet haze inside (no light of its own: lights cost frame time everywhere)
+    const haze = new THREE.Mesh(new THREE.CircleGeometry(1.2, 12), new THREE.MeshBasicMaterial({ color: 0x5a2a8a, transparent: true, opacity: 0.55 }));
+    haze.scale.set(1, 1.7, 1); haze.position.set(dx + sx * 0.05, y + 2.2, dz + sz * 0.05); haze.rotation.y = rot; scene.add(haze);
+    setDoor('rootdeep', dx + sx * 2, dz + sz * 2, rot);
+    // bones and old gear of those who went in, eggs in the roots
+    for (let i = 0; i < 10; i++) {
+      const a = rng() * 6.28, d = 8 + rng() * 9, bx = X + Math.cos(a) * d, bz = Z + Math.sin(a) * d;
+      const bone = mesh(new THREE.CylinderGeometry(0.06, 0.08, 0.7, 5), 0xd8d0bc); bone.position.set(bx, heightAt(bx, bz) + 0.06, bz); bone.rotation.set(Math.PI / 2, rng() * 3, 0); scene.add(bone);
+    }
+    { const a = rot + 1.2; place('skeleton_shield', X + Math.sin(a) * 9, Z + Math.cos(a) * 9, rng() * 6, 1, 0, 0); }
+    for (const [a, d] of [[rot - 1.0, 7.5], [rot + 2.4, 8], [rot + 3.6, 7]]) eggs(X + Math.sin(a) * d, Z + Math.cos(a) * d, rng);
+  },
+  /** Wisplight Glade: a hidden ring of giant glowing mushrooms round a still pool, where wisps drift. No road leads here. */
+  glade(p, rng) {
+    const X = p.x, Z = p.z, y = heightAt(X, Z);
+    const pool = new THREE.Mesh(new THREE.CircleGeometry(4.2, 24).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x9fe8ff, emissive: 0x2a8aa0, emissiveIntensity: 0.7, roughness: 0.05 }));
+    pool.position.set(X, y + 0.05, Z); scene.add(pool);
+    for (let i = 0; i < 14; i++) {
+      const a = (i / 14) * Math.PI * 2, s = mesh(new THREE.DodecahedronGeometry(0.45, 0), 0x6a7270, { flatShading: true });
+      s.position.set(X + Math.cos(a) * 4.6, y + 0.1, Z + Math.sin(a) * 4.6); s.scale.set(1, 0.5, 0.8); s.rotation.y = a; scene.add(s);
+    }
+    addCollider({ x: X, z: Z, r: 4 });
+    // a standing stone on the north side, a pale rune glowing on it
+    const st = mesh(new THREE.BoxGeometry(1.2, 3.4, 0.6), 0x6e7472, { flatShading: true }); st.position.set(X, y + 1.6, Z - 6.5); st.rotation.set(0.05, 0.2, -0.04); scene.add(st);
+    const rune = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.05, 5, 16), new THREE.MeshBasicMaterial({ color: 0x9ff0ff })); rune.position.set(X + 0.06, y + 2.2, Z - 6.18); rune.rotation.y = 0.2; scene.add(rune);
+    addCollider({ x: X, z: Z - 6.5, r: 0.9 });
+    // the ring of giant mushrooms
+    const hues = [0x6fe0c0, 0x9a6bff, 0x6fb4ff, 0xc07bff];
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI * 2 + rng() * 0.2, d = 10 + rng() * 2;
+      mushroom(X + Math.cos(a) * d, Z + Math.sin(a) * d, 2.2 + rng() * 1.6, hues[i % 4], rng, true);
+    }
+    for (let i = 0; i < 26; i++) {
+      const a = rng() * 6.28, d = 5.5 + rng() * 12;
+      mushroom(X + Math.cos(a) * d, Z + Math.sin(a) * d, 0.3 + rng() * 0.5, hues[i % 4], rng);
+    }
+    // wisps drifting over the pool
+    for (let i = 0; i < 7; i++) {
+      const w = new THREE.Mesh(new THREE.IcosahedronGeometry(0.16, 1), new THREE.MeshBasicMaterial({ color: 0xd8fbff }));
+      scene.add(w); wisps.push({ m: w, x: X, z: Z, y: y + 1.6, r: 2 + rng() * 6, t0: rng() * 10, sp: 0.2 + rng() * 0.25 });
+    }
+  },
 };
 
 const spinners: { o: THREE.Object3D; speed: number }[] = [];
+/** Bubbles rising out of Grisel's cauldron, and wisps circling the glade (updateStructures moves them). */
+const bubbles: { m: THREE.Mesh; x: number; z: number; y: number; t0: number }[] = [];
+const wisps: { m: THREE.Mesh; x: number; z: number; y: number; r: number; t0: number; sp: number }[] = [];
+
+/** A mushroom at (x, z): a pale stem and a glowing cap; `big` ones (giant, in the glade) block the way. */
+const capGeo = new THREE.SphereGeometry(1, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2);
+const capMats = new Map<number, THREE.Material>();
+function mushroom(x: number, z: number, s: number, color: number, rng: () => number, big = false): void {
+  const y = heightAt(x, z), h = s * (1.4 + rng() * 0.6);
+  const stem = mesh(new THREE.CylinderGeometry(0.16 * s, 0.24 * s, h, 7), 0xd8d2c0, { flatShading: true });
+  stem.position.set(x, y + h / 2, z); stem.rotation.set((rng() - 0.5) * 0.2, 0, (rng() - 0.5) * 0.2); scene.add(stem);
+  let m = capMats.get(color);
+  if (!m) capMats.set(color, (m = new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.85, roughness: 0.5, flatShading: true })));
+  const cap = new THREE.Mesh(capGeo, m); cap.scale.set(0.75 * s, 0.4 * s, 0.75 * s); cap.position.set(stem.position.x, y + h - 0.05 * s, z); scene.add(cap);
+  if (big) addCollider({ x, z, r: 0.3 * s + 0.2 });
+}
+
+/** A bone charm on a pole: a skull, crossed sticks and a bottle with a green light in it. */
+function charm(x: number, z: number, rng: () => number): void {
+  const g = new THREE.Group(); g.position.set(x, heightAt(x, z), z); g.rotation.y = rng() * 6;
+  const pole = box(0.14, 2.6, 0.14, 0x4a3a2a); pole.position.y = 1.3; pole.rotation.z = (rng() - 0.5) * 0.15; g.add(pole);
+  for (const s of [-1, 1]) { const stick = box(0.06, 0.06, 1.1, 0x5a4a38); stick.position.y = 2.2; stick.rotation.set(s * 0.7, 0, 0); g.add(stick); }
+  const skull = mesh(new THREE.IcosahedronGeometry(0.22, 1), 0xe0d8c4, { flatShading: true }); skull.scale.set(1, 1.1, 1.2); skull.position.y = 2.75; g.add(skull);
+  const bottle = new THREE.Mesh(new THREE.SphereGeometry(0.12, 6, 5), new THREE.MeshBasicMaterial({ color: 0x9aff6a })); bottle.position.set(0.25, 1.8, 0); g.add(bottle);
+  scene.add(g); addCollider({ x, z, r: 0.3 });
+}
+
+/** A heavy branch from `base` along `dir`, tapering; returns its tip. */
+function limb(base: THREE.Vector3, dir: THREE.Vector3, len: number, r: number, color: number): THREE.Vector3 {
+  const geo = new THREE.CylinderGeometry(r * 0.35, r, len, 6).translate(0, len / 2, 0);
+  const m = mesh(geo, color, { flatShading: true });
+  m.position.copy(base); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir); scene.add(m);
+  return base.clone().addScaledVector(dir, len);
+}
+
+/** A web stretched across the triangle a, b, c (a sheet facing away from c's side). */
+function web(a: THREE.Vector3, b: THREE.Vector3, c: THREE.Vector3): void {
+  const geo = new THREE.BufferGeometry();
+  const mid = a.clone().add(b).multiplyScalar(0.5).lerp(c, 0.35);
+  geo.setAttribute('position', new THREE.Float32BufferAttribute([...a.toArray(), ...b.toArray(), ...mid.toArray(), ...a.clone().lerp(c, 0.55).toArray(), ...b.clone().lerp(c, 0.55).toArray()], 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 1, 0, 0.5, 0.5, 0.15, 0.85, 0.85, 0.85], 2));
+  geo.setIndex([0, 2, 1, 0, 3, 2, 1, 2, 4, 3, 4, 2]);
+  scene.add(new THREE.Mesh(geo, webMat()));
+}
+
+/** A silk cocoon hanging on a thread from height `top`. */
+function cocoon(x: number, y: number, z: number, top: number, rng: () => number): void {
+  const c = mesh(new THREE.SphereGeometry(0.5, 8, 6), 0xe4e0d4, { flatShading: true });
+  c.scale.set(0.8, 1.6 + rng() * 0.5, 0.8); c.position.set(x, y, z); c.rotation.z = (rng() - 0.5) * 0.3; scene.add(c);
+  const thread = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, top - y, 3), new THREE.MeshBasicMaterial({ color: 0xe8e8f0 }));
+  thread.position.set(x, (top + y) / 2, z); scene.add(thread);
+}
+
+/** A clutch of pale spider eggs in the roots, faintly glowing. */
+let _eggMat: THREE.Material | null = null;
+function eggs(x: number, z: number, rng: () => number): void {
+  const m = _eggMat ??= new THREE.MeshStandardMaterial({ color: 0xe8e4f0, emissive: 0x7a5aa0, emissiveIntensity: 0.35, roughness: 0.4 });
+  const y = heightAt(x, z);
+  for (let i = 0; i < 7; i++) {
+    const e = new THREE.Mesh(new THREE.SphereGeometry(0.3 + rng() * 0.12, 8, 6), m);
+    e.position.set(x + (rng() - 0.5) * 1.4, y + 0.25, z + (rng() - 0.5) * 1.4); e.scale.y = 1.2; scene.add(e);
+  }
+  addCollider({ x, z, r: 0.9 });
+}
+
 
 export function buildStructures(): void {
   const rng = mulberry32(4242);
@@ -1013,6 +1239,14 @@ const GOLD = new THREE.Color(0xffb347), COLD = new THREE.Color(0x6fb4ff);
 export function updateStructures(time: number): void {
   updateStolenFire();
   for (const sp of spinners) sp.o.rotation.x = time * sp.speed;
+  for (const b of bubbles) {
+    const k = ((time * 0.6 + b.t0) % 1);
+    b.m.position.set(b.x, b.y + k * 0.5, b.z); b.m.scale.setScalar(0.4 + k * 0.9); (b.m.material as THREE.MeshBasicMaterial).opacity = 0.8 * (1 - k);
+  }
+  for (const w of wisps) {
+    const a = time * w.sp + w.t0;
+    w.m.position.set(w.x + Math.cos(a) * w.r, w.y + Math.sin(time * 0.9 + w.t0) * 0.6, w.z + Math.sin(a * 1.3) * w.r);
+  }
   for (const f of shrineFires) {
     const lit = state.killedUniques.includes(f.unique);
     if (lit === f.lit) continue;

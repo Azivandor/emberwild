@@ -253,7 +253,7 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
     // --- 0.19: the Frozen Mine ---
     check(await quest('the_sealed_mine') === 'active', 'after the wolves, Edda sends you to the mine');
     await g(() => { const G = window.__game; G.state.indoors = null; G.player.pos.set(1, G.heightAt(1, -309), -309); });
-    await page.waitForTimeout(1500);
+    await page.waitForFunction(() => window.__game.state.discovered.includes('frozenMine'), null, { timeout: 10000 }).catch(() => {});
     check(await g(() => window.__game.state.discovered.includes('frozenMine')), 'the Frozen Mine is found on arrival');
     await talkAll('dagny');
     check(await quest('the_sealed_mine') === 'done' && await quest('cold_iron') === 'active', 'Dagny asks for cold iron');
@@ -292,7 +292,7 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
     check(await quest('the_hunters_eye') === 'done' && await quest('the_rimecallers_trail') === 'active', "Ansel sends you to Morwen's marks");
     check(await g(() => window.__game.enemies.some(e => e.type === 'rime_acolyte' && !e.room)), 'rime acolytes guard the marks');
     const hpBefore = await g(() => window.__game.state.hp);
-    await g(() => { const G = window.__game, e = G.enemies.find(e => e.type === 'rime_acolyte' && !e.room && !e.dead); const x = e.pos.x + 11, z = e.pos.z; G.state.indoors = null; G.player.pos.set(x, G.heightAt(x, z), z); G.state.hp = 99999; });
+    await g(() => { const G = window.__game, e = G.enemies.find(e => e.type === 'rime_acolyte' && !e.room && !e.dead); e.boltCd = 0; const x = e.pos.x + 11, z = e.pos.z; G.state.indoors = null; G.player.pos.set(x, G.heightAt(x, z), z); G.state.hp = 99999; });
     await page.waitForFunction(() => window.__game.boltsInAir() > 0, null, { timeout: 25000 }).catch(() => {});
     check(await g(() => window.__game.boltsInAir() > 0), 'a rime acolyte throws frost bolts from a distance');
     await g(hp => { const G = window.__game; G.player.pos.set(-317, G.heightAt(-317, -414), -414); G.state.hp = hp; G.cold.level = 0; }, hpBefore); await page.waitForTimeout(1500);
@@ -385,6 +385,61 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
     await g(hp => { const G = window.__game; G.state.indoors = null; G.player.pos.set(-312, G.heightAt(-312, -186), -186); G.state.hp = hp; }, hpBefore);
     await talkAll('nell');
     check(await quest('the_sunken_chapel') === 'done', 'Nell thanks you for ending it');
+
+    // --- Deep in the Gloomwood: Grisel's hut, venom, the Hollow Oak and the Rootdeep, Wisplight Glade ---
+    check(await g(() => ['griselsHut', 'hollowOak', 'wisplight'].every(p => { const G = window.__game, q = G.PLACES[p]; return G.gloomAt(q.x, q.z) > 0.5; })), "Grisel's hut, the Hollow Oak and the glade are deep in the Gloomwood");
+    await g(() => window.__game.talkTo('iselde'));
+    await pick('Does anyone'); await pick('I will do it'); await closeDialogs();
+    check(await quest('the_marsh_witch') === 'active', 'Iselde tells you of a hedge-witch in the marsh');
+    await g(() => { const G = window.__game, o = G.rooms.hut.outside; G.state.indoors = null; G.player.pos.set(o.x, G.heightAt(o.x, o.z), o.z); });
+    check(await g(() => window.__game.doorAt(window.__game.player.pos)?.room.id === 'hut'), "Grisel's hut has a door");
+    await enter();
+    check(await g(() => window.__game.state.indoors === 'hut'), "in through the door of Grisel's hut");
+    await talkAll('grisel');
+    check(await quest('the_marsh_witch') === 'done' && await g(() => window.__game.state.inventory.antidote >= 2), 'Grisel lets you in, and gives you antidotes');
+    await g(() => { const G = window.__game; G.state.hp = 400; G.poisonPlayer(6, 3); });
+    check(await g(() => window.__game.poison.t > 0), 'venom poisons you');
+    await page.waitForFunction(() => window.__game.state.hp < 400, null, { timeout: 15000 }).catch(() => {});
+    check(await g(() => window.__game.state.hp < 400), 'poison wears your health down');
+    await g(() => window.__game.useItem('antidote'));
+    check(await g(() => { const G = window.__game; G.poisonPlayer(6, 3); return G.poison.t === 0 && G.poison.ward > 0; }), 'an antidote cures the poison and keeps venom out for a while');
+    await g(() => { window.__game.poison.ward = 0; });
+    await g(() => { window.__game.state.inventory.spider_silk = 6; window.__game.talkTo('grisel'); });
+    await pick('Need any silk'); await pick('I will do it'); await closeDialogs();
+    await talkAll('grisel');
+    check(await quest('silk_for_the_loom') === 'done' && await g(() => !window.__game.state.inventory.spider_silk), 'six skeins of silk for Grisel');
+    check(await g(() => { const G = window.__game; G.state.inventory.spider_silk = 8; G.state.inventory.venom_sac = 2; G.state.gold += 100; return G.craft('silkweave_robe') !== false && G.state.inventory.silkweave_robe === 1; }), 'Grisel weaves a silk robe');
+    await g(() => window.__game.talkTo('grisel'));
+    await pick('Is there anywhere'); await pick('I will do it'); await closeDialogs();
+    check(await quest('the_wisplight') === 'active', 'Grisel tells you of a hidden glade');
+    await g(() => { const G = window.__game, p = G.PLACES.wisplight; G.state.indoors = null; G.player.pos.set(p.x + 6, G.heightAt(p.x + 6, p.z + 6), p.z + 6); });
+    await page.waitForFunction(() => window.__game.state.quests.the_wisplight.status === 'done' || !!window.__game.state.dialog, null, { timeout: 15000 }).catch(() => {});
+    await closeDialogs();
+    check(await quest('the_wisplight') === 'done', 'the wisps still dance in the glade');
+    await g(() => { const G = window.__game; G.state.indoors = null; G.player.pos.set(-60, G.heightAt(-60, 300), 300); });
+    await page.waitForFunction(() => !!window.__game.nearestNode('gloomcap', window.__game.player.pos), null, { timeout: 20000 }).catch(() => {});
+    check(await g(() => { const G = window.__game, n = G.nearestNode('gloomcap', G.player.pos); return !!n && G.gloomAt(n.x, n.z) > 0.6; }), 'gloomcaps grow in the deep wood');
+    await g(() => { const G = window.__game, o = G.rooms.hut.outside; G.player.pos.set(o.x, G.heightAt(o.x, o.z), o.z); G.talkTo('grisel'); });
+    await pick('Who taught'); await pick('I will do it'); await closeDialogs();
+    check(await quest('hespers_leaves') === 'active', "Grisel asks you to find her teacher's book");
+    for (let i = 1; i <= 4; i++) { await g(id => window.__game.openTreasure(id), 'leaf_' + i); await closeDialogs(); }
+    await talkAll('grisel');
+    check(await quest('hespers_leaves') === 'done' && await g(() => window.__game.state.inventory.silkweave_hat >= 1), "Hesper's four pages, and her hat");
+    await g(() => window.__game.talkTo('grisel'));
+    await pick('About the Hollow'); await pick('I will do it'); await closeDialogs();
+    check(await quest('mother_of_the_brood') === 'active', 'Grisel sends you into the roots under the Hollow Oak');
+    await g(() => { const G = window.__game, o = G.rooms.rootdeep.outside; G.state.indoors = null; G.player.pos.set(o.x, G.heightAt(o.x, o.z), o.z); });
+    check(await g(() => window.__game.doorAt(window.__game.player.pos)?.room.id === 'rootdeep'), 'the split in the Hollow Oak is a door');
+    await enter();
+    check(await g(() => window.__game.state.indoors === 'rootdeep' && window.__game.enemies.some(e => e.type === 'broodmother' && e.room?.id === 'rootdeep')), 'down into the Rootdeep, where the brood mother waits');
+    await g(() => { for (const e of window.__game.enemies) if (e.type === 'venom_spider' && e.room && !e.dead) e.reset && e.reset(); const G = window.__game, r = G.rooms.rootdeep; G.player.pos.set(r.ox + 1, 0.05, r.oz + 5); G.state.hp = 99999; G.poison.ward = 0; });
+    await page.waitForFunction(() => window.__game.boltsInAir() > 0, null, { timeout: 25000 }).catch(() => {});
+    check(await g(() => window.__game.boltsInAir() > 0), 'spitting spiders throw venom from a distance');
+    await kill('broodmother', 1);
+    check(await quest('mother_of_the_brood') === 'ready' && await g(() => window.__game.rollLoot('broodmother').includes('broodfang')), 'the brood mother dies, and always leaves her fang');
+    await g(hp => { const G = window.__game; G.state.indoors = null; G.poison.t = 0; const o = G.rooms.hut.outside; G.player.pos.set(o.x, G.heightAt(o.x, o.z), o.z); G.state.hp = hp; }, hpBefore);
+    await talkAll('grisel');
+    check(await quest('mother_of_the_brood') === 'done', 'Grisel rewards you for killing her');
 
 
     // --- Treasure: chests, lore pages, the Ember Chronicle ---
@@ -603,6 +658,7 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
     await shot('20-riding');
     await page.keyboard.press('KeyH'); await page.waitForTimeout(300);
     check(!(await H()).mounted, 'H gets you off');
+    await page.waitForFunction(() => document.getElementById('prompt').textContent.includes('ride '), null, { timeout: 5000 }).catch(() => {});
     check((await page.textContent('#prompt')).includes('ride '), 'standing by your horse offers to ride');
     await page.keyboard.press('KeyH'); await page.waitForTimeout(300);
     check((await H()).mounted, 'H gets you back on');

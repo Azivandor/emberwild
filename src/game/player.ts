@@ -1,3 +1,4 @@
+import { clearPoison } from './poison';
 import * as THREE from 'three';
 import { SFX } from '../audio/sfx';
 import { angleLerp, clamp } from '../core/math';
@@ -66,14 +67,16 @@ export function rebuildPlayer(): void {
   player.char = c;
 }
 
-export function hurtPlayer(raw: number): void {
+/** Damage the player (armour applies). `venom`: a poison tick (game/poison.ts), quiet and green, no armour. */
+export function hurtPlayer(raw: number, venom = false): void {
   if (player.dead) return;
-  const n = Math.max(1, Math.round(raw * damageTaken()));
+  const n = venom ? Math.max(1, Math.round(raw)) : Math.max(1, Math.round(raw * damageTaken()));
   state.hp -= n;
+  floatText(player.pos.clone().setY(player.pos.y + 2.4), '-' + n, venom ? 'venom' : 'hurt');
+  if (venom) { if (state.hp <= 0) killPlayer(); return; }
   player.lastHurt = state.time;
   SFX.hurt(); flashHit();
   state.shake = Math.max(state.shake, 0.2);
-  floatText(player.pos.clone().setY(player.pos.y + 2.4), '-' + n, 'hurt');
   if (state.hp <= 0) killPlayer();
 }
 
@@ -91,6 +94,7 @@ function respawn(): void {
   const lost = Math.floor(state.gold * 0.1);
   state.gold -= lost;
   state.hp = maxHp(); state.mp = maxMp();
+  clearPoison();
   // wake beside your bed if you built one, else in the nearest town you know (Ashvale's fire, or another town's centre)
   const here = mapPos(player.pos);
   let best = SPAWN_POINT as { x: number; z: number }, bestD = Math.hypot(here.x - best.x, here.z - best.z);

@@ -16,7 +16,7 @@ A large open-world fantasy RPG that runs in the browser. The long-term goal incl
 - Building
 - Good-looking stylized graphics (polished indie quality, not photorealism)
 
-## Current state (v0.22)
+## Current state (v0.23)
 
 One region with a village (Ashvale), two goblin camps, a wolf den and ruins with a boss (Grukk, the Troll King).
 A four-step main quest from Elder Maren. Sword attack, fireball, potions, XP and levels, gold, death and respawn,
@@ -150,6 +150,17 @@ bank), drowned sisters who throw water (`boltLook: water`) and the boss Mother I
 ferry log, `ferry`), side quests Bram's Log, The Sunken Chapel and Things in the Shallows, river pearls and a pearl
 circlet. Nothing new is saved, so the save version is unchanged.
 
+v0.23 starts the Gloomwood depth pass: Grisel's Hut (kind `witchhut`, in the marsh east of the Hollow Shrine; inside is
+the room `hut`, where Grisel the Hedge-witch sells potions, brews at the `alchemy` station and weaves at her own
+`witchcraft` station), the Hollow Oak (kind `deadoak`, a giant dead tree west of the lake, built from simple shapes,
+with webs and cocoons) whose split trunk leads into the dungeon `rootdeep` (root tunnel, egg hall, brood chamber), and
+Wisplight Glade (kind `glade`, hidden, no road: giant glowing mushrooms, a pool and drifting wisps). Spiders are a new
+code-built body plan (`spider` in `creatures.ts`): gloom spiders, venom spitters (`boltLook: venom`) and the boss
+Skathra. Venom (`src/game/poison.ts`): enemies with `venom` poison you (health lost each second, never below 1);
+consumables with `cure` are antidotes. Gloomcaps grow only deep in the gloom (`mushroom` look in `gathering.ts`).
+A sixth lore page set (Hesper's leaf-book, `hesper`), six side quests (The Marsh Witch from Iselde, then Grisel's), spider
+silk and venom sacs, silkweave gear and two daggers. Nothing new is saved, so the save version is unchanged.
+
 Phase 1 (foundation) is done: TypeScript modules, content in JSON data files, chunk streaming, versioned saves,
 and an automated smoke test.
 
@@ -268,7 +279,9 @@ playable:
 - [ ] After Act 2: a depth pass on Ashvale and its surroundings (the owner asked for this), then the Gloomwood
   - [x] v0.21 The Ashwater: a river across the map, three bridges with monster camps, two side quests, river fishing
   - [x] v0.22 Beyond the Ashwater: Weirford, the Old Mill, the Sunken Chapel dungeon, Bram's ferry log, three side quests
-  - [ ] More Ashvale depth if the owner wants it (the south side of the river), then the Gloomwood
+  - [x] v0.23 Into the Gloom: Grisel's hut, the Hollow Oak and the Rootdeep dungeon, Wisplight Glade, spiders and venom,
+    Hesper's leaf-book, six side quests
+  - [ ] More Gloomwood depth (the Cinder camp, the shrine's surroundings), or the south side of the river
 
 Act 2 story (draft): after Vael falls, snow starts falling in summer. Iselde suspects Vael did not wake on its own: someone
 wanted the Ember shrines cold. The trail leads to Hearthold, a mining town cut off by wolves and storms. Its warden asks
