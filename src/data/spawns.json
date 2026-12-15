@@ -873,5 +873,35 @@
     "x": 0,
     "z": -10,
     "unique": "broodmother"
+  },
+  {
+    "enemy": "rotwood",
+    "x": -98,
+    "z": 252,
+    "count": 2,
+    "radius": 4
+  },
+  {
+    "enemy": "rotwood",
+    "x": -116,
+    "z": 246,
+    "count": 2,
+    "radius": 4
+  },
+  {
+    "enemy": "rotwood",
+    "x": -88,
+    "z": 262
+  },
+  {
+    "enemy": "rotwood",
+    "x": -126,
+    "z": 228
+  },
+  {
+    "enemy": "gnarlbark",
+    "x": -100,
+    "z": 234,
+    "unique": "gnarlbark"
   }
 ]

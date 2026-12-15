@@ -1,3 +1,4 @@
+import { lanternAt, lightLantern } from './lanterns';
 import { initAudio } from '../audio/sfx';
 import { canvas } from '../engine/renderer';
 import { $ } from '../ui/dom';
@@ -21,7 +22,7 @@ import { talkTo } from './quests';
 import { openTreasure, treasureAt } from './treasure';
 import { doorAt, useDoor } from '../world/interiors';
 import { state } from './state';
-import { bagOpen, closeBag, toggleBag } from '../ui/bag';
+import { bagOpen, closeBag, stepBagTab, toggleBag } from '../ui/bag';
 import { dismount, horseKey, horseNear, mount, mounted, startTaming, taming, tameAction, wildNear } from './horses';
 import { toast } from '../ui/dom';
 
@@ -40,11 +41,13 @@ function tryTalk() {
   if (mounted()) {
     const door = doorAt(player.pos);
     if (door) { dismount(); useDoor(door, player, (yaw, inside) => { cam.yaw = yaw; cam.pitch = inside ? 0.6 : 0.35; }); return; }
-    if (treasureAt(player.pos) || usableAt(player.pos) || nodeAt(player.pos) || fishSpot(player.pos, player.facing)) inSaddle();
+    if (treasureAt(player.pos) || lanternAt(player.pos) || usableAt(player.pos) || nodeAt(player.pos) || fishSpot(player.pos, player.facing)) inSaddle();
     return;
   }
   const t = treasureAt(player.pos);
   if (t) { openTreasure(t.id); return; }
+  const lamp = lanternAt(player.pos);
+  if (lamp) { lightLantern(lamp); return; }
   const u = usableAt(player.pos);
   if (u) { if (u.kind === 'bed') sleep(); else openCraft(u.kind === 'campfire' ? 'cooking' : 'workbench'); return; }
   const g = nodeAt(player.pos);
@@ -69,7 +72,12 @@ export function initInput(): void {
     if (['KeyI', 'KeyC', 'Tab'].includes(e.code) && !state.dialog) { toggleBag(); return; }
     if (e.code === 'KeyL' && !state.dialog && !bagOpen()) { openJournal(); return; }
     if (e.code === 'KeyM' && !state.dialog && !bagOpen()) { openMap(); return; }
-    if (bagOpen()) { if (e.code === 'Escape') closeBag(); return; }
+    if (bagOpen()) {
+      if (e.code === 'Escape') closeBag();
+      else if (e.code === 'ArrowLeft' || e.code === 'KeyQ') stepBagTab(-1);
+      else if (e.code === 'ArrowRight' || e.code === 'KeyE') stepBagTab(1);
+      return;
+    }
     keys[e.code] = true;
     if (state.dialog) {
       const n = e.code.startsWith('Digit') ? Number(e.code.slice(5)) - 1 : -1;

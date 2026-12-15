@@ -1493,6 +1493,145 @@
           "antidote": 3
         }
       }
+    },
+    "thornfield": {
+      "title": "Thornfield",
+      "giver": "osric",
+      "side": true,
+      "objective": {
+        "type": "kill",
+        "enemy": "rotwood",
+        "count": 4
+      },
+      "text": "Cut down four rotwoods at Thornfield, the woodcutters' camp east of Fernhold. ({progress}/{count})",
+      "marker": {
+        "places": [
+          "thornfield"
+        ],
+        "enemy": "rotwood"
+      },
+      "offer": [
+        "We were felling the grey trees at the edge of the Gloomwood. Good timber, we thought. Dead already, so where's the harm?",
+        "Then one night the stumps started weeping, and the logs we'd stacked got up and walked. We ran. Left everything.",
+        "Take the Gloomwood road out of Fernhold. Where it bends, a track runs east to the camp. Cut a few of them down for me. They're slow, but they hit like a falling oak."
+      ],
+      "progress": [
+        "Out the Gloomwood road, then east on the track to Thornfield. They're slow. Don't stand where their arms come down."
+      ],
+      "complete": [
+        "Four! You've a better swing than any lad I ever hired.",
+        "So they can be felled. That's something. That's a start."
+      ],
+      "reward": {
+        "xp": 450,
+        "gold": 80,
+        "items": {
+          "potion": 2
+        }
+      }
+    },
+    "heartwood_for_osric": {
+      "title": "Heartwood",
+      "giver": "osric",
+      "side": true,
+      "after": "thornfield",
+      "objective": {
+        "type": "collect",
+        "item": "heartwood",
+        "count": 5
+      },
+      "text": "Bring Osric five pieces of heartwood from the rotwoods. ({progress}/{count})",
+      "marker": {
+        "places": [
+          "thornfield"
+        ],
+        "enemy": "rotwood"
+      },
+      "offer": [
+        "When you cut one down, did you see the wood inside? Dark as coffee, and warm. That's heartwood. Best timber I ever touched.",
+        "Bring me five pieces and I'll show you what it's good for. Shields, staves, a crossbow if you've the silk to string it."
+      ],
+      "progress": [
+        "Five pieces of heartwood. The rotwoods at Thornfield carry it in their trunks."
+      ],
+      "complete": [
+        "Feel the weight of that. Like it's still alive. Maybe it is.",
+        "Here, take this one, my first. Bring me more and I'll make you whatever you like."
+      ],
+      "reward": {
+        "xp": 500,
+        "gold": 90,
+        "items": {
+          "heartwood_shield": 1
+        }
+      }
+    },
+    "the_old_one": {
+      "title": "The Old One",
+      "giver": "osric",
+      "side": true,
+      "after": "thornfield",
+      "objective": {
+        "type": "kill",
+        "enemy": "gnarlbark",
+        "count": 1
+      },
+      "text": "Fell the great walking tree that guards the old stump at Thornfield. ({progress}/{count})",
+      "marker": {
+        "places": [
+          "thornfield"
+        ],
+        "enemy": "gnarlbark"
+      },
+      "offer": [
+        "There's one bigger than the rest. We cut a tree in the middle of the camp, the oldest in the wood, and the stump was wide as a cart. That one didn't stay down.",
+        "It's twice the height of the others and it calls them to it when it's hurt. When it lifts both arms up high, jump, or it'll drive you into the ground like a fence post.",
+        "Fell it, and maybe the rest will lie down too."
+      ],
+      "progress": [
+        "It keeps near the great stump in the middle of Thornfield. Jump when it raises both arms."
+      ],
+      "complete": [
+        "You did it. You actually did it.",
+        "I'll go back out there, come spring. Somebody has to plant something. Take this, with my thanks, and the thanks of every man who ran that night."
+      ],
+      "reward": {
+        "xp": 1100,
+        "gold": 260,
+        "items": {
+          "greater_potion": 3
+        }
+      }
+    },
+    "the_pilgrims_way": {
+      "title": "The Pilgrims' Way",
+      "giver": "iselde",
+      "side": true,
+      "after": "hollow_flame",
+      "objective": {
+        "type": "light",
+        "count": 6
+      },
+      "text": "Light the six old lanterns along the Gloomwood roads. ({progress}/{count})",
+      "offer": [
+        "Before the wood went grey, pilgrims walked to the Hollow Shrine by lantern light. The posts are still there along the roads, cold and forgotten.",
+        "The old books say the shrine's flame was carried out to them, to keep the road safe. Light them again. Where a lantern burns, wounds close and venom loses its bite. Even the gloom keeps its distance.",
+        "Six of them, if the books are right. Two on the road out of Fernhold, one at the shrine, and one on each road beyond it."
+      ],
+      "progress": [
+        "Six lanterns along the Gloomwood roads: toward the shrine, at the shrine, toward the marsh, toward the Hollow Oak and toward Thornfield. Your map points to the nearest dark one."
+      ],
+      "complete": [
+        "Six lanterns, burning again. I could see the first from the town wall last night, like a star come down to the road.",
+        "This was given to the pilgrims who walked the whole way. You've earned it more than any of them."
+      ],
+      "reward": {
+        "xp": 650,
+        "gold": 120,
+        "items": {
+          "pilgrim_charm": 1
+        }
+      }
     }
   }
 }

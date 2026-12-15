@@ -230,6 +230,10 @@
         "quest": "the_marsh_witch"
       },
       {
+        "label": "What were the posts along the Gloomwood roads?",
+        "quest": "the_pilgrims_way"
+      },
+      {
         "label": "Could you brew something for me?",
         "craft": "alchemy"
       },
@@ -833,6 +837,42 @@
           "It went grey from the inside, like a tooth. First the shrine fire, then the oak, then everything between.",
           "Gloomcaps grow where the gloom is thickest. Pick them. They're the one good thing it makes."
         ]
+      }
+    ]
+  },
+  "osric": {
+    "name": "Osric the Woodcutter",
+    "model": "npc_woodcutter",
+    "x": -250.5,
+    "z": 202.5,
+    "facing": 1.57,
+    "idle": [
+      "Mind the chips. They fly further than you'd think.",
+      "Thirty years I cut trees. Never once did one cut back. Until Thornfield."
+    ],
+    "menu": [
+      {
+        "label": "Who are you?",
+        "say": [
+          "Osric. I ran the woodcutters' camp at Thornfield, out east on the Gloomwood road. Ran it till the trees took it back.",
+          "Now I split firewood for the inn and try not to think about it."
+        ]
+      },
+      {
+        "label": "What happened at Thornfield?",
+        "quest": "thornfield"
+      },
+      {
+        "label": "Need any wood?",
+        "quest": "heartwood_for_osric"
+      },
+      {
+        "label": "About the biggest one...",
+        "quest": "the_old_one"
+      },
+      {
+        "label": "Make me something from heartwood",
+        "craft": "woodwork"
       }
     ]
   }

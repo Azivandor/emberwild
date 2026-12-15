@@ -17,6 +17,7 @@ import { day } from '../engine/sky';
 import type { Choice } from './dialog';
 import { stableMenu } from './horses';
 import { raceMenu, raceTarget } from './races';
+import { litCount, nearestUnlit } from './lanterns';
 
 /**
  * Data-driven quests (see data/quests.json). Each quest has one objective:
@@ -62,6 +63,7 @@ export function startNewGameQuests(): void {
 function startQuest(id: string, announce: boolean): void {
   state.quests[id] = { status: 'active', progress: 0 };
   syncCollect(id);
+  syncLight(id);
   bossAlreadyBeaten(id);
   if (announce) { toast('New quest', quest(id).title); SFX.quest(); }
   events.emit('questChanged', { id });
@@ -92,6 +94,24 @@ function syncCollect(id: string): void {
   if (o.type !== 'collect' || p.status === 'done') return;
   p.progress = Math.min(o.count, itemCount(o.item));
   p.status = p.progress >= o.count ? 'ready' : 'active';
+}
+
+/** Light quests: progress is the number of Pilgrims' Way lanterns lit (lanterns.ts). */
+function syncLight(id: string): void {
+  const o = quest(id).objective, p = state.quests[id];
+  if (o.type !== 'light' || p.status === 'done') return;
+  p.progress = Math.min(o.count, litCount());
+  p.status = p.progress >= o.count ? 'ready' : 'active';
+}
+
+/** A lantern was lit: update light quests. */
+export function lanternLit(): void {
+  for (const [id, p] of entries()) {
+    if (quest(id).objective.type !== 'light' || p.status !== 'active') continue;
+    syncLight(id);
+    if (state.quests[id].status === 'ready') readyToast(id);
+    events.emit('questChanged', { id });
+  }
 }
 
 /** An item was found outside combat (a lore page): update collect quests that want it. */
@@ -268,6 +288,7 @@ export function questTarget(): { x: number; z: number } | null {
   if (p.status === 'ready') return q.speaker ? null : npcById(q.giver).mapPos;
   if (q.objective.type === 'talk') return npcById(q.objective.npc).mapPos;
   if (q.objective.type === 'visit') return PLACES[q.objective.place];
+  if (q.objective.type === 'light') return nearestUnlit(mapPos(player.pos));
   if (!q.marker) return null;
   let places = q.marker.places.map(k => PLACES[k]);
   const enemy = q.marker.enemy;

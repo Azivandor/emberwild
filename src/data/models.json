@@ -865,5 +865,37 @@
       "1H_Wand",
       "2H_Staff"
     ]
+  },
+  "rotwood": {
+    "proc": "treant",
+    "profile": "creature",
+    "scale": 1,
+    "params": {
+      "bark": "#5a4636",
+      "dark": "#1c140e",
+      "moss": "#5a6e34",
+      "leaves": "#6a7a3a",
+      "eyes": "#c8ff6a"
+    }
+  },
+  "rotwood_elder": {
+    "proc": "treant",
+    "profile": "creature",
+    "scale": 1.9,
+    "params": {
+      "bark": "#4a3a30",
+      "dark": "#120a06",
+      "moss": "#4a5e2a",
+      "leaves": "#7a5a3a",
+      "eyes": "#ff9a3a"
+    }
+  },
+  "npc_woodcutter": {
+    "file": "kaykit/Barbarian.glb",
+    "clips": "kaykit/anims.glb",
+    "profile": "kaykit",
+    "scale": 0.92,
+    "tint": "#c49a6a",
+    "hide": []
   }
 }

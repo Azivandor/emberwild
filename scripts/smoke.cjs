@@ -441,6 +441,48 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
     await talkAll('grisel');
     check(await quest('mother_of_the_brood') === 'done', 'Grisel rewards you for killing her');
 
+    // --- v0.24: Thornfield, the rotwoods and Osric; the Pilgrims' Way lanterns ---
+    check(await g(() => { const G = window.__game, p = G.PLACES.thornfield; return G.gloomAt(p.x, p.z) > 0.5 && G.roadDist(p.x - 14, p.z + 3) < 6; }), 'Thornfield is in the Gloomwood, at the end of a track');
+    await g(() => { const G = window.__game, p = G.PLACES.thornfield; G.state.indoors = null; G.player.pos.set(p.x - 18, G.heightAt(p.x - 18, p.z + 6), p.z + 6); });
+    await page.waitForFunction(() => window.__game.state.discovered.includes('thornfield'), null, { timeout: 20000 }).catch(() => {});
+    check(await g(() => window.__game.state.discovered.includes('thornfield')), 'Thornfield is found on arrival');
+    check(await g(() => { const G = window.__game; return G.enemies.some(e => e.type === 'rotwood' && !e.dead) && G.enemies.some(e => e.type === 'gnarlbark'); }), 'rotwoods walk at Thornfield, and something bigger');
+    await g(() => { const G = window.__game; G.player.pos.set(-246, G.heightAt(-246, 202), 202); G.talkTo('osric'); });
+    await pick('What happened'); await pick('I will do it'); await closeDialogs();
+    check(await quest('thornfield') === 'active', 'Osric the woodcutter asks you to clear his old camp');
+    await kill('rotwood', 4);
+    await talkAll('osric');
+    check(await quest('thornfield') === 'done', 'four rotwoods felled for Osric');
+    check(await g(() => { const got = new Set(); for (let i = 0; i < 60; i++) for (const it of window.__game.rollLoot('rotwood')) got.add(it); return got.has('heartwood'); }), 'rotwoods drop heartwood');
+    await g(() => { window.__game.state.inventory.heartwood = 5; window.__game.talkTo('osric'); });
+    await pick('Need any wood'); await pick('I will do it'); await closeDialogs();
+    await talkAll('osric');
+    check(await quest('heartwood_for_osric') === 'done' && await g(() => window.__game.state.inventory.heartwood_shield >= 1), 'five heartwood for Osric, and a shield');
+    check(await g(() => { const G = window.__game; G.state.inventory.heartwood = 5; G.state.inventory.spider_silk = 3; G.state.gold += 100; return G.craft('heartwood_crossbow') !== false && G.state.inventory.heartwood_crossbow === 1; }), 'Osric makes a heartwood crossbow');
+    await g(() => window.__game.talkTo('osric'));
+    await pick('About the biggest'); await pick('I will do it'); await closeDialogs();
+    check(await quest('the_old_one') === 'active', 'Osric tells you of the biggest one');
+    await kill('gnarlbark', 1);
+    check(await quest('the_old_one') === 'ready' && await g(() => window.__game.rollLoot('gnarlbark').includes('elderwood_maul')), 'the old one falls, and always leaves its maul');
+    await talkAll('osric');
+    check(await quest('the_old_one') === 'done', 'Osric thanks you for felling it');
+    check(await quest('hollow_flame') === 'done', 'the Hollow Flame is out before the lanterns');
+    await g(() => window.__game.talkTo('iselde'));
+    await pick('What were the posts'); await pick('I will do it'); await closeDialogs();
+    check(await quest('the_pilgrims_way') === 'active', "Iselde asks you to light the Pilgrims' Way");
+    await g(() => { const G = window.__game; G.state.indoors = null; G.player.pos.set(-168.9, G.heightAt(-168.9, 247.1), 247.1); });
+    await page.waitForFunction(() => (document.querySelector('#prompt')?.textContent ?? '').includes('light the old lantern'), null, { timeout: 15000 }).catch(() => {});
+    check((await page.textContent('#prompt')).includes('light the old lantern'), 'by a dark lantern the prompt offers to light it');
+    await page.keyboard.press('KeyE');
+    await page.waitForFunction(() => window.__game.state.found.includes('lantern_1'), null, { timeout: 10000 }).catch(() => {});
+    check(await g(() => window.__game.state.found.includes('lantern_1') && window.__game.state.quests.the_pilgrims_way.progress === 1), 'lighting a lantern counts for the quest');
+    check(await g(() => { const G = window.__game; G.state.hp = 50; G.poisonPlayer(6, 3); return true; }) && await page.waitForFunction(() => window.__game.poison.t === 0 && window.__game.state.hp > 50, null, { timeout: 15000 }).then(() => true).catch(() => false), 'lantern light mends you and burns off venom');
+    for (let i = 2; i <= 6; i++) await g(id => window.__game.lightLantern(id), 'lantern_' + i);
+    check(await quest('the_pilgrims_way') === 'ready', 'all six lanterns lit');
+    await g(hp => { window.__game.state.hp = hp; }, hpBefore);
+    await talkAll('iselde');
+    check(await quest('the_pilgrims_way') === 'done' && await g(() => window.__game.state.inventory.pilgrim_charm === 1), "Iselde gives you a pilgrim's charm");
+
 
     // --- Treasure: chests, lore pages, the Ember Chronicle ---
     await g(() => { const G = window.__game; G.state.indoors = null; G.player.pos.set(48, G.heightAt(48, -16), -16); });
@@ -806,7 +848,13 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
     const str0 = await g(() => window.__game.state.attrs.str);
     await page.click('#plus_str');
     check(await g(() => window.__game.state.attrs.str) === str0 + 1 && await g(() => window.__game.state.attrPoints) === 8, 'spending a point raises strength');
-    await g(() => { window.__game.state.inventory.hand_axe = 1; window.__game.renderBag(); });
+    await g(() => { window.__game.state.inventory.hand_axe = 1; window.__game.state.inventory.potion = 2; window.__game.renderBag(); });
+    await page.click('#tab_weapons'); await page.waitForTimeout(150);
+    check(await page.isVisible('#item_hand_axe') && !(await page.isVisible('#item_potion')), 'the Weapons tab shows only weapons');
+    await page.keyboard.press('ArrowRight'); await page.waitForTimeout(150);
+    check(await page.isVisible('#tab_clothes.on') && !(await page.isVisible('#item_hand_axe')), 'the arrow keys switch bag tabs');
+    await g(() => window.__game.setBagTab('all'));
+    check(await page.isVisible('#item_hand_axe') && await page.isVisible('#item_potion'), 'the All tab shows everything');
     await page.click('#item_hand_axe'); await page.click('#itemAct');
     check(await g(() => window.__game.state.equipped.weapon === 'hand_axe' && window.__game.state.inventory.iron_sword === 1), 'equipping swaps the weapon into the hand and the old one into the bag');
     await shot('5-bag');

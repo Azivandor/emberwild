@@ -44,5 +44,7 @@
   "prioress": {"rolls": 2, "chance": 1, "guaranteed": ["tidecaller_staff"], "entries": [{"item": "still_water_rosary", "weight": 3}, {"item": "river_pearl", "weight": 4}, {"item": "greater_potion", "weight": 3}, {"item": "tome_frost_nova", "weight": 1}]},
   "gloom_spider": {"rolls": 1, "chance": 0.85, "entries": [{"item": "spider_silk", "weight": 60}, {"item": "potion", "weight": 14}, {"item": "antidote", "weight": 10}, {"item": "venom_sac", "weight": 8}, {"item": "silkweave_hat", "weight": 2}, {"item": "shade_knife", "weight": 1}]},
   "venom_spider": {"rolls": 1, "chance": 0.8, "entries": [{"item": "venom_sac", "weight": 55}, {"item": "spider_silk", "weight": 20}, {"item": "antidote", "weight": 10}, {"item": "mana_potion", "weight": 10}, {"item": "fangknife", "weight": 2}]},
-  "broodmother": {"rolls": 2, "chance": 1, "guaranteed": ["broodfang"], "entries": [{"item": "brood_eye", "weight": 3}, {"item": "silkweave_robe", "weight": 2}, {"item": "greater_potion", "weight": 3}, {"item": "fangknife", "weight": 2}]}
+  "broodmother": {"rolls": 2, "chance": 1, "guaranteed": ["broodfang"], "entries": [{"item": "brood_eye", "weight": 3}, {"item": "silkweave_robe", "weight": 2}, {"item": "greater_potion", "weight": 3}, {"item": "fangknife", "weight": 2}]},
+  "rotwood": {"rolls": 1, "chance": 0.85, "entries": [{"item": "heartwood", "weight": 60}, {"item": "amber_sap", "weight": 16}, {"item": "potion", "weight": 12}, {"item": "greater_potion", "weight": 4}, {"item": "barkhide_vest", "weight": 2}]},
+  "gnarlbark": {"rolls": 2, "chance": 1, "guaranteed": ["elderwood_maul"], "entries": [{"item": "sapstone", "weight": 3}, {"item": "barkhide_vest", "weight": 2}, {"item": "greater_potion", "weight": 3}, {"item": "amber_sap", "weight": 3}]}
 }

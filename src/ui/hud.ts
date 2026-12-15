@@ -1,3 +1,4 @@
+import { inLanternLight, lanternAt } from '../game/lanterns';
 import { poison } from '../game/poison';
 import { SPELLS } from '../data';
 import { cooldowns } from '../game/spells';
@@ -74,7 +75,7 @@ export function updateHUD(dt: number): void {
       $('coldText').textContent = `❄ ${text}`;
     }
   }
-  const buffs = [...Object.entries(state.buffs).map(([id, t]) => `${SPELLS[id].icon} ${Math.ceil(t)}s`), ...(cold.drinkT > 0 ? [`☕ ${Math.ceil(cold.drinkT)}s`] : []), ...(poison.t > 0 ? [`☠️ ${Math.ceil(poison.t)}s`] : []), ...(poison.ward > 0 ? [`🌿 ${Math.ceil(poison.ward)}s`] : [])].join('|');
+  const buffs = [...Object.entries(state.buffs).map(([id, t]) => `${SPELLS[id].icon} ${Math.ceil(t)}s`), ...(cold.drinkT > 0 ? [`☕ ${Math.ceil(cold.drinkT)}s`] : []), ...(poison.t > 0 ? [`☠️ ${Math.ceil(poison.t)}s`] : []), ...(poison.ward > 0 ? [`🌿 ${Math.ceil(poison.ward)}s`] : []), ...(inLanternLight() ? ['🏮 Lantern light'] : [])].join('|');
   const bEl = $('buffs');
   if (bEl.dataset.k !== buffs) {
     bEl.dataset.k = buffs;
@@ -84,13 +85,14 @@ export function updateHUD(dt: number): void {
   const free = !player.dead && !state.dialog && !taming.on, foot = free && !mounted();
   const npc = free ? nearestNpc(player.pos) : null;
   const loot = foot && !npc ? treasureAt(player.pos) : null;
-  const own = foot && !npc && !loot ? usableAt(player.pos) : null;
+  const lamp = foot && !npc && !loot ? lanternAt(player.pos) : null;
+  const own = foot && !npc && !loot && !lamp ? usableAt(player.pos) : null;
   const node = foot && !npc && !loot && !own ? nodeAt(player.pos) : null;
   const myHorse = foot && !npc && !loot && !own && !node ? horseNear() : null;
   const wild = foot && !npc && !loot && !own && !node && !myHorse ? wildNear() : null;
   const door = free && !npc && !loot && !own && !node && !myHorse && !wild ? doorAt(player.pos) : null;
   const fish = foot && !npc && !loot && !own && !node && !myHorse && !wild && !door && !fishing.on && !build.on ? fishSpot(player.pos, player.facing) : null;
-  const action = npc ? `talk to ${npc.def.name}` : myHorse ? `ride ${myHorse.rec.name}` : wild ? 'climb on the wild horse' : loot ? (loot.kind === 'chest' ? 'open the chest' : 'read the page') : own ? (own.kind === 'bed' ? 'sleep in your bed' : own.kind === 'campfire' ? 'cook at your campfire' : 'use your workbench') : node ? `${node.def.verb} ${ITEMS[node.def.item].name.toLowerCase()}` : door ? (door.exit ? (door.room.parent ? (door.room.parent.up ? 'go back down' : 'climb back up') : 'go outside') : door.room.parent ? `${door.room.parent.up ? 'climb up to' : 'go down to'} ${door.room.name}` : `enter ${door.room.name}`) : fish ? 'cast your line' : fishing.on && fishing.phase === 'bite' ? 'hook the fish!' : '';
+  const action = npc ? `talk to ${npc.def.name}` : myHorse ? `ride ${myHorse.rec.name}` : wild ? 'climb on the wild horse' : loot ? (loot.kind === 'chest' ? 'open the chest' : 'read the page') : lamp ? 'light the old lantern' : own ? (own.kind === 'bed' ? 'sleep in your bed' : own.kind === 'campfire' ? 'cook at your campfire' : 'use your workbench') : node ? `${node.def.verb} ${ITEMS[node.def.item].name.toLowerCase()}` : door ? (door.exit ? (door.room.parent ? (door.room.parent.up ? 'go back down' : 'climb back up') : 'go outside') : door.room.parent ? `${door.room.parent.up ? 'climb up to' : 'go down to'} ${door.room.name}` : `enter ${door.room.name}`) : fish ? 'cast your line' : fishing.on && fishing.phase === 'bite' ? 'hook the fish!' : '';
   const prompt = $('prompt');
   prompt.classList.toggle('hidden', !action);
   if (action && prompt.dataset.text !== action) {

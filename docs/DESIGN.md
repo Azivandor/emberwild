@@ -16,7 +16,7 @@ A large open-world fantasy RPG that runs in the browser. The long-term goal incl
 - Building
 - Good-looking stylized graphics (polished indie quality, not photorealism)
 
-## Current state (v0.23)
+## Current state (v0.24)
 
 One region with a village (Ashvale), two goblin camps, a wolf den and ruins with a boss (Grukk, the Troll King).
 A four-step main quest from Elder Maren. Sword attack, fireball, potions, XP and levels, gold, death and respawn,
@@ -161,6 +161,16 @@ consumables with `cure` are antidotes. Gloomcaps grow only deep in the gloom (`m
 A sixth lore page set (Hesper's leaf-book, `hesper`), six side quests (The Marsh Witch from Iselde, then Grisel's), spider
 silk and venom sacs, silkweave gear and two daggers. Nothing new is saved, so the save version is unchanged.
 
+v0.24 continues the Gloomwood: Thornfield (kind `thornfield`, the abandoned woodcutters' camp east of Fernhold, on a
+track off the shrine road: a ring of cut stumps round a giant stump, weeping amber sap, a wrecked cabin, a felled trunk).
+Rotwoods are a new code-built body plan (`treant` in `creatures.ts`, walking dead trees with a two-arm slam); the boss
+Old Gnarlbark is a bigger one. Osric the Woodcutter has a woodyard behind Fernhold's west houses (`woodyard()` in
+`structures.ts`), three side quests (Thornfield, Heartwood, The Old One) and a `woodwork` station for heartwood gear.
+The Pilgrims' Way: six lantern posts along the Gloomwood roads (treasure.json `lanterns`, `src/game/lanterns.ts`), lit
+with E and saved in `state.found`; a lit lantern mends health and mana fast and burns off venom. A new quest objective,
+`light`, counts them (Iselde's side quest after the Hollow Flame). The bag has category tabs (`BAG_TABS` in
+`src/ui/bag.ts`; arrow keys switch them). Nothing new is saved, so the save version is unchanged.
+
 Phase 1 (foundation) is done: TypeScript modules, content in JSON data files, chunk streaming, versioned saves,
 and an automated smoke test.
 
@@ -281,6 +291,8 @@ playable:
   - [x] v0.22 Beyond the Ashwater: Weirford, the Old Mill, the Sunken Chapel dungeon, Bram's ferry log, three side quests
   - [x] v0.23 Into the Gloom: Grisel's hut, the Hollow Oak and the Rootdeep dungeon, Wisplight Glade, spiders and venom,
     Hesper's leaf-book, six side quests
+  - [x] v0.24 The Walking Wood: Thornfield, rotwoods and their elder, Osric's woodwork, the Pilgrims' Way lanterns,
+    bag category tabs
   - [ ] More Gloomwood depth (the Cinder camp, the shrine's surroundings), or the south side of the river
 
 Act 2 story (draft): after Vael falls, snow starts falling in summer. Iselde suspects Vael did not wake on its own: someone

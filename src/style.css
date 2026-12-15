@@ -179,6 +179,13 @@ button:active { transform: translateY(2px); box-shadow: 0 1px 0 #7a4f10; }
 #derived { margin-top: 10px; display: grid; grid-template-columns: 1fr 1fr; gap: 2px 12px; font: 12px system-ui, sans-serif; color: #d9cdb2; }
 #derived b { color: #fff; float: right; }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, 56px); gap: 6px; margin-top: 8px; min-height: 130px; align-content: start; }
+.bagtabs { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+.btab { display: flex; align-items: center; gap: 4px; padding: 3px 8px; font: 12px system-ui, sans-serif; color: #e8dcc2; background: rgba(0,0,0,.3); border: 1px solid rgba(214,176,98,.35); border-radius: 14px; box-shadow: none; cursor: pointer; }
+.btab .ti { font-size: 14px; }
+.btab .tn { font-size: 10px; color: #9b8a6a; }
+.btab.on { background: rgba(214,176,98,.3); border-color: #f0c96a; color: #fff; }
+.btab.on .tn { color: #f0c96a; }
+.btab.none { opacity: .45; }
 .cell { position: relative; width: 56px; height: 56px; border: 2px solid #555; border-radius: 6px; background: rgba(0,0,0,.4); font-size: 30px; line-height: 52px; text-align: center; cursor: pointer; }
 .cell .n { position: absolute; right: 3px; bottom: 0; font: bold 12px/16px system-ui, sans-serif; text-shadow: 0 1px 2px #000; }
 .cell.sel { box-shadow: 0 0 0 2px #f3d36b; }

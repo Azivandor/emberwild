@@ -104,6 +104,7 @@ export function validateData(): void {
     if (q.objective.type === 'kill' && !ENEMIES[q.objective.enemy]) errors.push(`quests.${id}: unknown enemy "${q.objective.enemy}"`);
     if (q.objective.type === 'talk' && !NPCS[q.objective.npc]) errors.push(`quests.${id}: unknown npc "${q.objective.npc}"`);
     if (q.objective.type === 'visit' && !PLACES[q.objective.place]) errors.push(`quests.${id}: unknown place "${q.objective.place}"`);
+    if (q.objective.type === 'light' && q.objective.count > Object.keys(TREASURE.lanterns ?? {}).length) errors.push(`quests.${id}: more lanterns than there are`);
     if (q.objective.type === 'visit' && !q.speaker) errors.push(`quests.${id}: a visit quest needs a speaker`);
     if (q.objective.type === 'visit' && q.objective.take && !ITEMS[q.objective.take]) errors.push(`quests.${id}: unknown item "${q.objective.take}"`);
     for (const p of q.marker?.places ?? []) if (!PLACES[p]) errors.push(`quests.${id}: unknown marker place "${p}"`);

@@ -214,7 +214,9 @@ export type Objective =
   /** With `enemy`, kills of it sometimes drop the item; without, the items are found in the world (lore pages). */
   | { type: 'collect'; item: string; count: number; enemy?: string; chance?: number }
   /** Reach a place outdoors (within `r` metres, default 20). The quest needs a `speaker`; `take` is an item handed over there. */
-  | { type: 'visit'; place: string; r?: number; take?: string };
+  | { type: 'visit'; place: string; r?: number; take?: string }
+  /** Light `count` of the Pilgrims' Way lanterns (treasure.json `lanterns`, src/game/lanterns.ts). */
+  | { type: 'light'; count: number };
 
 export interface QuestDef {
   title: string;
@@ -252,7 +254,11 @@ export interface ChestDef extends TreasureSpot { tier: 'common' | 'rare' | 'epic
 export interface PageDef extends TreasureSpot { title: string; text: string[]; set?: string }
 /** A set of lore pages: its name in the journal, and the quest item each page found gives. */
 export interface PageSet { name: string; item: string }
-export interface TreasureFile { chests: Record<string, ChestDef>; pages: Record<string, PageDef>; pageSets: Record<string, PageSet> }
+export interface TreasureFile {
+  chests: Record<string, ChestDef>; pages: Record<string, PageDef>; pageSets: Record<string, PageSet>;
+  /** Lantern posts along the Gloomwood roads, lit with E (lanterns.ts); lit ids are saved in state.found. */
+  lanterns?: Record<string, { x: number; z: number; rot?: number }>;
+}
 
 export interface ModelDef {
   /** A .glb in public/models/. Or, instead, `proc`: */

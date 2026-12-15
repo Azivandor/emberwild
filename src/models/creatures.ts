@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 
 /**
- * Monsters built in code: no model files. Each body plan ("golem", "beetle", "slime", "goblin", "spider") makes a set of named parts
+ * Monsters built in code: no model files. Each body plan ("golem", "beetle", "slime", "goblin", "spider", "treant") makes a set of named parts
  * from simple shapes, and its animations are written as functions of time and turned into ordinary three.js clips,
  * so `Character` plays them exactly like the clips in a .glb file.
  *
@@ -637,7 +637,111 @@ function spider(P: CreatureParams): Creature {
   return { model, clips };
 }
 
-const PLANS: Record<string, (p: CreatureParams) => Creature> = { golem, beetle, slime, goblin, spider };
+/**
+ * A rotwood: a hunched, walking dead tree, about 3 m tall. Root legs, a trunk body with a hollow face and two glowing
+ * knot eyes, long branch arms ending in twig claws, a crown of bare branches with a few clumps of sickly leaves.
+ * Params: bark, dark (the hollows), moss, leaves, eyes.
+ */
+function treant(P: CreatureParams): Creature {
+  const model = new THREE.Group();
+  const bark = mat(col(P.bark, 0x5a4636), { roughness: 1 }), dark = mat(col(P.dark, 0x1c140e), { roughness: 1 });
+  const moss = mat(col(P.moss, 0x5a6e34)), leaves = mat(col(P.leaves, 0x6a7a3a)), eye = glowMat(col(P.eyes, 0xc8ff6a), 2.0);
+  const rig = joint(model, 'rig');
+  // root legs: a thick stump each, splayed roots for feet
+  for (const s of [1, -1]) {
+    const leg = joint(rig, s > 0 ? 'legL' : 'legR', [0.42 * s, 1.05, 0]);
+    rod(leg, [0, 0.1, 0], [0.05 * s, -0.7, 0.02], 0.3, 0.24, bark, 7);
+    for (let k = 0; k < 4; k++) {
+      const a = (k / 4) * TAU + 0.4 * s;
+      rod(leg, [0, -0.65, 0], [Math.cos(a) * 0.48, -1.02, Math.sin(a) * 0.42 + 0.12], 0.16, 0.05, bark, 5);
+    }
+  }
+  // the trunk: leaning forward, a hollow face, moss on the shoulders
+  const torso = joint(rig, 'torso', [0, 1.1, 0]);
+  rod(torso, [0, 0, 0], [0, 1.0, 0.08], 0.55, 0.5, bark, 8);
+  rod(torso, [0, 0.95, 0.08], [0, 1.75, 0.22], 0.5, 0.36, bark, 8);
+  for (const [p, r] of [[[0.3, 0.5, 0.42], 0.2], [[-0.28, 1.2, 0.4], 0.16], [[0.1, 0.3, -0.48], 0.22]] as [V3, number][]) add(torso, rock(r, 40 + r * 10), bark, p, [1, 1.4, 0.6]);
+  add(torso, new THREE.SphereGeometry(0.4, 6, 4), moss, [0.32, 1.62, -0.05], [1, 0.35, 1]);
+  add(torso, new THREE.SphereGeometry(0.34, 6, 4), moss, [-0.35, 1.5, 0.05], [1, 0.35, 1.1]);
+  const head = joint(torso, 'head', [0, 1.55, 0.3]);
+  add(head, new THREE.SphereGeometry(0.2, 8, 6), dark, [0, -0.15, 0.17], [1.2, 1.1, 0.5]);            // the hollow mouth
+  for (const s of [1, -1]) {
+    add(head, new THREE.SphereGeometry(0.12, 6, 4), dark, [0.17 * s, 0.12, 0.17], [1, 0.8, 0.5]);
+    add(head, new THREE.OctahedronGeometry(0.07), eye, [0.17 * s, 0.12, 0.23]);
+  }
+  add(head, new THREE.BoxGeometry(0.62, 0.1, 0.14), bark, [0, 0.27, 0.2], [1, 1, 1], [0.3, 0, 0]);  // a heavy brow of bark
+  // the crown: bare branches forking up, a few leaf clumps
+  const crown = joint(torso, 'crown', [0, 1.8, 0.15]);
+  const tips: V3[] = [];
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * TAU + 0.3, out = 0.55 + (i % 2) * 0.25, up = 0.85 + (i % 3) * 0.25;
+    const tip: V3 = [Math.cos(a) * out, up, Math.sin(a) * out * 0.8 - 0.1];
+    rod(crown, [0, 0, 0], tip, 0.14, 0.05, bark, 5);
+    const fork: V3 = [tip[0] * 1.45 + 0.1, tip[1] + 0.35, tip[2] * 1.3];
+    rod(crown, tip, fork, 0.05, 0.02, bark, 4);
+    tips.push(fork);
+  }
+  for (const k of [0, 2, 3, 5]) add(crown, rock(0.3, 60 + k), leaves, tips[k], [1, 0.7, 1]);
+  // arms: long branches with an elbow and three twig claws
+  for (const s of [1, -1]) {
+    const arm = joint(torso, s > 0 ? 'armL' : 'armR', [0.5 * s, 1.45, 0.1], [0, 0, 0.25 * s]);
+    rod(arm, [0, 0, 0], [0.08 * s, -0.85, 0.05], 0.17, 0.12, bark, 6);
+    add(arm, new THREE.SphereGeometry(0.16, 5, 4), moss, [0.05 * s, 0.05, 0], [1.2, 0.5, 1.2]);
+    const fore = joint(arm, s > 0 ? 'foreL' : 'foreR', [0.08 * s, -0.85, 0.05], [-0.25, 0, -0.1 * s]);
+    rod(fore, [0, 0, 0], [0, -0.85, 0.1], 0.12, 0.08, bark, 6);
+    for (let k = -1; k <= 1; k++) rod(fore, [0, -0.82, 0.1], [k * 0.16, -1.25, 0.22 + (k === 0 ? 0.08 : 0)], 0.05, 0.015, bark, 4);
+  }
+
+  const sw = (T: number, a: number, ph = 0) => (t: number) => Math.sin((t / T) * TAU + ph) * a;
+  const walk = (T: number, a: number): Motion => ({
+    legL: { r: t => [-sw(T, a)(t), 0, 0] }, legR: { r: t => [sw(T, a)(t), 0, 0] },
+    armL: { r: t => [sw(T, a * 0.6)(t), 0, 0] }, armR: { r: t => [-sw(T, a * 0.6)(t), 0, 0] },
+    rig: { p: t => [0, -Math.abs(Math.sin((t / T) * TAU)) * 0.1, 0] },
+    torso: { r: t => [0.18, Math.sin((t / T) * TAU) * 0.12, Math.sin((t / T) * TAU) * 0.08] },
+    crown: { r: t => [sw(T, 0.06, 1)(t), 0, sw(T, 0.08, 0.5)(t)] },
+  });
+  /** A raking swipe with one arm. */
+  const rake = (side: 'L' | 'R', d: number): Motion => {
+    const sg = side === 'L' ? 1 : -1;
+    return {
+      ['arm' + side]: { r: t => [keys([[0, 0], [d * 0.45, -2.3], [d * 0.62, -0.6], [d, 0]])(t), 0, keys([[0, 0], [d * 0.45, 0.4 * sg], [d * 0.62, -0.3 * sg], [d, 0]])(t)] },
+      ['fore' + side]: { r: t => [keys([[0, 0], [d * 0.45, -0.6], [d * 0.62, 0.1], [d, 0]])(t), 0, 0] },
+      torso: { r: t => [keys([[0, 0], [d * 0.45, -0.15], [d * 0.62, 0.35], [d, 0]])(t), keys([[0, 0], [d * 0.45, 0.3 * sg], [d * 0.62, -0.35 * sg], [d, 0]])(t), 0] },
+    };
+  };
+  const both = (v: (t: number) => number) => ({ r: (t: number) => [v(t), 0, 0] as V3 });
+  const clips = [
+    makeClip(model, 'idle', 3.0, {
+      torso: { r: t => [0.12 + Math.sin((t / 3) * TAU) * 0.04, 0, Math.sin((t / 3) * TAU) * 0.03] },
+      crown: { r: t => [0, 0, Math.sin((t / 3) * TAU + 1) * 0.06] },
+      head: { r: t => [0, Math.sin((t / 3) * TAU) * 0.2, 0] },
+      armL: { r: t => [Math.sin((t / 3) * TAU) * 0.08, 0, 0] }, armR: { r: t => [-Math.sin((t / 3) * TAU) * 0.08, 0, 0] },
+    }),
+    makeClip(model, 'walk', 1.5, walk(1.5, 0.35)),
+    makeClip(model, 'run', 1.0, walk(1.0, 0.55)),
+    makeClip(model, 'attack', 1.0, rake('R', 1.0)),
+    makeClip(model, 'attack2', 1.0, rake('L', 1.0)),
+    // both arms up overhead, then hammered down into the ground
+    makeClip(model, 'slam', 1.3, {
+      armL: both(keys([[0, 0], [0.55, -2.9], [0.8, -0.6], [1.3, 0]])), armR: both(keys([[0, 0], [0.55, -2.9], [0.8, -0.6], [1.3, 0]])),
+      foreL: both(keys([[0, 0], [0.55, -0.5], [0.8, 0], [1.3, 0]])), foreR: both(keys([[0, 0], [0.55, -0.5], [0.8, 0], [1.3, 0]])),
+      torso: both(keys([[0, 0], [0.55, -0.3], [0.8, 0.5], [1.3, 0]])),
+      rig: { p: t => [0, keys([[0, 0], [0.55, 0.12], [0.8, -0.2], [1.3, 0]])(t), 0] },
+    }),
+    makeClip(model, 'hit', 0.5, {
+      torso: both(keys([[0, 0], [0.12, -0.25], [0.5, 0]])), crown: { r: t => [0, 0, keys([[0, 0], [0.12, 0.2], [0.3, -0.1], [0.5, 0]])(t)] },
+    }),
+    // it topples backwards like a felled tree
+    makeClip(model, 'death', 2.2, {
+      rig: { r: t => [keys([[0, 0], [0.3, 0.12], [1.2, -1.5], [1.4, -1.4], [1.6, -1.45]])(t), 0, 0], p: t => [0, keys([[0, 0], [1.2, 0.35]])(t), 0] },
+      armL: { r: t => [keys([[0, 0], [1.2, -1.6]])(t), 0, 0.5] }, armR: { r: t => [keys([[0, 0], [1.2, -1.3]])(t), 0, -0.4] },
+      legL: both(keys([[0, 0], [1.2, -0.4]])), legR: both(keys([[0, 0], [1.2, 0.3]])),
+    }),
+  ];
+  return { model, clips };
+}
+
+const PLANS: Record<string, (p: CreatureParams) => Creature> = { golem, beetle, slime, goblin, spider, treant };
 export const creaturePlans = Object.keys(PLANS);
 
 export function buildCreature(plan: string, params: CreatureParams = {}): Creature {

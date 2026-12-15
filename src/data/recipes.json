@@ -23,6 +23,10 @@
     "witchcraft": {
       "name": "Grisel's craft",
       "greeting": "Silk, venom and a little spite. Bring me the makings and I'll make you something the spiders will regret."
+    },
+    "woodwork": {
+      "name": "Osric's woodwork",
+      "greeting": "Heartwood's the best timber there is, once it stops walking about. Bring me some and I'll make you something."
     }
   },
   "recipes": {
@@ -314,6 +318,39 @@
         "spider_silk": 2
       },
       "gold": 50
+    },
+    "heartwood_shield": {
+      "station": "woodwork",
+      "needs": {
+        "heartwood": 5,
+        "iron_ore": 2
+      },
+      "gold": 40
+    },
+    "heartwood_crossbow": {
+      "station": "woodwork",
+      "needs": {
+        "heartwood": 5,
+        "spider_silk": 3
+      },
+      "gold": 60
+    },
+    "heartwood_staff": {
+      "station": "woodwork",
+      "needs": {
+        "heartwood": 6,
+        "amber_sap": 2
+      },
+      "gold": 60
+    },
+    "barkhide_vest": {
+      "station": "woodwork",
+      "needs": {
+        "heartwood": 8,
+        "amber_sap": 1,
+        "deer_hide": 2
+      },
+      "gold": 70
     }
   }
 }

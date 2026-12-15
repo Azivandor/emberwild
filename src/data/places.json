@@ -518,5 +518,18 @@
     },
     "mapLabel": true,
     "discover": 30
+  },
+  "thornfield": {
+    "name": "Thornfield",
+    "kind": "thornfield",
+    "x": -105,
+    "z": 242,
+    "flat": {
+      "r": 16,
+      "R": 30,
+      "h": 7.4
+    },
+    "mapLabel": true,
+    "discover": 45
   }
 }

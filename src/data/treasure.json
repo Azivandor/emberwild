@@ -416,6 +416,28 @@
         170
       ],
       "loot": "chest_epic"
+    },
+    "thornfield_cabin": {
+      "x": -114,
+      "z": 237,
+      "rot": 2.2,
+      "tier": "common",
+      "gold": [
+        30,
+        50
+      ],
+      "loot": "chest_common"
+    },
+    "thornfield_stump": {
+      "x": -92,
+      "z": 228,
+      "rot": -0.8,
+      "tier": "rare",
+      "gold": [
+        60,
+        100
+      ],
+      "loot": "chest_rare"
     }
   },
   "pages": {
@@ -750,6 +772,38 @@
         "When she is hurt she calls her children. When she rears up, jump, or she will break you on the ground.",
         "Grisel, if this reaches you: I was too stubborn to go home. Do not be like me. Keep the glade."
       ]
+    }
+  },
+  "lanterns": {
+    "lantern_1": {
+      "x": -167.7,
+      "z": 248.7,
+      "rot": 0.72
+    },
+    "lantern_2": {
+      "x": -117.8,
+      "z": 289.9,
+      "rot": -2.29
+    },
+    "lantern_3": {
+      "x": -76,
+      "z": 322,
+      "rot": -2.03
+    },
+    "lantern_4": {
+      "x": -50.0,
+      "z": 301.3,
+      "rot": -0.93
+    },
+    "lantern_5": {
+      "x": -130.9,
+      "z": 322.4,
+      "rot": 2.72
+    },
+    "lantern_6": {
+      "x": -129.2,
+      "z": 252.5,
+      "rot": 1.91
     }
   }
 }

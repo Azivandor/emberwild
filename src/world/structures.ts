@@ -392,6 +392,7 @@ const BUILDERS: Record<string, (p: PlaceDef, rng: () => number) => void> = {
     for (const [dx, dz] of [[-6, -26], [6, -26]]) { place('flag_green', X + dx, Z + dz, 0, 7, 0, 0); addCollider({ x: X + dx, z: Z + dz, r: 0.3 }); }
     place('weaponrack', X + 30, Z + 9, 2.2, 7, 0.5, 0);
     for (const [dx, dz] of [[-6, 14], [3, 13]]) place('crate_long_A', X + dx, Z + dz, rng() * 6, 3.8, 0.6, 0);
+    woodyard(X - 46, Z + 1, rng);
     clutter(['barrel', 'crate_A_big', 'crate_B_small', 'sack', 'bucket_water', 'resource_lumber', 'crate_long_A', 'pallet']);
     gates('fence_stone_straight', 'flag_green', 4);
     treeRing();
@@ -1157,12 +1158,105 @@ const BUILDERS: Record<string, (p: PlaceDef, rng: () => number) => void> = {
       scene.add(w); wisps.push({ m: w, x: X, z: Z, y: y + 1.6, r: 2 + rng() * 6, t0: rng() * 10, sp: 0.2 + rng() * 0.25 });
     }
   },
+  /**
+   * Thornfield: the Fernhold woodcutters' camp, left in a hurry. A ring of cut stumps round one enormous stump, amber
+   * sap still weeping from the cuts, a wrecked cabin, a fallen tent, a felled trunk across the clearing, a cold fire pit
+   * and axes left where they were dropped. The trees they felled got up and walked (spawns.json).
+   */
+  thornfield(p, rng) {
+    const X = p.x, Z = p.z, y = heightAt(X, Z);
+    const BARK = 0x4e3c2e, CUT = 0xb89870, RING = 0x8a6a48;
+    const sap = new THREE.MeshStandardMaterial({ color: 0xffb040, emissive: 0xff8a20, emissiveIntensity: 1.1, roughness: 0.3 });
+    /** A cut stump: bark sides, a pale cut face with rings, sometimes sap weeping from it. */
+    const stump = (x: number, z: number, r: number, h: number, weeping: boolean) => {
+      const g = new THREE.Group(); g.position.set(x, heightAt(x, z) - 0.05, z); g.rotation.y = rng() * 6;
+      const side = mesh(new THREE.CylinderGeometry(r, r * 1.25, h, 9), BARK, { flatShading: true }); side.position.y = h / 2; g.add(side);
+      const top = mesh(new THREE.CircleGeometry(r * 0.94, 12).rotateX(-Math.PI / 2), CUT); top.position.y = h + 0.01; g.add(top);
+      for (const k of [0.35, 0.65]) { const ring = mesh(new THREE.RingGeometry(r * k, r * k + 0.04 * r, 14).rotateX(-Math.PI / 2), RING); ring.position.y = h + 0.02; g.add(ring); }
+      if (weeping) for (let i = 0; i < 3; i++) {
+        const a = rng() * 6.28, drip = new THREE.Mesh(new THREE.CapsuleGeometry(0.06 * r + 0.03, h * 0.5, 3, 6), sap);
+        drip.position.set(Math.cos(a) * r * 1.02, h * 0.68, Math.sin(a) * r * 1.02); g.add(drip);
+      }
+      scene.add(g); addCollider({ x, z, r: r * 1.15 });
+      return g;
+    };
+    /** A woodcutter's axe: stuck in a stump top, or lying in the grass. */
+    const axe = (g: THREE.Object3D, px: number, py: number, pz: number, lean: number, yaw: number) => {
+      const a = new THREE.Group(); a.position.set(px, py, pz); a.rotation.set(lean, yaw, 0); g.add(a);
+      const handle = box(0.07, 1.0, 0.07, 0x7a5a38); handle.position.y = 0.5; a.add(handle);
+      const head = box(0.06, 0.24, 0.36, 0x8a8e94); head.position.set(0, 0.06, 0.12); a.add(head);
+    };
+    // the great stump in the middle, as wide as a cart, sap pooling round its roots
+    const big = stump(X, Z, 3.2, 1.6, true);
+    for (let i = 0; i < 7; i++) {
+      const a = (i / 7) * Math.PI * 2 + rng() * 0.3, len = 3 + rng() * 2;
+      const root = mesh(new THREE.CylinderGeometry(0.25, 0.75, len, 6), BARK, { flatShading: true });
+      root.position.set(Math.cos(a) * (3 + len * 0.35), 0.25, Math.sin(a) * (3 + len * 0.35)); root.rotation.set(0, -a, Math.PI / 2 - 0.25); big.add(root);
+    }
+    const pool = new THREE.Mesh(new THREE.CircleGeometry(1.3, 12).rotateX(-Math.PI / 2), sap);
+    pool.position.set(X + 3.6, heightAt(X + 3.6, Z + 1.5) + 0.04, Z + 1.5); pool.scale.set(1.3, 1, 0.7); scene.add(pool);
+    axe(big, 0.8, 1.55, -0.6, 0.35, 0.6);
+    // the ring of stumps: where the walking trees stood up
+    for (let i = 0; i < 10; i++) {
+      const a = (i / 10) * Math.PI * 2 + rng() * 0.25, d = 8 + rng() * 5;
+      const r = 0.45 + rng() * 0.4, g = stump(X + Math.cos(a) * d, Z + Math.sin(a) * d, r, 0.45 + rng() * 0.6, i % 3 === 0);
+      if (i % 4 === 1) axe(g, 0.1, 0.9, 0, 0.3, rng() * 6);
+    }
+    // a wrecked cabin and a fallen tent
+    building('building_destroyed', X - 13, Z - 10, 0.6, 6);
+    { const t = place('tent', X + 11, Z - 11, 2.4, 6, 0.6, 0); t.rotation.z = 0.35; t.position.y -= 0.6; }
+    // a cold fire pit, a pot knocked over
+    { const fx = X - 5, fz = Z + 8, g = new THREE.Group(); g.position.set(fx, heightAt(fx, fz), fz);
+      for (let i = 0; i < 7; i++) { const st = box(0.35, 0.25, 0.3, 0x6a665e), a = (i / 7) * Math.PI * 2; st.position.set(Math.cos(a) * 0.85, 0.1, Math.sin(a) * 0.85); st.rotation.y = a; g.add(st); }
+      for (let i = 0; i < 3; i++) { const l = box(0.18, 0.18, 1.2, 0x1e1612); l.position.y = 0.1; l.rotation.y = i * 1.1; g.add(l); }
+      const pot = mesh(new THREE.SphereGeometry(0.4, 8, 6), 0x2e2e30); pot.scale.set(1, 0.8, 1); pot.position.set(1.4, 0.3, 0.4); pot.rotation.z = 1.3; g.add(pot);
+      scene.add(g); addCollider({ x: fx, z: fz, r: 1 }); }
+    // a huge felled trunk lying across the east side, its crown long rotted away
+    { const a = 0.35, len = 16, cx = X + 15, cz = Z + 5, trunk = mesh(new THREE.CylinderGeometry(0.9, 1.25, len, 9), BARK, { flatShading: true });
+      trunk.position.set(cx, heightAt(cx, cz) + 0.9, cz); trunk.rotation.set(0, a, Math.PI / 2); scene.add(trunk);
+      const end = mesh(new THREE.CircleGeometry(1.2, 12), CUT); end.position.set(cx - Math.cos(a) * len / 2 - 0.02, trunk.position.y, cz + Math.sin(a) * len / 2); end.rotation.y = -Math.PI / 2 + a; scene.add(end);
+      for (let t = -0.45; t <= 0.46; t += 0.15) addCollider({ x: cx + Math.cos(a) * len * t, z: cz - Math.sin(a) * len * t, r: 1.2 }); }
+    // stacked logs, a sawhorse with a log on it, a chopping block
+    for (const [dx, dz, r] of [[-15, 3, 0.2], [-16, 6, 1.1], [6, -14, 2.5]]) place('resource_lumber', X + dx, Z + dz, r, 4.5, 0.7, 0);
+    { const sx = X - 9, sz = Z - 3, g = new THREE.Group(); g.position.set(sx, heightAt(sx, sz), sz); g.rotation.y = 0.9;
+      for (const e of [-0.9, 0.9]) for (const s of [-1, 1]) { const leg = box(0.1, 1.1, 0.1, 0x6a4a2e); leg.position.set(e, 0.5, s * 0.25); leg.rotation.x = -s * 0.35; g.add(leg); }
+      const log = mesh(new THREE.CylinderGeometry(0.32, 0.32, 3, 8), BARK, { flatShading: true }); log.rotation.z = Math.PI / 2; log.position.y = 1.15; g.add(log);
+      scene.add(g); addCollider({ x: sx, z: sz, r: 1.2 }); }
+    // an old warning, scratched on a board by the road in
+    { const wx = X - 14, wz = Z + 12, g = new THREE.Group(); g.position.set(wx, heightAt(wx, wz), wz); g.rotation.y = facing(wx, wz, X - 30, Z + 6);
+      const post = box(0.16, 2, 0.16, 0x5a4028); post.position.y = 1; g.add(post);
+      const board = box(1.2, 0.6, 0.06, 0x8a6a48); board.position.set(0, 1.7, 0.1); board.rotation.z = -0.12; g.add(board);
+      for (let i = 0; i < 3; i++) { const sc = box(0.8 - i * 0.15, 0.04, 0.02, 0x3a2a1a); sc.position.set(-0.05, 1.85 - i * 0.14, 0.14); sc.rotation.z = -0.12; g.add(sc); }
+      scene.add(g); addCollider({ x: wx, z: wz, r: 0.25 }); }
+    // amber sap glistening in the grass, and the odd bone
+    for (let i = 0; i < 8; i++) {
+      const a = rng() * 6.28, d = 5 + rng() * 11, px = X + Math.cos(a) * d, pz = Z + Math.sin(a) * d;
+      const drop = new THREE.Mesh(new THREE.CircleGeometry(0.3 + rng() * 0.35, 8).rotateX(-Math.PI / 2), sap); drop.position.set(px, heightAt(px, pz) + 0.03, pz); scene.add(drop);
+    }
+    void y;
+  },
 };
 
 const spinners: { o: THREE.Object3D; speed: number }[] = [];
 /** Bubbles rising out of Grisel's cauldron, and wisps circling the glade (updateStructures moves them). */
 const bubbles: { m: THREE.Mesh; x: number; z: number; y: number; t0: number }[] = [];
 const wisps: { m: THREE.Mesh; x: number; z: number; y: number; r: number; t0: number; sp: number }[] = [];
+
+/** Osric's woodyard behind Fernhold's west houses: a chopping block with an axe in it, a sawhorse, logs and a cart of planks. */
+function woodyard(X: number, Z: number, rng: () => number): void {
+  const block = mesh(new THREE.CylinderGeometry(0.5, 0.58, 0.7, 9), 0x6a4e36, { flatShading: true }); block.position.set(X + 1.5, heightAt(X + 1.5, Z + 2) + 0.35, Z + 2); scene.add(block);
+  const handle = box(0.07, 0.9, 0.07, 0x7a5a38); handle.position.set(X + 1.5, block.position.y + 0.75, Z + 2); handle.rotation.z = 0.4; scene.add(handle);
+  const head = box(0.3, 0.22, 0.06, 0x8a8e94); head.position.set(X + 1.35, block.position.y + 0.38, Z + 2); head.rotation.z = 0.4; scene.add(head);
+  addCollider({ x: X + 1.5, z: Z + 2, r: 0.6 });
+  for (let i = 0; i < 6; i++) { const ch = box(0.2, 0.06, 0.12, 0xc8a878); ch.position.set(X + 1 + rng() * 1.6, heightAt(X, Z) + 0.03, Z + 1.2 + rng() * 1.8); ch.rotation.y = rng() * 6; scene.add(ch); }
+  place('resource_lumber', X - 2.5, Z - 3, 0.3, 4.5, 0.7, 0);
+  place('resource_lumber', X - 3, Z + 3.5, 1.4, 4.5, 0.7, 0);
+  place('pallet', X + 1, Z - 4.5, 0.2, 3.8, 0.6, 0);
+  const g = new THREE.Group(); g.position.set(X - 1, heightAt(X - 1, Z), Z); g.rotation.y = Math.PI / 2;
+  for (const e of [-0.9, 0.9]) for (const s of [-1, 1]) { const leg = box(0.1, 1.1, 0.1, 0x6a4a2e); leg.position.set(e, 0.5, s * 0.25); leg.rotation.x = -s * 0.35; g.add(leg); }
+  const log = mesh(new THREE.CylinderGeometry(0.3, 0.3, 2.6, 8), 0x5a4636, { flatShading: true }); log.rotation.z = Math.PI / 2; log.position.y = 1.12; g.add(log);
+  scene.add(g); addCollider({ x: X - 1, z: Z, r: 1.1 });
+}
 
 /** A mushroom at (x, z): a pale stem and a glowing cap; `big` ones (giant, in the glade) block the way. */
 const capGeo = new THREE.SphereGeometry(1, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2);

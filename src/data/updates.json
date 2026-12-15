@@ -1,5 +1,49 @@
 [
   {
+    "version": "0.24",
+    "title": "The Walking Wood",
+    "intro": "Something at the edge of the Gloomwood has started to move. And your bag finally has some order to it.",
+    "sections": [
+      {
+        "heading": "Your bag",
+        "items": [
+          "The bag is now sorted into **tabs**: Weapons, Clothes, Trinkets, Potions, Food, Magic, Materials, and Quest & tools. Click a tab, or use the **left and right arrow keys** while the bag is open.",
+          "Each tab shows how many things are in it. The **All** tab still shows everything, now grouped by kind."
+        ]
+      },
+      {
+        "heading": "New places",
+        "items": [
+          "An **abandoned woodcutters' camp** off the Gloomwood road, left in a great hurry. Follow the track east where the road bends.",
+          "A **woodcutter's yard** behind the houses on the west side of Fernhold."
+        ]
+      },
+      {
+        "heading": "New dangers",
+        "items": [
+          "**Walking trees.** Slow, but they hit like a falling oak. Keep your distance from their arms.",
+          "And one of them is much, much older than the rest."
+        ]
+      },
+      {
+        "heading": "The Pilgrims' Way",
+        "items": [
+          "Old **lantern posts** stand along the Gloomwood roads, long gone dark. Press **E** by one to light it.",
+          "Rest in a lit lantern's glow to **mend quickly**, and it burns venom right out of you.",
+          "Someone in Fernhold knows what they were for, once the shrine is quiet again."
+        ]
+      },
+      {
+        "heading": "Side quests and crafting",
+        "items": [
+          "Four new side quests in and around the Gloomwood.",
+          "A woodcutter in Fernhold can turn **heartwood** into shields, staves, a crossbow and bark armour. Rotwoods carry it, if you can fell them.",
+          "New treasure chests to find."
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.23",
     "title": "Into the Gloom",
     "intro": "The Gloomwood goes deeper than the road. Step off it, if you dare, and see what lives in the grey.",

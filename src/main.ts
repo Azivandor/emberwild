@@ -17,7 +17,7 @@ import { keys } from './game/keys';
 import { initNpcs, npcById, updateNpcs } from './game/npcs';
 import { initPlayer, player, rebuildPlayer, SPAWN_POINT, updatePlayer } from './game/player';
 import { chosenName, closeCreate, creating, openCreate } from './ui/create';
-import { openBag, closeBag, renderBag } from './ui/bag';
+import { openBag, closeBag, renderBag, setBagTab } from './ui/bag';
 import { equip } from './game/equipment';
 import { rollLoot, useItem } from './game/items';
 import { currentWeapon } from './game/weapons';
@@ -50,6 +50,7 @@ import { preloadModels } from './engine/assets';
 import { modelFiles } from './models/characters';
 import { CLASSES, COURSES, ENEMIES, ITEM_FILES, NPCS, PLACES, RACES } from './data';
 import { poison, poisonPlayer, updatePoison } from './game/poison';
+import { initLanterns, lanternAt, lightLantern, syncLanterns, updateLanterns } from './game/lanterns';
 import { cold, exposure, setBlizzard, updateCold, updateWeather, warmth } from './game/cold';
 import { ICE_HOLES } from './world/structures';
 import { race, raceDebug, resetRaces, updateRaces } from './game/races';
@@ -70,6 +71,7 @@ async function boot(): Promise<void> {
   initPlayer();
   initNpcs();
   initTreasure();
+  initLanterns();
   spawnEnemies();
   initQuests();
   initInput();
@@ -109,6 +111,7 @@ function startGame(fromSave: boolean): void {
   player.pos.set(SPAWN_POINT.x, heightAt(SPAWN_POINT.x, SPAWN_POINT.z), SPAWN_POINT.z);
   rebuildPlayer();
   syncTreasure();
+  syncLanterns();
   resetGathering();
   toggleBuild(false);
   rebuildAll();
@@ -148,6 +151,7 @@ function loop(): void {
     updateSpells(dt);
     updatePickups(dt);
     updateTreasure(dt, state.time);
+    updateLanterns(dt, state.time);
     updateGathering(dt, player.pos);
     updateFishing(dt, state.time);
     updateHorses(dt);
@@ -183,4 +187,4 @@ boot().catch(err => {
 
 // Hooks for automated tests (scripts/smoke.cjs). Not used by the game itself.
 declare global { interface Window { __game: unknown } }
-window.__game = { get ready() { return ready; }, mapPos, riverDist, BRIDGES, poison, poisonPlayer, boltsInAir, cold, setBlizzard, warmth, exposure, ICE_HOLES, races: { race, debug: raceDebug, COURSES }, horses: { debug: horseDebug, ride, get mine() { return mine; }, dismount, horseKey, mount, mounted, myHorse, riderHorse, rollHorse, startTaming, taming, tameAction, wildNear, syncPaddocks }, motes, setQuality, useItem, frostAt, gloomAt, meadowAt, roadDist, PLACES, fishing, fishSpot, startFishing, stopFishing, fishAction, pickFish, cam, day, state, openBag, closeBag, renderBag, equip, rebuildPlayer, rollLoot, currentWeapon, cast, cooldowns, player, enemies, heightAt, startGame, keys, talkTo, doorAt, useDoor, rooms, openShop, openJournal, openMap, fastTravel, treasureAt, openTreasure, nodeAt, nearestNode, gather, openCraft, craft, openUpdates, closeUpdates, updatesOpen, build, buildTarget, canPlace, placePiece, removePiece, selectPiece, toggleBuild, usableAt, sleep, homePoint, groundAt, choose, writeSave, loadSave, SAVE_VERSION, loadedChunkCount };
+window.__game = { get ready() { return ready; }, mapPos, riverDist, BRIDGES, poison, poisonPlayer, boltsInAir, cold, setBlizzard, warmth, exposure, ICE_HOLES, races: { race, debug: raceDebug, COURSES }, horses: { debug: horseDebug, ride, get mine() { return mine; }, dismount, horseKey, mount, mounted, myHorse, riderHorse, rollHorse, startTaming, taming, tameAction, wildNear, syncPaddocks }, motes, setQuality, useItem, frostAt, gloomAt, meadowAt, roadDist, PLACES, fishing, fishSpot, startFishing, stopFishing, fishAction, pickFish, cam, day, state, openBag, closeBag, renderBag, setBagTab, equip, rebuildPlayer, rollLoot, currentWeapon, cast, cooldowns, player, enemies, heightAt, startGame, keys, talkTo, doorAt, useDoor, rooms, openShop, openJournal, openMap, fastTravel, treasureAt, openTreasure, lanternAt, lightLantern, nodeAt, nearestNode, gather, openCraft, craft, openUpdates, closeUpdates, updatesOpen, build, buildTarget, canPlace, placePiece, removePiece, selectPiece, toggleBuild, usableAt, sleep, homePoint, groundAt, choose, writeSave, loadSave, SAVE_VERSION, loadedChunkCount };

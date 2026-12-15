@@ -26,6 +26,42 @@ const KIND_NAME: Record<string, string> = {
 };
 
 let selected: string | null = null;
+
+/** The bag's tabs, in order. Each item falls in exactly one (`category()`); "all" shows everything, sorted in tab order. */
+export const BAG_TABS = [
+  { id: 'all', label: 'All', icon: '🎒' },
+  { id: 'weapons', label: 'Weapons', icon: '⚔️' },
+  { id: 'clothes', label: 'Clothes', icon: '🛡️' },
+  { id: 'trinkets', label: 'Trinkets', icon: '💍' },
+  { id: 'potions', label: 'Potions', icon: '🧪' },
+  { id: 'food', label: 'Food', icon: '🍲' },
+  { id: 'magic', label: 'Magic', icon: '📖' },
+  { id: 'materials', label: 'Materials', icon: '🪵' },
+  { id: 'quest', label: 'Quest & tools', icon: '📜' },
+] as const;
+export type BagTab = typeof BAG_TABS[number]['id'];
+
+/** Which tab an item belongs in. */
+export function category(it: ItemDef): Exclude<BagTab, 'all'> {
+  switch (it.type) {
+    case 'weapon': case 'offhand': return 'weapons';
+    case 'head': case 'armor': return 'clothes';
+    case 'trinket': return 'trinkets';
+    case 'consumable': return it.food ? 'food' : 'potions';
+    case 'tome': return 'magic';
+    case 'material': return 'materials';
+    default: return 'quest';
+  }
+}
+
+/** The open tab; kept while the game runs, so the bag reopens where you left it. */
+let tab: BagTab = 'all';
+export function setBagTab(t: BagTab): void { tab = t; renderBag(); }
+/** Next or previous tab (arrow keys, Q / E). */
+export function stepBagTab(d: number): void {
+  const i = BAG_TABS.findIndex(t => t.id === tab), n = BAG_TABS.length;
+  setBagTab(BAG_TABS[(i + d + n) % n].id);
+}
 export const bagOpen = () => !$('bag').classList.contains('hidden');
 
 export function openBag(): void {
@@ -114,11 +150,22 @@ export function renderBag(): void {
   stat(kind.label + ' damage', String(Math.round(weaponDamage()))); stat('Armour', String(armor())); stat('Warmth', String(warmth()));
   stat('Critical hits', Math.round(critChance() * 100) + '%'); stat('Spell power', '+' + Math.round(spellPower() * 100) + '%');
 
-  // bag
-  const grid = $('bagGrid'); grid.replaceChildren();
-  const order = (id: string) => ({ consumable: 0, material: 2, quest: 3 } as Record<string, number>)[ITEMS[id].type] ?? 1;
-  const ids = Object.keys(state.inventory).sort((x, y) => order(x) - order(y) || ITEMS[x].name.localeCompare(ITEMS[y].name));
+  // bag: tabs, then the items of the open tab
+  const rank = (id: string) => BAG_TABS.findIndex(t => t.id === category(ITEMS[id]));
+  const all = Object.keys(state.inventory).sort((x, y) => rank(x) - rank(y) || ITEMS[x].name.localeCompare(ITEMS[y].name));
+  const count = (t: BagTab) => (t === 'all' ? all.length : all.filter(id => category(ITEMS[id]) === t).length);
+  const tabs = $('bagTabs'); tabs.replaceChildren();
+  for (const t of BAG_TABS) {
+    const n = count(t.id);
+    const b = el('button', 'btab' + (t.id === tab ? ' on' : '') + (n || t.id === 'all' ? '' : ' none')) as HTMLButtonElement;
+    b.id = 'tab_' + t.id; b.title = t.label;
+    b.append(el('span', 'ti', t.icon), el('span', 'tl', t.label), el('span', 'tn', String(n)));
+    b.onclick = () => { SFX.pickup(); setBagTab(t.id); };
+    tabs.append(b);
+  }
+  const ids = tab === 'all' ? all : all.filter(id => category(ITEMS[id]) === tab);
   if (selected && !ids.includes(selected)) selected = null;
+  const grid = $('bagGrid'); grid.replaceChildren();
   for (const id of ids) {
     const it = ITEMS[id];
     const cell = el('div', 'cell' + (id === selected ? ' sel' : ''), it.icon);
@@ -130,13 +177,13 @@ export function renderBag(): void {
     cell.ondblclick = () => act(id);
     grid.append(cell);
   }
-  if (!ids.length) grid.append(el('div', 'itype', 'Your bag is empty.'));
+  if (!ids.length) grid.append(el('div', 'itype', tab === 'all' ? 'Your bag is empty.' : `No ${BAG_TABS.find(t => t.id === tab)!.label.toLowerCase()} in your bag.`));
 
   renderSpells();
 
   // selected item
   const info = $('itemInfo'); info.replaceChildren();
-  if (!selected) { info.append(el('div', 'itype', 'Click an item to see it. Double-click to equip or use.')); return; }
+  if (!selected) { info.append(el('div', 'itype', 'Click an item to see it. Double-click to equip or use. Left and right arrows switch tabs.')); return; }
   const it = ITEMS[selected];
   const name = el('div', 'iname', it.name); name.style.color = RARITY_COLOR[rarityOf(selected)];
   info.append(name, el('div', 'itype', `${rarityOf(selected)} · ${typeLine(it)}`));
