@@ -1,5 +1,20 @@
 [
   {
+    "version": "0.24.2",
+    "title": "Settling In",
+    "intro": "A small follow-up to the speed tune-up.",
+    "sections": [
+      {
+        "heading": "Smoother play",
+        "items": [
+          "On **High**, the game no longer judges your computer's speed during the first few seconds after you start or load a game, when everything is still settling in.",
+          "If it had to make the picture a little less sharp, it now tries to bring the sharpness and smooth edges back as soon as the game runs steadily at about 45 frames a second, instead of waiting for 60.",
+          "A single short hiccup no longer makes it lower the picture quality."
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.24.1",
     "title": "Smoother Going",
     "intro": "A tune-up for slower computers, so High graphics stays smooth.",

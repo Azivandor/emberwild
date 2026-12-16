@@ -65,7 +65,7 @@ function apply(): void {
     sun.shadow.map?.dispose(); sun.shadow.map = null;
   }
   renderer.shadowMap.needsUpdate = true;
-  upBlocked = false; goodFor = 0;
+  blockedUntil = 0; goodFor = 0; slowFor = 0;
   if (high) {
     if (!composer) { samples = 4; build(); }
     composer!.setPixelRatio(renderer.getPixelRatio());
@@ -115,12 +115,15 @@ function setSmoothing(on: boolean): void {
   if (composer) { composer.dispose(); composer = null; bloom = null; build(); composer!.setPixelRatio(renderer.getPixelRatio()); composer!.setSize(innerWidth, innerHeight); }
 }
 
-let lastT = 0, acc = 0, frames = 0, goodFor = 0, sinceUp = 999, upBlocked = false;
+let lastUp: 'smooth' | 'sharp' = 'sharp';
+let lastT = 0, acc = 0, frames = 0, goodFor = 0, slowFor = 0, sinceUp = 999, blockedUntil = 0, judgeFrom = Infinity;
+/** Start judging the frame rate 15 seconds from now (call when a game starts: the first moments are always slow). */
+export function startAdapting(now: number): void { judgeFrom = now + 15000; goodFor = 0; slowFor = 0; }
 /**
- * Keep High smooth on slower computers: every two seconds, look at the frame rate. Below about 38 frames a second,
- * draw the picture a step less sharp (down to the screen's own pixels), then without edge smoothing. After ten
- * seconds at a steady 57 or more, step back up; if that makes it slow again straight away, stay down for this visit.
- * The glow, soft shadows and colours of High always stay.
+ * Keep High smooth on slower computers: every two seconds, look at the frame rate. Four slow seconds in a row (below
+ * about 38 frames a second) draw the picture a step less sharp (down to the screen's own pixels), then without edge
+ * smoothing. Ten steady seconds at 45 or more try a step back up (edge smoothing first); if that makes it slow
+ * again straight away, it steps down and does not try again for two minutes. The glow, soft shadows and colours always stay.
  */
 export function adaptResolution(now: number): void {
   const d = now - lastT; lastT = now;
@@ -129,17 +132,24 @@ export function adaptResolution(now: number): void {
   if (acc < 2000) return;
   const ms = acc / frames; acc = 0; frames = 0; sinceUp += 2;
   perf.fps = Math.round(1000 / ms); perf.ms = ms;
-  if (quality === 'high') {
+  if (quality === 'high' && now >= judgeFrom) {
     const r = renderer.getPixelRatio(), max = maxRatio();
     if (ms > 26) {
-      goodFor = 0;
-      if (sinceUp <= 10) upBlocked = true;
-      if (r > 1.001) setRatio(Math.max(1, r - 0.25));
-      else if (samples > 0) setSmoothing(false);
-    } else if (ms < 17.5 && !upBlocked && (samples === 0 || r < max - 0.001)) {
-      goodFor += 2;
-      if (goodFor >= 10) { goodFor = 0; sinceUp = 0; if (samples === 0) setSmoothing(true); else setRatio(Math.min(max, r + 0.25)); }
-    } else goodFor = 0;
+      goodFor = 0; slowFor += 2;
+      if (slowFor >= 4) {
+        slowFor = 0;
+        if (sinceUp <= 12) blockedUntil = now + 120000;
+        if (sinceUp <= 12 && samples > 0 && lastUp === 'smooth') setSmoothing(false);
+        else if (r > 1.001) setRatio(Math.max(1, r - 0.25));
+        else if (samples > 0) setSmoothing(false);
+      }
+    } else if (ms < 22.3 && now >= blockedUntil && (samples === 0 || r < max - 0.001)) {
+      slowFor = 0; goodFor += 2;
+      if (goodFor >= 10) {
+        goodFor = 0; sinceUp = 0;
+        if (samples === 0) { setSmoothing(true); lastUp = 'smooth'; } else { setRatio(Math.min(max, r + 0.25)); lastUp = 'sharp'; }
+      }
+    } else { goodFor = 0; slowFor = 0; }
   }
   perf.sharp = renderer.getPixelRatio() / maxRatio(); perf.smooth = quality === 'high' && samples > 0;
 }

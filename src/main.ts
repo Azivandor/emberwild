@@ -3,7 +3,7 @@ import { initAudio } from './audio/sfx';
 import { validateData } from './data';
 import { camera, hemi, lightDir, sun, updateLighting } from './engine/renderer';
 import { updateWater } from './world/water';
-import { initPostFX, quality, renderFrame, setQuality, adaptResolution } from './engine/postfx';
+import { initPostFX, quality, renderFrame, setQuality, adaptResolution, startAdapting } from './engine/postfx';
 import { motes, updateMotes } from './engine/motes';
 import { day } from './engine/sky';
 import { updateSeeThrough } from './engine/materials';
@@ -96,6 +96,7 @@ async function boot(): Promise<void> {
 
 function startGame(fromSave: boolean): void {
   initAudio();
+  startAdapting(performance.now());
   const s = fromSave ? loadSave() : null;
   if (s) {
     applySave(s);
