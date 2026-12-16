@@ -23,6 +23,10 @@
     "hesper": {
       "name": "Hesper's leaf-book",
       "item": "leaf_page"
+    },
+    "cedd": {
+      "name": "Brother Cedd's roll",
+      "item": "roll_page"
     }
   },
   "chests": {
@@ -115,9 +119,9 @@
       "loot": "chest_rare"
     },
     "cinder_camp": {
-      "x": -161,
-      "z": 300,
-      "rot": 1.9,
+      "x": -169,
+      "z": 291.5,
+      "rot": 0.6,
       "tier": "rare",
       "gold": [
         50,
@@ -771,6 +775,49 @@
         "The mother is here. She is the size of a cart. She knows I am here too.",
         "When she is hurt she calls her children. When she rears up, jump, or she will break you on the ground.",
         "Grisel, if this reaches you: I was too stubborn to go home. Do not be like me. Keep the glade."
+      ]
+    },
+    "roll_1": {
+      "x": -13,
+      "z": 324,
+      "set": "cedd",
+      "title": "I. The Last Pilgrims",
+      "text": [
+        "From the roll of the Hollow Shrine, kept by Brother Cedd.",
+        "Eleven pilgrims this spring, and one novice, Wendel, who eats for three and sings for six. The fire took their oak and gave back warmth, as it has since before the roll began.",
+        "Brother Aldwyn writes from the hill temple to say I am too strict with the boy. Brother Aldwyn once fed a ham to a wolf."
+      ]
+    },
+    "roll_2": {
+      "x": -23.5,
+      "z": 340,
+      "set": "cedd",
+      "title": "II. The Chaplain",
+      "text": [
+        "The chaplain from the fort came again, with questions about the oldest ember. Where it came from. Whether it could be moved. Whether it could be put out.",
+        "I told him it is the seed of the wood, and that a seed is not a question. He smiled at me as if I were a child. I do not like his smile."
+      ]
+    },
+    "roll_3": {
+      "x": -71,
+      "z": 337.5,
+      "set": "cedd",
+      "title": "III. Blue",
+      "text": [
+        "The fire is blue. It gives no warmth. The trees round the shrine went grey in a single night, and the wisps that used to dance here hide in the far glade.",
+        "Little fire-imps came out of the cold ashes this morning and carried off the embers, chattering, one by one. The green one too. I could not catch them. I am too old and they are too quick.",
+        "I have sent Wendel away with the last pilgrims. He cried. So did I, after."
+      ]
+    },
+    "roll_4": {
+      "x": -167.5,
+      "z": 298,
+      "set": "cedd",
+      "title": "IV. The Hoard",
+      "text": [
+        "I followed them west. They have a camp and a king, if a thing that size can be called a king, and he sleeps on the embers like a dragon on gold.",
+        "I cannot take them back. But I can wait. A fire can be lit again by anyone with the heart to carry it. Aldwyn taught me that, the old fool.",
+        "If someone finds this: the green ember. Take it home. Tell Wendel I waited."
       ]
     }
   },

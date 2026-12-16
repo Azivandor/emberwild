@@ -11,6 +11,10 @@ import { frostAt, gloomAt, heightAt } from './terrain';
 const GLOOM_FOG = new THREE.Color(0x3d3a4a);
 const GLOOM_SKY = new THREE.Color(0x8d8fb0);
 let g = 0;
+/** 0..1: how far the Gloomwood has healed (eases in over a few seconds after the quest completes). */
+let heal = 0;
+const HEALED_FOG = new THREE.Color(0x6a7a5a), GREEN_FOG = new THREE.Color();
+const WISP_PALE = new THREE.Color(0xbfe8ff), WISP_GOLD = new THREE.Color(0xffe08a);
 
 // Wisps: small glowing motes that follow the player around while in the gloom.
 const WISPS = 24;
@@ -23,6 +27,7 @@ const seeds = Array.from({ length: WISPS }, (_, i) => ({ a: i * 2.39, r: 4 + (i 
 const m = new THREE.Matrix4();
 
 export const gloomLevel = () => g;
+export const healLevel = () => heal;
 
 // The Frozen Highlands: pale cold haze, bluer light and snow falling around the player.
 const FROST_FOG = new THREE.Color(0xcfdbe6);
@@ -77,14 +82,18 @@ export function applyRegionLook(x: number, z: number, dt: number): void {
   g += (target - g) * Math.min(1, dt * 1.5);
   wisps.visible = g > 0.02;
   if (!wisps.visible) return;
+  // once the wood is healed (quest "heart_of_the_wood") the gloom thins to a soft green haze and the wisps turn gold
+  heal += ((state.quests.heart_of_the_wood?.status === 'done' ? 1 : 0) - heal) * Math.min(1, dt * 0.4);
+  const k = g * (1 - heal * 0.7);
   const fog = scene.fog as THREE.Fog;
-  fog.near *= 1 - g * 0.6;
-  fog.far *= 1 - g * 0.35;
-  fog.color.lerp(GLOOM_FOG, g * 0.6);
-  sun.intensity *= 1 - g * 0.35;
-  hemi.intensity *= 1 - g * 0.1;
-  hemi.color.lerp(GLOOM_SKY, g * 0.5);
+  fog.near *= 1 - k * 0.6;
+  fog.far *= 1 - k * 0.35;
+  fog.color.lerp(GREEN_FOG.copy(GLOOM_FOG).lerp(HEALED_FOG, heal), k * 0.6);
+  sun.intensity *= 1 - k * 0.35;
+  hemi.intensity *= 1 - k * 0.1;
+  hemi.color.lerp(GLOOM_SKY, k * 0.5);
   wispMat.opacity = g * 0.85;
+  wispMat.color.copy(WISP_PALE).lerp(WISP_GOLD, heal);
   const t = state.time;
   seeds.forEach((s, i) => {
     const a = s.a + t * s.s * 0.3;

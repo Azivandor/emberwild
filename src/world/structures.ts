@@ -18,6 +18,14 @@ interface ShrineFire { unique: string; mats: THREE.MeshBasicMaterial[]; lights: 
 const shrineFires: ShrineFire[] = [];
 const flickers: Flicker[] = [];
 /** The North Fire in the cold temple: dead ash under ice until the quest "the_north_fire" is done, then a gold flame. */
+/**
+ * Healing the Gloomwood (quest "heart_of_the_wood"): the Hollow Oak's leaves (hidden until then) come back, its webs and
+ * cocoons go, and the ember bowl at the pilgrims' graves burns again. Made at start-up so the shaders are ready.
+ */
+const healedParts: THREE.Object3D[] = [], witheredParts: THREE.Object3D[] = [];
+let graveFire: THREE.Mesh | null = null, woodHealed = false;
+/** Whether the healed look (leaves on the Hollow Oak, the grave bowl lit) is showing. */
+export const woodShowsHealed = () => woodHealed && healedParts.every(o => o.visible);
 let northFire: { x: number; z: number; flame: THREE.Group; light: THREE.PointLight; crust: THREE.Object3D; lit: boolean } | null = null;
 /** Morwen's sigil: a ring with seven spokes lying on the ground at (x, y, z), glowing pale blue. */
 function sigil(x: number, y: number, z: number, r: number): void {
@@ -1103,12 +1111,18 @@ const BUILDERS: Record<string, (p: PlaceDef, rng: () => number) => void> = {
     }
     tips.push(limb(new THREE.Vector3(X, y + 22.5, Z), new THREE.Vector3(0.15, 1, -0.1).normalize(), 7, 1.6, bark));
     // webs strung between branches, and from the low branches down to the roots
-    for (let i = 0; i < tips.length - 2; i += 2) web(tips[i], tips[i + 2], new THREE.Vector3(X, y + 18, Z));
-    for (const k of [0, 4, 8]) { const t = tips[k]; web(t, new THREE.Vector3(t.x * 0.7 + X * 0.3, heightAt(t.x, t.z) + 1, t.z * 0.7 + Z * 0.3), new THREE.Vector3(X, y + 6, Z)); }
+    for (let i = 0; i < tips.length - 2; i += 2) witheredParts.push(web(tips[i], tips[i + 2], new THREE.Vector3(X, y + 18, Z)));
+    for (const k of [0, 4, 8]) { const t = tips[k]; witheredParts.push(web(t, new THREE.Vector3(t.x * 0.7 + X * 0.3, heightAt(t.x, t.z) + 1, t.z * 0.7 + Z * 0.3), new THREE.Vector3(X, y + 6, Z))); }
     // cocoons hanging from the branches
     for (let i = 0; i < 8; i++) {
       const t = tips[Math.floor(rng() * tips.length)], base = new THREE.Vector3(X, y + 16, Z).lerp(t, 0.5 + rng() * 0.4);
-      cocoon(base.x, base.y - 2.5 - rng() * 3, base.z, base.y, rng);
+      witheredParts.push(...cocoon(base.x, base.y - 2.5 - rng() * 3, base.z, base.y, rng));
+    }
+    // its leaves, hidden until the wood is healed: green clumps at every branch tip and round the crown
+    for (const t of tips) for (let k = 0; k < 2; k++) {
+      const leaf = mesh(new THREE.IcosahedronGeometry(2 + rng() * 1.6, 0), k ? 0x4e7e34 : 0x6a9a3e, { flatShading: true });
+      leaf.position.set(t.x + (rng() - 0.5) * 2.5, t.y + (rng() - 0.3) * 1.5, t.z + (rng() - 0.5) * 2.5); leaf.scale.y = 0.75; leaf.rotation.set(rng() * 3, rng() * 3, 0);
+      leaf.visible = false; scene.add(leaf); healedParts.push(leaf);
     }
     // the split in the trunk: a dark doorway with a faint violet glow inside
     const dx = X + sx * 5.4, dz = Z + sz * 5.4;
@@ -1235,6 +1249,180 @@ const BUILDERS: Record<string, (p: PlaceDef, rng: () => number) => void> = {
     }
     void y;
   },
+  /**
+   * The Cinder camp: the imps' warren in the western Gloomwood. A scorched clearing with glowing cracks, a great ember
+   * pit in the middle, crude huts of charred poles, burnt trees, horned totems, and on the north side the hoard: a heap
+   * of embers and things stolen from the Hollow Shrine, with a throne of charred logs behind it.
+   */
+  cindercamp(p, rng) {
+    const X = p.x, Z = p.z, y = heightAt(X, Z);
+    const CHAR = 0x1c1715, ASH = 0x2b2522;
+    const coal = new THREE.MeshStandardMaterial({ color: 0xff6a1a, emissive: 0xff4a0a, emissiveIntensity: 1.3, roughness: 0.6, flatShading: true });
+    const coldCoal = new THREE.MeshStandardMaterial({ color: 0x8ac8ff, emissive: 0x3a7aff, emissiveIntensity: 1.1, roughness: 0.6, flatShading: true });
+    const crack = new THREE.MeshBasicMaterial({ color: 0xff7a2a });
+    // scorched ground, cracked with glowing seams
+    const ground = mesh(new THREE.CircleGeometry(15.5, 28).rotateX(-Math.PI / 2), ASH); ground.position.set(X, y + 0.03, Z); ground.castShadow = false; scene.add(ground);
+    for (let i = 0; i < 16; i++) {
+      const a = rng() * 6.28, d = 3.5 + rng() * 10, cx = X + Math.cos(a) * d, cz = Z + Math.sin(a) * d;
+      const c = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.02, 1 + rng() * 2.2), crack);
+      c.position.set(cx, heightAt(cx, cz) + 0.06, cz); c.rotation.y = rng() * 3; scene.add(c);
+    }
+    // the ember pit: a ring of blackened stones round a mound of live coals
+    FIRES.push({ x: X, z: Z });
+    { const g = new THREE.Group(); g.position.set(X, y, Z);
+      for (let i = 0; i < 11; i++) {
+        const a = (i / 11) * Math.PI * 2, s = mesh(new THREE.DodecahedronGeometry(0.5, 0), 0x2a2420, { flatShading: true });
+        s.position.set(Math.cos(a) * 2.5, 0.2, Math.sin(a) * 2.5); s.scale.set(1, 0.7, 0.8); s.rotation.y = a; g.add(s);
+      }
+      for (let i = 0; i < 14; i++) {
+        const a = rng() * 6.28, d = rng() * 1.8, c = new THREE.Mesh(new THREE.IcosahedronGeometry(0.28 + rng() * 0.22, 0), coal);
+        c.position.set(Math.cos(a) * d, 0.15 + (1.8 - d) * 0.2, Math.sin(a) * d); c.rotation.set(rng() * 3, rng() * 3, 0); g.add(c);
+      }
+      const flame = new THREE.Mesh(new THREE.ConeGeometry(0.9, 2.4, 7), new THREE.MeshBasicMaterial({ color: 0xff7a2a })); flame.position.y = 1.4; g.add(flame);
+      const inner = new THREE.Mesh(new THREE.ConeGeometry(0.5, 1.5, 7), new THREE.MeshBasicMaterial({ color: 0xffd070 })); inner.position.y = 1.0; g.add(inner);
+      const light = new THREE.PointLight(0xff7a30, 36, 24, 1.6); light.position.y = 2.4; g.add(light);
+      flickers.push({ flame, light, base: 36 });
+      scene.add(g); addCollider({ x: X, z: Z, r: 2.6 });
+      for (let i = 0; i < 5; i++) { const m = smoke(); steam.push({ x: X + (rng() - 0.5), z: Z + (rng() - 0.5), y: y + 2.2, t0: i * 0.8, s: 1.4 + rng() * 0.6, m }); }
+    }
+    // the hoard on the north side: a heap of embers and stolen shrine things, and a throne of charred logs
+    const HX = X + 1, HZ = Z - 10.5, hy = heightAt(HX, HZ);
+    { const heap = mesh(new THREE.SphereGeometry(2.4, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), ASH); heap.scale.set(1, 0.45, 0.8); heap.position.set(HX, hy, HZ); scene.add(heap);
+      for (let i = 0; i < 26; i++) {
+        const a = rng() * 6.28, d = rng() * 2.2, ex = Math.cos(a) * d, ez = Math.sin(a) * d * 0.8;
+        const top = 1.05 * Math.sqrt(Math.max(0, 1 - (d / 2.4) ** 2));
+        const e = new THREE.Mesh(new THREE.IcosahedronGeometry(0.16 + rng() * 0.16, 0), i % 6 === 0 ? coldCoal : coal);
+        e.position.set(HX + ex, hy + top + 0.05, HZ + ez); e.rotation.set(rng() * 3, rng() * 3, 0); scene.add(e);
+      }
+      // gold coins spilled round it
+      for (let i = 0; i < 18; i++) {
+        const a = rng() * 6.28, d = 2.2 + rng() * 1.4, cx = HX + Math.cos(a) * d, cz = HZ + Math.sin(a) * d * 0.8;
+        const coin = mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.03, 8), 0xe8b84a, { metalness: 0.6, roughness: 0.35 });
+        coin.position.set(cx, heightAt(cx, cz) + 0.05, cz); coin.rotation.set(rng() * 0.6, 0, rng() * 0.6); scene.add(coin);
+      }
+      // two stone fire-bowls from the shrine, one tipped over, and a bronze bell on its side
+      const bowl = (bx: number, bz: number, tip: number) => {
+        const b = mesh(new THREE.CylinderGeometry(0.9, 0.5, 0.5, 8), 0x3a3842); b.position.set(bx, heightAt(bx, bz) + 0.3, bz); b.rotation.z = tip; scene.add(b);
+        addCollider({ x: bx, z: bz, r: 0.8 });
+      };
+      bowl(HX - 3.6, HZ + 0.8, 0); bowl(HX + 3.4, HZ - 0.6, 1.2);
+      const bell = mesh(new THREE.CylinderGeometry(0.28, 0.6, 0.9, 10, 1, true), 0xb07a3a, { metalness: 0.7, roughness: 0.35, side: THREE.DoubleSide });
+      bell.position.set(HX - 2.2, hy + 0.45, HZ + 2.3); bell.rotation.set(Math.PI / 2 - 0.2, 0.7, 0); scene.add(bell);
+      addCollider({ x: HX, z: HZ, r: 2.3 });
+      // the throne behind the heap: charred logs lashed together, a horned skull on top
+      const tx = HX, tz = HZ - 3.6, ty = heightAt(tx, tz), t = new THREE.Group(); t.position.set(tx, ty, tz);
+      const seat = box(2.2, 0.9, 1.4, CHAR); seat.position.y = 0.45; t.add(seat);
+      for (let i = 0; i < 5; i++) { const l = mesh(new THREE.CylinderGeometry(0.2, 0.24, 3 + (i % 2) * 0.8, 6), CHAR, { flatShading: true }); l.position.set(-1 + i * 0.5, 1.6 + (i % 2) * 0.4, -0.6); l.rotation.z = (i - 2) * 0.08; t.add(l); }
+      t.add(hornedSkull(0, 3.7, -0.5, 1.4, coal));
+      scene.add(t); addCollider({ x: tx, z: tz, r: 1.4 });
+    }
+    // crude huts of charred poles and patched hide
+    const hide = new THREE.MeshStandardMaterial({ color: 0x4a3426, roughness: 0.95, flatShading: true, side: THREE.DoubleSide });
+    for (const a of [1.3, 2.3, 3.4, 4.3]) {
+      const hx = X + Math.cos(a) * 10.5, hz = Z + Math.sin(a) * 10.5, g = new THREE.Group(); g.position.set(hx, heightAt(hx, hz), hz); g.rotation.y = -a + Math.PI / 2;
+      const cone = new THREE.Mesh(new THREE.ConeGeometry(1.9, 3, 7, 1, true), hide); cone.position.y = 1.5; cone.castShadow = true; g.add(cone);
+      for (let i = 0; i < 5; i++) { const pole = box(0.08, 3.9, 0.08, CHAR), b = (i / 5) * Math.PI * 2; pole.position.set(Math.cos(b) * 1, 1.9, Math.sin(b) * 1); pole.rotation.set(Math.sin(b) * -0.45, 0, Math.cos(b) * 0.45); g.add(pole); }
+      const door = new THREE.Mesh(new THREE.CircleGeometry(0.55, 10), new THREE.MeshBasicMaterial({ color: 0x0a0605 })); door.scale.y = 1.4; door.position.set(0, 0.7, -1.62); door.rotation.set(-0.5, Math.PI, 0); g.add(door);
+      scene.add(g); addCollider({ x: hx, z: hz, r: 1.8 });
+    }
+    // burnt trees round the edge, bare and black
+    for (let i = 0; i < 7; i++) {
+      const a = (i / 7) * Math.PI * 2 + 0.3 + rng() * 0.3, d = 14 + rng() * 4, bx = X + Math.cos(a) * d, bz = Z + Math.sin(a) * d, by = heightAt(bx, bz);
+      if (Math.abs(Math.sin(a)) < 0.35 && Math.cos(a) > 0) continue; // keep the east way in open
+      const h = 6 + rng() * 4, trunk = mesh(new THREE.CylinderGeometry(0.25, 0.55, h, 6), CHAR, { flatShading: true });
+      trunk.position.set(bx, by + h / 2, bz); trunk.rotation.set((rng() - 0.5) * 0.12, 0, (rng() - 0.5) * 0.12); scene.add(trunk);
+      for (let k = 0; k < 3; k++) {
+        const b = rng() * 6.28, dir = new THREE.Vector3(Math.cos(b), 0.5 + rng() * 0.6, Math.sin(b)).normalize();
+        limb(new THREE.Vector3(bx, by + h * (0.5 + k * 0.15), bz), dir, 1.8 + rng() * 1.8, 0.22, CHAR);
+      }
+      addCollider({ x: bx, z: bz, r: 0.6 });
+    }
+    // horned totems with ember eyes, warning the way in
+    for (const [dx, dz] of [[13, -3], [13, 4], [-6, 12]]) { const tx = X + dx, tz = Z + dz, g = new THREE.Group(); g.position.set(tx, heightAt(tx, tz), tz); g.rotation.y = facing(tx, tz, X + 30, Z);
+      const pole = box(0.18, 3, 0.18, CHAR); pole.position.y = 1.5; g.add(pole);
+      g.add(hornedSkull(0, 3.15, 0, 1, coal)); scene.add(g); addCollider({ x: tx, z: tz, r: 0.35 }); }
+    // a spiked fence with gaps to walk through
+    for (let i = 0; i < 14; i++) {
+      if (i % 7 === 0 || i === 3) continue;
+      const a = (i / 14) * Math.PI * 2 + 0.2, x = X + Math.cos(a) * 16.5, z = Z + Math.sin(a) * 16.5;
+      const s = mesh(new THREE.ConeGeometry(0.22, 2.2, 5), CHAR); s.position.set(x, heightAt(x, z) + 0.9, z); s.rotation.set(Math.sin(a) * 0.3, 0, -Math.cos(a) * 0.3); scene.add(s);
+    }
+    place('barrel', X - 6, Z + 5, 0.4, 3.8, 0.6, 0); place('sack', X + 6, Z - 6, 1.4, 3.8, 0.6, 0); place('crate_open', X - 7, Z - 5, 0.8, 3.8, 0.6, 0);
+  },
+  /**
+   * Pilgrims' Rest, east of the Hollow Shrine: the ruin of the hostel where pilgrims slept before the last walk to the
+   * shrine, their graveyard beside it, an old bell-frame and stepping stones toward the shrine. Brother Odo camps here.
+   */
+  pilgrimrest(p, rng) {
+    const X = p.x, Z = p.z;
+    const STONE = 0x77737a, DARK = 0x5a5660, WOOD = 0x4a3826;
+    // the hostel: a long ruin of broken stone walls, its door facing south toward the graves
+    const RX = X + 2, RZ = Z - 5, W = 11, D = 7;
+    const wall = (x0: number, z0: number, x1: number, z1: number, gapFrom = -1, gapTo = -1) => {
+      const len = Math.hypot(x1 - x0, z1 - z0), n = Math.round(len / 1.1);
+      for (let i = 0; i < n; i++) {
+        const t = (i + 0.5) / n; if (t > gapFrom && t < gapTo) continue;
+        const x = x0 + (x1 - x0) * t, z = z0 + (z1 - z0) * t, h = 0.8 + rng() * 2.4 * (0.5 + 0.5 * Math.sin(t * 7 + x0));
+        const b = box(len / n + 0.04, h, 0.6, rng() < 0.5 ? STONE : DARK); b.position.set(x, heightAt(x, z) + h / 2 - 0.1, z); b.rotation.y = -Math.atan2(z1 - z0, x1 - x0); scene.add(b);
+        addCollider({ x, z, r: 0.55, cam: h > 1.6 });
+      }
+    };
+    wall(RX - W / 2, RZ - D / 2, RX + W / 2, RZ - D / 2);
+    wall(RX - W / 2, RZ + D / 2, RX + W / 2, RZ + D / 2, 0.36, 0.56);
+    wall(RX - W / 2, RZ - D / 2, RX - W / 2, RZ + D / 2);
+    wall(RX + W / 2, RZ - D / 2, RX + W / 2, RZ + D / 2, 0.55, 0.85);
+    // a floor of worn flagstones, two roof beams still leaning in, a heap of fallen stone in one corner
+    { const f = box(W - 0.4, 0.1, D - 0.4, 0x5e5a56); f.position.set(RX, heightAt(RX, RZ) + 0.02, RZ); f.castShadow = false; scene.add(f); }
+    for (const [dx, r] of [[-2, 0.55], [2.5, -0.5]]) { const beam = box(0.3, 0.3, D + 1, WOOD); beam.position.set(RX + dx, heightAt(RX, RZ) + 2.1, RZ); beam.rotation.x = r; scene.add(beam); }
+    for (let i = 0; i < 9; i++) { const s = mesh(new THREE.DodecahedronGeometry(0.4 + rng() * 0.3, 0), DARK, { flatShading: true }); s.position.set(RX + W / 2 - 1.3 + (rng() - 0.5) * 1.6, heightAt(RX, RZ) + 0.25 + rng() * 0.3, RZ - D / 2 + 1.3 + (rng() - 0.5) * 1.6); scene.add(s); }
+    addCollider({ x: RX + W / 2 - 1.3, z: RZ - D / 2 + 1.3, r: 1.1 });
+    // Odo's corner: a bedroll, a little table with a candle and books
+    { const bed = box(0.9, 0.15, 2, 0x6a5a48); bed.position.set(RX - W / 2 + 1.2, heightAt(RX, RZ) + 0.12, RZ - 1); scene.add(bed);
+      const tx = RX - 2.6, tz = RZ - D / 2 + 1.1, ty = heightAt(tx, tz), table = box(1.6, 0.8, 0.8, WOOD); table.position.set(tx, ty + 0.4, tz); scene.add(table);
+      for (let i = 0; i < 3; i++) { const b = box(0.32, 0.08, 0.45, [0x7a2a2a, 0x2a4a6a, 0x5a4a2a][i]); b.position.set(tx - 0.4 + i * 0.05, ty + 0.85 + i * 0.08, tz); b.rotation.y = i * 0.3; scene.add(b); }
+      candle(tx + 0.5, ty + 0.8, tz);
+      addCollider({ x: tx, z: tz, r: 0.8 }); }
+    // his campfire by the door, warm and small
+    campfire(RX - 2.5, RZ + D / 2 + 3, true);
+    // the graveyard: rows of small headstones, some leaning, a few with candles still left on them
+    const GX = X + 3, GZ = Z + 7;
+    for (let r = 0; r < 3; r++) for (let c = 0; c < 5; c++) {
+      if (rng() < 0.15) continue;
+      const sx = GX - 6 + c * 3 + (rng() - 0.5) * 0.4, sz = GZ + r * 2.8 + (rng() - 0.5) * 0.4, sy = heightAt(sx, sz);
+      const g = new THREE.Group(); g.position.set(sx, sy, sz); g.rotation.set((rng() - 0.5) * 0.3, (rng() - 0.5) * 0.3, (rng() - 0.5) * 0.25);
+      const col = rng() < 0.5 ? STONE : DARK, slab = box(0.7, 0.9, 0.18, col); slab.position.y = 0.4; g.add(slab);
+      const top = mesh(new THREE.CylinderGeometry(0.35, 0.35, 0.18, 10, 1, false, 0, Math.PI).rotateX(Math.PI / 2).rotateZ(Math.PI / 2), col);
+      top.position.y = 0.85; g.add(top);
+      const mound = mesh(new THREE.SphereGeometry(0.6, 8, 4, 0, Math.PI * 2, 0, Math.PI / 2), 0x3e4a32); mound.scale.set(0.9, 0.3, 1.8); mound.position.set(0, -0.02, 1.1); g.add(mound);
+      scene.add(g); addCollider({ x: sx, z: sz, r: 0.4 });
+      if (rng() < 0.35) candle(sx + 0.45, sy, sz + 0.25);
+    }
+    // an ember bowl on a plinth at the head of the graves, cold since the shrine went dark
+    { const bx = GX - 9.5, bz = GZ + 2.8, by = heightAt(bx, bz);
+      const pl = box(0.8, 1.1, 0.8, STONE); pl.position.set(bx, by + 0.55, bz); scene.add(pl);
+      const bowl = mesh(new THREE.CylinderGeometry(0.6, 0.35, 0.35, 8), 0x3a3842); bowl.position.set(bx, by + 1.28, bz); scene.add(bowl);
+      const ash = mesh(new THREE.CircleGeometry(0.52, 10).rotateX(-Math.PI / 2), 0x3a3634); ash.position.set(bx, by + 1.42, bz); scene.add(ash);
+      graveFire = new THREE.Mesh(new THREE.ConeGeometry(0.35, 0.9, 7), new THREE.MeshBasicMaterial({ color: 0xffc060 })); graveFire.position.set(bx, by + 1.85, bz); graveFire.visible = false; scene.add(graveFire); flickers.push({ flame: graveFire, base: 0 });
+      addCollider({ x: bx, z: bz, r: 0.6 }); }
+    // the bell-frame: pilgrims rang it when they arrived. The bell is gone.
+    { const fx = X - 8, fz = Z - 2, g = new THREE.Group(); g.position.set(fx, heightAt(fx, fz), fz); g.rotation.y = 0.3;
+      for (const s of [-1, 1]) { const post = box(0.25, 3.2, 0.25, WOOD); post.position.set(s * 1.1, 1.6, 0); g.add(post); }
+      const bar = box(2.7, 0.25, 0.3, WOOD); bar.position.y = 3.2; g.add(bar);
+      const rope = box(0.04, 0.9, 0.04, 0x8a7a5a); rope.position.set(0, 2.65, 0); g.add(rope);
+      scene.add(g); addCollider({ x: fx - 1.05, z: fz + 0.3, r: 0.3 }); addCollider({ x: fx + 1.05, z: fz - 0.3, r: 0.3 }); }
+    // stepping stones toward the shrine
+    for (let i = 0; i < 7; i++) {
+      const sx = X - 11 - i * 2.1, sz = Z + 1.5 + i * 0.5 + (rng() - 0.5) * 0.5;
+      const s = mesh(new THREE.CylinderGeometry(0.55 + rng() * 0.2, 0.6, 0.15, 8), 0x6c6870); s.position.set(sx, heightAt(sx, sz) + 0.02, sz); s.rotation.y = rng(); s.castShadow = false; scene.add(s);
+    }
+    // a few dead trees
+    for (const [dx, dz] of [[12, -9], [-7, -11], [13, 12], [-12, 10]]) {
+      const bx = X + dx, bz = Z + dz, by = heightAt(bx, bz), h = 5 + rng() * 3;
+      const trunk = mesh(new THREE.CylinderGeometry(0.2, 0.45, h, 6), 0x3a322c, { flatShading: true }); trunk.position.set(bx, by + h / 2, bz); scene.add(trunk);
+      for (let k = 0; k < 3; k++) { const b = rng() * 6.28; limb(new THREE.Vector3(bx, by + h * (0.55 + k * 0.12), bz), new THREE.Vector3(Math.cos(b), 0.6 + rng() * 0.5, Math.sin(b)).normalize(), 1.5 + rng() * 1.5, 0.18, 0x3a322c); }
+      addCollider({ x: bx, z: bz, r: 0.5 });
+    }
+  },
 };
 
 const spinners: { o: THREE.Object3D; speed: number }[] = [];
@@ -1290,21 +1478,23 @@ function limb(base: THREE.Vector3, dir: THREE.Vector3, len: number, r: number, c
 }
 
 /** A web stretched across the triangle a, b, c (a sheet facing away from c's side). */
-function web(a: THREE.Vector3, b: THREE.Vector3, c: THREE.Vector3): void {
+function web(a: THREE.Vector3, b: THREE.Vector3, c: THREE.Vector3): THREE.Mesh {
   const geo = new THREE.BufferGeometry();
   const mid = a.clone().add(b).multiplyScalar(0.5).lerp(c, 0.35);
   geo.setAttribute('position', new THREE.Float32BufferAttribute([...a.toArray(), ...b.toArray(), ...mid.toArray(), ...a.clone().lerp(c, 0.55).toArray(), ...b.clone().lerp(c, 0.55).toArray()], 3));
   geo.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 1, 0, 0.5, 0.5, 0.15, 0.85, 0.85, 0.85], 2));
   geo.setIndex([0, 2, 1, 0, 3, 2, 1, 2, 4, 3, 4, 2]);
-  scene.add(new THREE.Mesh(geo, webMat()));
+  const m = new THREE.Mesh(geo, webMat()); scene.add(m);
+  return m;
 }
 
 /** A silk cocoon hanging on a thread from height `top`. */
-function cocoon(x: number, y: number, z: number, top: number, rng: () => number): void {
+function cocoon(x: number, y: number, z: number, top: number, rng: () => number): THREE.Object3D[] {
   const c = mesh(new THREE.SphereGeometry(0.5, 8, 6), 0xe4e0d4, { flatShading: true });
   c.scale.set(0.8, 1.6 + rng() * 0.5, 0.8); c.position.set(x, y, z); c.rotation.z = (rng() - 0.5) * 0.3; scene.add(c);
   const thread = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, top - y, 3), new THREE.MeshBasicMaterial({ color: 0xe8e8f0 }));
   thread.position.set(x, (top + y) / 2, z); scene.add(thread);
+  return [c, thread];
 }
 
 /** A clutch of pale spider eggs in the roots, faintly glowing. */
@@ -1317,6 +1507,30 @@ function eggs(x: number, z: number, rng: () => number): void {
     e.position.set(x + (rng() - 0.5) * 1.4, y + 0.25, z + (rng() - 0.5) * 1.4); e.scale.y = 1.2; scene.add(e);
   }
   addCollider({ x, z, r: 0.9 });
+}
+
+/** Dark smoke for the Cinder camp's ember pit (animated with the springs' steam). */
+function smoke(): THREE.Mesh {
+  const m = new THREE.Mesh(steamGeo, new THREE.MeshBasicMaterial({ color: 0x3a3532, transparent: true, opacity: 0.15, depthWrite: false }));
+  scene.add(m); return m;
+}
+
+/** A horned skull with glowing ember eyes, for the imps' totems and throne. */
+function hornedSkull(x: number, y: number, z: number, s: number, eyes: THREE.Material): THREE.Group {
+  const g = new THREE.Group(); g.position.set(x, y, z); g.scale.setScalar(s);
+  const skull = mesh(new THREE.IcosahedronGeometry(0.26, 1), 0xd8ccb4, { flatShading: true }); skull.scale.set(1, 0.95, 1.25); g.add(skull);
+  for (const sd of [-1, 1]) {
+    const horn = mesh(new THREE.ConeGeometry(0.08, 0.55, 5), 0x2a2420); horn.position.set(sd * 0.24, 0.24, -0.05); horn.rotation.z = -sd * 0.7; g.add(horn);
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.06, 6, 4), eyes); eye.position.set(sd * 0.1, 0.03, 0.27); g.add(eye);
+  }
+  return g;
+}
+
+/** A small candle with a steady flame (no light of its own). */
+const candleFlame = new THREE.MeshBasicMaterial({ color: 0xffd27a });
+function candle(x: number, y: number, z: number): void {
+  const c = mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.22, 6), 0xece4d0); c.position.set(x, y + 0.11, z); scene.add(c);
+  const f = new THREE.Mesh(new THREE.ConeGeometry(0.035, 0.1, 5), candleFlame); f.position.set(x, y + 0.28, z); scene.add(f);
 }
 
 
@@ -1353,6 +1567,13 @@ export function updateStructures(time: number): void {
     st.m.position.set(st.x + Math.sin(time * 0.7 + st.t0) * k * 0.8, st.y + k * 4.5, st.z);
     st.m.scale.setScalar(st.s * (0.4 + k * 1.1));
     (st.m.material as THREE.MeshBasicMaterial).opacity = 0.16 * Math.sin(k * Math.PI);
+  }
+  const healed = state.quests.heart_of_the_wood?.status === 'done';
+  if (healed !== woodHealed) {
+    woodHealed = healed;
+    for (const o of healedParts) o.visible = healed;
+    for (const o of witheredParts) o.visible = !healed;
+    if (graveFire) graveFire.visible = healed;
   }
   if (northFire && !northFire.lit && state.quests.the_north_fire?.status === 'done') {
     const f = northFire; f.lit = true;

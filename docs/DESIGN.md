@@ -176,6 +176,19 @@ Shaders are built behind the loading bar (`prewarmShaders()`, measured: 9 mid-ga
 stream in four steps over four frames (`stepChunkBuild()`), the 27 point lights share a pool of 8 (`lightpool.ts`), and
 High lowers its sharpness, then its edge smoothing, while frames are slow (`adaptResolution()`). P shows the frame rate.
 
+v0.25 finishes the Gloomwood depth pass. The Cinder camp (kind `cindercamp`) is rebuilt as the imps' warren: scorched
+ground with glowing cracks, an ember pit with smoke, hide huts, burnt trees, horned totems and the hoard (stolen
+shrine bowls, a bell, coins, a throne of charred logs). New monsters: cinder flingers (small imps that kite and throw
+fire) and the boss Smoulder, Hoard-King of the Imps (Demon model; slam, fire bolts, summons imps). The Pilgrims' Rest
+(kind `pilgrimrest`, east of the Hollow Shrine, a track from the shrine): the ruined hostel, a graveyard, a bell-frame
+and stepping stones; Brother Wendel camps there (shop `wendel`). Side quests: The Shrine Keeper (Iselde, after the
+Hollow Flame), then Wendel's The Ember Hoard (kill the boss; rewards the green-gold ember), Fire in the Trees, Brother
+Cedd's Roll (a seventh lore page set, `cedd`), and The Heart of the Wood (a `visit` to the shrine taking the ember).
+When The Heart of the Wood is done the wood heals: `regions.ts` eases the gloom's fog and dimming to about 40% with a
+greener haze and gold wisps (`healLevel()`), and `structures.ts` shows the Hollow Oak's leaves, hides its webs and
+cocoons and lights the ember bowl at the graves (`woodShowsHealed()`). Nothing new is saved (it follows the quest), so
+the save version is unchanged.
+
 Phase 1 (foundation) is done: TypeScript modules, content in JSON data files, chunk streaming, versioned saves,
 and an automated smoke test.
 
@@ -298,7 +311,9 @@ playable:
     Hesper's leaf-book, six side quests
   - [x] v0.24 The Walking Wood: Thornfield, rotwoods and their elder, Osric's woodwork, the Pilgrims' Way lanterns,
     bag category tabs
-  - [ ] More Gloomwood depth (the Cinder camp, the shrine's surroundings), or the south side of the river
+  - [x] v0.25 Embers in the Gloom: the Cinder camp warren and its boss, cinder flingers, the Pilgrims' Rest and Brother
+    Wendel, Brother Cedd's roll, healing the Gloomwood
+  - [ ] Next: the south side of the river, a new region, or a polish pass from the owner's playtest notes
 
 Act 2 story (draft): after Vael falls, snow starts falling in summer. Iselde suspects Vael did not wake on its own: someone
 wanted the Ember shrines cold. The trail leads to Hearthold, a mining town cut off by wolves and storms. Its warden asks

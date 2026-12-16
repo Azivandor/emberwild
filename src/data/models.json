@@ -897,5 +897,36 @@
     "scale": 0.92,
     "tint": "#c49a6a",
     "hide": []
+  },
+  "imp_flinger": {
+    "file": "quaternius/Demon.glb",
+    "profile": "quaternius",
+    "scale": 0.42,
+    "tint": "#d8c8b8",
+    "glow": "#ffb020",
+    "glowStrength": 0.4
+  },
+  "imp_king": {
+    "file": "quaternius/Demon.glb",
+    "profile": "quaternius",
+    "scale": 1.05,
+    "tint": "#ffd8b8",
+    "glow": "#ff7a1a",
+    "glowStrength": 0.6,
+    "animSpeed": 0.85
+  },
+  "npc_pilgrim": {
+    "file": "kaykit/Rogue_Hooded.glb",
+    "clips": "kaykit/anims.glb",
+    "profile": "kaykit",
+    "scale": 0.86,
+    "tint": "#c8b89a",
+    "hide": [
+      "Knife_Offhand",
+      "1H_Crossbow",
+      "2H_Crossbow",
+      "Knife",
+      "Throwable"
+    ]
   }
 }

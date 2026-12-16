@@ -39,9 +39,9 @@ import { updateLabels } from './ui/labels';
 import { drawMinimap, initMinimap } from './ui/minimap';
 import { drawWorldImage } from './ui/mapimage';
 import { fastTravel, initWorldMap, openMap, updateDiscovery } from './ui/worldmap';
-import { applyRegionLook } from './world/regions';
+import { applyRegionLook, healLevel } from './world/regions';
 import { initWorld, loadedChunkCount, stepChunkBuild, updateChunks, windTime } from './world/chunks';
-import { buildStructures, updateStructures } from './world/structures';
+import { buildStructures, updateStructures, woodShowsHealed } from './world/structures';
 import { applyIndoorLighting, buildInteriors, doorAt, groundAt, mapPos, rooms, torchAt, useDoor } from './world/interiors';
 import { initTreasure, openTreasure, syncTreasure, treasureAt, updateTreasure } from './game/treasure';
 import { BRIDGES, frostAt, gloomAt, heightAt, meadowAt, riverDist, roadDist } from './world/terrain';
@@ -195,4 +195,4 @@ boot().catch(err => {
 
 // Hooks for automated tests (scripts/smoke.cjs). Not used by the game itself.
 declare global { interface Window { __game: unknown } }
-window.__game = { get ready() { return ready; }, mapPos, riverDist, BRIDGES, poison, poisonPlayer, boltsInAir, cold, setBlizzard, warmth, exposure, ICE_HOLES, races: { race, debug: raceDebug, COURSES }, horses: { debug: horseDebug, ride, get mine() { return mine; }, dismount, horseKey, mount, mounted, myHorse, riderHorse, rollHorse, startTaming, taming, tameAction, wildNear, syncPaddocks }, motes, setQuality, useItem, frostAt, gloomAt, meadowAt, roadDist, PLACES, fishing, fishSpot, startFishing, stopFishing, fishAction, pickFish, cam, day, state, openBag, closeBag, renderBag, setBagTab, equip, rebuildPlayer, rollLoot, currentWeapon, cast, cooldowns, player, enemies, heightAt, startGame, keys, talkTo, doorAt, useDoor, rooms, openShop, openJournal, openMap, fastTravel, treasureAt, openTreasure, lanternAt, lightLantern, nodeAt, nearestNode, gather, openCraft, craft, openUpdates, closeUpdates, updatesOpen, build, buildTarget, canPlace, placePiece, removePiece, selectPiece, toggleBuild, usableAt, sleep, homePoint, groundAt, choose, writeSave, loadSave, SAVE_VERSION, loadedChunkCount, lightSources };
+window.__game = { get ready() { return ready; }, mapPos, riverDist, BRIDGES, poison, poisonPlayer, boltsInAir, cold, setBlizzard, warmth, exposure, ICE_HOLES, races: { race, debug: raceDebug, COURSES }, horses: { debug: horseDebug, ride, get mine() { return mine; }, dismount, horseKey, mount, mounted, myHorse, riderHorse, rollHorse, startTaming, taming, tameAction, wildNear, syncPaddocks }, motes, setQuality, useItem, frostAt, gloomAt, meadowAt, roadDist, PLACES, fishing, fishSpot, startFishing, stopFishing, fishAction, pickFish, cam, day, state, openBag, closeBag, renderBag, setBagTab, equip, rebuildPlayer, rollLoot, currentWeapon, cast, cooldowns, player, enemies, heightAt, startGame, keys, talkTo, doorAt, useDoor, rooms, openShop, openJournal, openMap, fastTravel, treasureAt, openTreasure, lanternAt, lightLantern, nodeAt, nearestNode, gather, openCraft, craft, openUpdates, closeUpdates, updatesOpen, build, buildTarget, canPlace, placePiece, removePiece, selectPiece, toggleBuild, usableAt, sleep, homePoint, groundAt, choose, writeSave, loadSave, SAVE_VERSION, loadedChunkCount, lightSources, woodShowsHealed, healLevel };

@@ -483,6 +483,43 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
     await talkAll('iselde');
     check(await quest('the_pilgrims_way') === 'done' && await g(() => window.__game.state.inventory.pilgrim_charm === 1), "Iselde gives you a pilgrim's charm");
 
+    // --- v0.25: the Cinder camp, the Pilgrims' Rest, Brother Wendel and the healing of the wood ---
+    check(await g(() => { const G = window.__game; return ['cinderCamp', 'pilgrimRest'].every(k => G.gloomAt(G.PLACES[k].x, G.PLACES[k].z) > 0.5) && G.roadDist(-31, 331) < 4; }), "the Cinder camp and the Pilgrims' Rest are in the Gloomwood, a track runs from the shrine to the Rest");
+    check(await g(() => { const G = window.__game; return G.enemies.some(e => e.type === 'smoulder') && G.enemies.filter(e => e.type === 'cinder_flinger').length >= 4; }), 'flingers nest round the Cinder camp, and its master sits on the hoard');
+    check(await g(() => !window.__game.woodShowsHealed() && window.__game.healLevel() < 0.01), 'the wood is still grey');
+    await g(() => window.__game.talkTo('iselde'));
+    await pick('Is anyone tending'); await pick('I will do it'); await closeDialogs();
+    check(await quest('the_shrine_keeper') === 'active', 'Iselde tells of an old pilgrim back at the shrine');
+    await g(() => { const G = window.__game; G.state.indoors = null; G.player.pos.set(-18, G.heightAt(-18, 333), 333); });
+    await page.waitForFunction(() => window.__game.state.discovered.includes('pilgrimRest'), null, { timeout: 20000 }).catch(() => {});
+    check(await g(() => window.__game.state.discovered.includes('pilgrimRest')), "the Pilgrims' Rest is found on arrival");
+    await talkAll('wendel');
+    check(await quest('the_shrine_keeper') === 'done', 'Brother Wendel is found');
+    await g(() => window.__game.talkTo('wendel'));
+    await pick('Why is the wood'); await pick('I will do it'); await closeDialogs();
+    check(await quest('the_ember_hoard') === 'active', 'Wendel tells of the stolen embers');
+    await g(() => window.__game.talkTo('wendel'));
+    await pick('The imps are back'); await pick('I will do it'); await closeDialogs();
+    await kill('cinder_flinger', 5);
+    await talkAll('wendel');
+    check(await quest('fire_in_the_trees') === 'done', 'five flingers stopped for Wendel');
+    await kill('smoulder', 1);
+    check(await quest('the_ember_hoard') === 'ready' && await g(() => window.__game.rollLoot('smoulder').includes('hoardfire_brand')), 'the hoard-king falls, and always leaves his blade');
+    await talkAll('wendel');
+    check(await quest('the_ember_hoard') === 'done' && await quest('heart_of_the_wood') === 'active' && await g(() => window.__game.state.inventory.greenwood_ember === 1), 'Wendel finds the green-gold ember in the hoard and gives it to you');
+    await g(() => { const G = window.__game, p = G.PLACES.shrine; G.player.pos.set(p.x + 3, G.heightAt(p.x + 3, p.z - 3), p.z - 3); });
+    await page.waitForFunction(() => window.__game.state.quests.heart_of_the_wood?.status === 'done', null, { timeout: 20000 }).catch(() => {});
+    await closeDialogs();
+    check(await quest('heart_of_the_wood') === 'done' && await g(() => !window.__game.state.inventory.greenwood_ember && window.__game.state.inventory.heartleaf === 1), 'the ember laid on the shrine altar');
+    await page.waitForFunction(() => window.__game.woodShowsHealed() && window.__game.healLevel() > 0.3, null, { timeout: 30000 }).catch(() => {});
+    check(await g(() => window.__game.woodShowsHealed() && window.__game.healLevel() > 0.3), 'the grey lifts from the wood, and the Hollow Oak is in leaf');
+    await g(() => window.__game.talkTo('wendel'));
+    await pick('What happened to Brother'); await pick('I will do it'); await closeDialogs();
+    for (let i = 1; i <= 4; i++) { await g(id => window.__game.openTreasure(id), 'roll_' + i); await closeDialogs(); }
+    await talkAll('wendel');
+    check(await quest('cedds_roll') === 'done' && await g(() => window.__game.state.inventory.cedds_beads === 1), "Cedd's roll found, and Wendel gives you his prayer beads");
+    await g(hp => { window.__game.state.hp = hp; }, hpBefore);
+
 
     // --- Treasure: chests, lore pages, the Ember Chronicle ---
     await g(() => { const G = window.__game; G.state.indoors = null; G.player.pos.set(48, G.heightAt(48, -16), -16); });

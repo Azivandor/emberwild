@@ -1632,6 +1632,178 @@
           "pilgrim_charm": 1
         }
       }
+    },
+    "the_shrine_keeper": {
+      "title": "The Shrine Keeper",
+      "giver": "iselde",
+      "side": true,
+      "after": "hollow_flame",
+      "objective": {
+        "type": "talk",
+        "npc": "wendel"
+      },
+      "text": "Find the old pilgrim who has come back to the Hollow Shrine. He camps at the Pilgrims' Rest, just east of it.",
+      "marker": {
+        "places": [
+          "pilgrimRest"
+        ]
+      },
+      "offer": [
+        "Funny you should ask. A hunter told me an old man walked past the town gate at dawn, barefoot, singing a pilgrim hymn. Nobody has sung those in forty years.",
+        "He went down the road toward the shrine. East of it there was a pilgrims' hostel once. Would you look in on him? The wood is still no place for an old man alone."
+      ],
+      "complete": [
+        "Ah. A visitor who isn't trying to bite me. Sit, sit.",
+        "Iselde sent you? Then you must be the one who lit the shrine again. I watched it from the hills: gold, like when I was a boy. I wept like a child."
+      ],
+      "reward": {
+        "xp": 250,
+        "gold": 40,
+        "items": {
+          "pilgrim_bread": 3
+        }
+      }
+    },
+    "the_ember_hoard": {
+      "title": "The Ember Hoard",
+      "giver": "wendel",
+      "side": true,
+      "after": "the_shrine_keeper",
+      "next": "heart_of_the_wood",
+      "objective": {
+        "type": "kill",
+        "enemy": "smoulder",
+        "count": 1
+      },
+      "text": "Take back the shrine's embers from the master of the Cinder camp, in the western Gloomwood. ({progress}/{count})",
+      "marker": {
+        "places": [
+          "cinderCamp"
+        ],
+        "enemy": "smoulder"
+      },
+      "offer": [
+        "The shrine burns true again, yes. But the wood is still grey. Have you wondered why?",
+        "The shrine's fire was never one flame. It was kept from embers, and the first of them, the oldest, was older than the shrine. A green-gold ember. The wood grew out of its warmth. Every seed, every leaf.",
+        "When the fire went blue, the imps came and carried the embers off like magpies. Their master sits on them in the Cinder camp, west of here. He is bigger than the rest, and he throws fire, and he leaps. When he leaps, so must you.",
+        "Bring the green ember home, and the wood can wake."
+      ],
+      "progress": [
+        "The Cinder camp is in the western Gloomwood, beyond the lake. Their master sits on the hoard at the north end of the camp. When he leaps, jump."
+      ],
+      "complete": [
+        "You've brought them back. Let me see... ash, ash, coals, a candlestick, someone's spoon...",
+        "And there. There it is. Do you feel it? Warm as a hand on your shoulder.",
+        "It isn't mine to carry. You won it. Take it to the shrine and lay it on the altar, and we'll see what an old ember remembers."
+      ],
+      "reward": {
+        "xp": 1200,
+        "gold": 280,
+        "items": {
+          "greenwood_ember": 1,
+          "greater_potion": 2
+        }
+      }
+    },
+    "heart_of_the_wood": {
+      "title": "The Heart of the Wood",
+      "giver": "wendel",
+      "side": true,
+      "speaker": "The Hollow Shrine",
+      "objective": {
+        "type": "visit",
+        "place": "shrine",
+        "r": 12,
+        "take": "greenwood_ember"
+      },
+      "text": "Lay the green-gold ember on the altar of the Hollow Shrine.",
+      "offer": [
+        "Lay it on the altar of the Hollow Shrine, just west of here."
+      ],
+      "progress": [
+        "The Hollow Shrine is just west of the Pilgrims' Rest. Lay the ember on its altar."
+      ],
+      "complete": [
+        "You set the green-gold ember in the altar flame. The gold fire takes it in, and for a heartbeat burns green as spring.",
+        "A warm wind rolls out from the shrine through the grey trees. Somewhere far off, the Hollow Oak creaks like an old man stretching.",
+        "The grey is lifting. Not all at once, but it is lifting. Behind you, at the Pilgrims' Rest, Wendel's old bell-song drifts through the trees."
+      ],
+      "reward": {
+        "xp": 1500,
+        "gold": 300,
+        "items": {
+          "heartleaf": 1
+        }
+      }
+    },
+    "fire_in_the_trees": {
+      "title": "Fire in the Trees",
+      "giver": "wendel",
+      "side": true,
+      "after": "the_shrine_keeper",
+      "objective": {
+        "type": "kill",
+        "enemy": "cinder_flinger",
+        "count": 5
+      },
+      "text": "Put a stop to five cinder flingers in the western Gloomwood. ({progress}/{count})",
+      "marker": {
+        "places": [
+          "cinderCamp"
+        ],
+        "enemy": "cinder_flinger"
+      },
+      "offer": [
+        "The little ones with the long arms, the flingers, they throw coals into the trees for fun. Twice this week I've put out fires with my own cloak.",
+        "They keep out of reach and throw from a distance. Close in quickly, or keep moving. Five of them would make my cloak very grateful."
+      ],
+      "progress": [
+        "Flingers keep their distance and throw coals. Close in fast. They nest round the Cinder camp, west of the lake."
+      ],
+      "complete": [
+        "Five! My cloak thanks you. I thank you. The trees would thank you, if they could.",
+        "Here. I baked this morning. Don't break a tooth."
+      ],
+      "reward": {
+        "xp": 600,
+        "gold": 110,
+        "items": {
+          "pilgrim_bread": 4,
+          "caged_cinder": 1
+        }
+      }
+    },
+    "cedds_roll": {
+      "title": "Brother Cedd's Roll",
+      "giver": "wendel",
+      "side": true,
+      "after": "the_shrine_keeper",
+      "objective": {
+        "type": "collect",
+        "item": "roll_page",
+        "count": 4
+      },
+      "text": "Find the four pages of Brother Cedd's roll around the Hollow Shrine. ({progress}/{count})",
+      "offer": [
+        "Brother Cedd kept the shrine roll: who came, what they brought, what the fire did. He wrote everything down. He was a very annoying man, and a very good one.",
+        "He sent me away and stayed. I never learned what became of him. His roll would be in pieces by now, scattered by wind and imps. Find them for me, if you can. The Rest, the graves, the shrine... and wherever imps take shiny things."
+      ],
+      "progress": [
+        "The Pilgrims' Rest, the graves beside it, the shrine itself, and the imps' hoard. That's where I'd look."
+      ],
+      "complete": [
+        "His hand. Cramped as ever, he hated wasting parchment.",
+        "So that's how it was. He waited for me. Forty years, and he waited.",
+        "Thank you. Take this. It was his. He'd say it was wasted on a hermit."
+      ],
+      "reward": {
+        "xp": 700,
+        "gold": 150,
+        "items": {
+          "cedds_beads": 1,
+          "greater_potion": 2
+        }
+      }
     }
   }
 }

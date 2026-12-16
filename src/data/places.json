@@ -119,14 +119,16 @@
   },
   "cinderCamp": {
     "name": "Cinder camp",
-    "kind": "goblinCamp",
+    "kind": "cindercamp",
     "x": -165,
     "z": 305,
     "flat": {
-      "r": 13,
-      "R": 28,
+      "r": 16,
+      "R": 30,
       "h": 3
-    }
+    },
+    "mapLabel": true,
+    "discover": 45
   },
   "shrine": {
     "name": "Hollow Shrine",
@@ -531,5 +533,18 @@
     },
     "mapLabel": true,
     "discover": 45
+  },
+  "pilgrimRest": {
+    "name": "Pilgrims' Rest",
+    "kind": "pilgrimrest",
+    "x": -18,
+    "z": 328,
+    "flat": {
+      "r": 12,
+      "R": 22,
+      "h": 1.4
+    },
+    "mapLabel": true,
+    "discover": 40
   }
 }

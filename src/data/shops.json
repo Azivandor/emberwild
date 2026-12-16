@@ -120,5 +120,15 @@
       "gloom_draught",
       "greater_potion"
     ]
+  },
+  "wendel": {
+    "name": "Wendel's pack",
+    "greeting": "Pilgrims share what they carry. Pilgrims also have to eat, so I ask a little.",
+    "stock": [
+      "pilgrim_bread",
+      "potion",
+      "antidote",
+      "mana_potion"
+    ]
   }
 }

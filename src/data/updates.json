@@ -1,5 +1,35 @@
 [
   {
+    "version": "0.25.0",
+    "title": "Embers in the Gloom",
+    "intro": "The last big piece of the Gloomwood: the imps' camp grows teeth, and someone has come home to the Hollow Shrine.",
+    "sections": [
+      {
+        "heading": "The Cinder camp",
+        "items": [
+          "The imps' camp in the western Gloomwood is now a proper warren: scorched earth, a roaring ember pit, crude huts, horned totems and a great heap of stolen treasure.",
+          "New monsters: **cinder flingers**, small imps that keep their distance and throw burning coals. Close in fast or keep moving.",
+          "Something big sits on the hoard. It does not like visitors."
+        ]
+      },
+      {
+        "heading": "The Pilgrims' Rest",
+        "items": [
+          "East of the Hollow Shrine stand the ruins of the old pilgrims' hostel, with its graveyard and bell-frame. A track runs there from the shrine.",
+          "An old pilgrim has made camp in the ruins. He has stories, a little food to sell, and a few things he could use help with, once **Iselde** has told you about him (after the main Gloomwood story).",
+          "A new set of lore pages to find, scattered around the shrine and in less friendly places."
+        ]
+      },
+      {
+        "heading": "New things to find",
+        "items": [
+          "A new blade, a horned cap, a little caged coal that never goes out, prayer beads, and **pilgrim's bread**.",
+          "Some say the wood remembers what it was like before the grey. Maybe it can be reminded."
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.24.2",
     "title": "Settling In",
     "intro": "A small follow-up to the speed tune-up.",

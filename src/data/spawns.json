@@ -117,8 +117,8 @@
   },
   {
     "enemy": "shade",
-    "x": 0,
-    "z": 330,
+    "x": 6,
+    "z": 308,
     "count": 2,
     "radius": 5
   },
@@ -903,5 +903,37 @@
     "x": -100,
     "z": 234,
     "unique": "gnarlbark"
+  },
+  {
+    "enemy": "smoulder",
+    "x": -164,
+    "z": 299,
+    "unique": "smoulder"
+  },
+  {
+    "enemy": "cinder_flinger",
+    "place": "cinderCamp",
+    "dx": -10,
+    "dz": 3
+  },
+  {
+    "enemy": "cinder_flinger",
+    "place": "cinderCamp",
+    "dx": 8,
+    "dz": 8
+  },
+  {
+    "enemy": "cinder_flinger",
+    "x": -140,
+    "z": 318,
+    "count": 2,
+    "radius": 4
+  },
+  {
+    "enemy": "cinder_flinger",
+    "x": -128,
+    "z": 290,
+    "count": 2,
+    "radius": 4
   }
 ]

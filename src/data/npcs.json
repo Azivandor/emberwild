@@ -234,6 +234,10 @@
         "quest": "the_pilgrims_way"
       },
       {
+        "label": "Is anyone tending the Hollow Shrine now?",
+        "quest": "the_shrine_keeper"
+      },
+      {
         "label": "Could you brew something for me?",
         "craft": "alchemy"
       },
@@ -873,6 +877,53 @@
       {
         "label": "Make me something from heartwood",
         "craft": "woodwork"
+      }
+    ]
+  },
+  "wendel": {
+    "name": "Brother Wendel",
+    "model": "npc_pilgrim",
+    "x": -15.8,
+    "z": 329.8,
+    "facing": -1.57,
+    "idle": [
+      "Sit by the fire a while. The dead don't mind company.",
+      "I swept the shrine steps this morning. Forty years, and the broom was still where I left it."
+    ],
+    "menu": [
+      {
+        "label": "Who are you?",
+        "say": [
+          "Wendel. I was a novice here when I was a boy, the year the fire went blue. Brother Cedd sent me away with the last of the pilgrims. He stayed.",
+          "When I saw the gold light over the trees, I knew it was time to come home."
+        ]
+      },
+      {
+        "label": "What is this place?",
+        "say": [
+          "The Pilgrims' Rest. Pilgrims slept here the night before the last walk to the shrine, and rang the bell when they arrived. Those who died on the road were buried here, close to the fire.",
+          "The roof went long ago. The bell went with the imps."
+        ]
+      },
+      {
+        "label": "Why is the wood still grey?",
+        "quest": "the_ember_hoard"
+      },
+      {
+        "label": "About the green ember...",
+        "quest": "heart_of_the_wood"
+      },
+      {
+        "label": "The imps are back?",
+        "quest": "fire_in_the_trees"
+      },
+      {
+        "label": "What happened to Brother Cedd?",
+        "quest": "cedds_roll"
+      },
+      {
+        "label": "Can you spare some food?",
+        "shop": "wendel"
       }
     ]
   }
