@@ -1804,6 +1804,169 @@
           "greater_potion": 2
         }
       }
+    },
+    "frostfair_invite": {
+      "title": "The Frostfair",
+      "giver": "merriwen",
+      "event": "winter2026",
+      "objective": {
+        "type": "talk",
+        "npc": "merriwen"
+      },
+      "text": "The Frostfair has come to Ashvale! Find Merriwen at the fair, just west of the village.",
+      "marker": {
+        "places": [
+          "frostfair"
+        ]
+      },
+      "complete": [
+        "Oh, a new face! Welcome to the Frostfair, friend. Lights, games, gingerbread, and the best snowball range this side of the mountains.",
+        "Here, a couple of tokens to start you off. My stall takes tokens, not gold, and everything on it is made for this winter's fair alone.",
+        "And if you've a strong arm and a kind heart, I could use a little help."
+      ],
+      "reward": {
+        "xp": 100,
+        "gold": 20,
+        "items": {
+          "frost_token": 2
+        }
+      }
+    },
+    "gift_snatchers": {
+      "title": "Gift-snatchers",
+      "giver": "merriwen",
+      "side": true,
+      "event": "winter2026",
+      "after": "frostfair_invite",
+      "objective": {
+        "type": "kill",
+        "enemy": "gift_goblin",
+        "count": 6
+      },
+      "text": "Chase off six of the goblins in red hats who are snatching gifts around Ashvale. ({progress}/{count})",
+      "offer": [
+        "Goblins! In little red hats, if you can believe it. They've been sneaking into Ashvale at night and carrying off the gifts people leave by their doors.",
+        "They're about the fields round the village: east past the windmill, and west of here in the hills. Chase off six of them, would you?"
+      ],
+      "progress": [
+        "Goblins in red hats, out in the fields east and west of Ashvale. Six of them should teach the rest some manners."
+      ],
+      "complete": [
+        "Six! The rest will think twice. Well, once. Goblins don't really think twice.",
+        "Tokens for your trouble, and my thanks."
+      ],
+      "reward": {
+        "xp": 300,
+        "gold": 60,
+        "items": {
+          "frost_token": 4
+        }
+      }
+    },
+    "lost_gifts": {
+      "title": "Lost Gifts",
+      "giver": "merriwen",
+      "side": true,
+      "event": "winter2026",
+      "after": "frostfair_invite",
+      "objective": {
+        "type": "collect",
+        "item": "stolen_gift",
+        "count": 5,
+        "enemy": "gift_goblin",
+        "chance": 0.6
+      },
+      "text": "Win back five stolen gifts from the gift-snatchers. ({progress}/{count})",
+      "offer": [
+        "Every gift those goblins carry off has somebody's name on it. Little Bettan's new mittens. The smith's spectacles. A whole cake, once.",
+        "Get five of them back and I'll see they reach the right doors."
+      ],
+      "progress": [
+        "The gift-snatchers carry them. Shake one hard enough and a parcel falls out."
+      ],
+      "complete": [
+        "Mittens, spectacles... is this the cake? It's a bit flat. They'll still be glad of it.",
+        "Here, gingerbread, fresh this morning, and tokens for the stall."
+      ],
+      "reward": {
+        "xp": 300,
+        "gold": 40,
+        "items": {
+          "frost_token": 4,
+          "gingerbread": 3
+        }
+      }
+    },
+    "snowball_champion": {
+      "title": "Snowball Champion",
+      "giver": "jory",
+      "side": true,
+      "event": "winter2026",
+      "after": "frostfair_invite",
+      "objective": {
+        "type": "collect",
+        "item": "champion_ribbon",
+        "count": 1
+      },
+      "text": "Score 20 points or more in one round of Snowball Toss to win the champion's ribbon. ({progress}/{count})",
+      "offer": [
+        "A prize? Oh, there's a prize. Score twenty in one round and you win the champion's ribbon. Nobody's done it this year.",
+        "Golden snowmen count three, and they don't stay up long. Watch for them."
+      ],
+      "progress": [
+        "Twenty points in one round. Golden snowmen count three. Talk to me when you're ready to throw."
+      ],
+      "complete": [
+        "Twenty! I'll pin your name up on the board. Champion of the Frostfair!",
+        "Here's the real prize: tokens, and a sack of the good gingerbread."
+      ],
+      "reward": {
+        "xp": 300,
+        "gold": 50,
+        "items": {
+          "frost_token": 5,
+          "gingerbread": 2
+        }
+      }
+    },
+    "the_stolen_star": {
+      "title": "The Stolen Star",
+      "giver": "merriwen",
+      "side": true,
+      "event": "winter2026",
+      "after": "gift_snatchers",
+      "objective": {
+        "type": "kill",
+        "enemy": "grumblesnow",
+        "count": 1
+      },
+      "text": "Win back the festival star from Old Grumblesnow, in his hollow in the hills west of the Frostfair. ({progress}/{count})",
+      "marker": {
+        "places": [
+          "grumbleDen"
+        ],
+        "enemy": "grumblesnow"
+      },
+      "offer": [
+        "Have you noticed the trees have no stars? Somebody climbed up in the night and took them. Somebody big. With snow in his fur.",
+        "Old Grumblesnow. He lives in a hollow in the hills west of here, and every year he grumbles about the noise and the lights, and this year he's done something about it.",
+        "He's the one who sent those goblins, I'd bet my stall on it. Get the star back. When he heaves up a great armful of snow, jump!"
+      ],
+      "progress": [
+        "Grumblesnow's hollow is in the hills west of the Frostfair. When he lifts an armful of snow over his head, jump."
+      ],
+      "complete": [
+        "The star! You got it back! Quick, quick, up the ladder with it...",
+        "There. Look at it shine. And look, Ashvale's tree has its star again too. Grumblesnow must have hidden them both in that hollow of his.",
+        "Maybe next year we'll invite him. He might grumble less with gingerbread in him."
+      ],
+      "reward": {
+        "xp": 800,
+        "gold": 150,
+        "items": {
+          "frost_token": 8
+        }
+      }
     }
   }
 }

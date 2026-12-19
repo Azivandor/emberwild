@@ -22,7 +22,10 @@ import { equip } from './game/equipment';
 import { rollLoot, useItem } from './game/items';
 import { currentWeapon } from './game/weapons';
 import { cast, cooldowns, updateSpells } from './game/spells';
-import { catchUpQuests, initQuests, startNewGameQuests, talkTo, updateQuests } from './game/quests';
+import { catchUpQuests, initQuests, startNewGameQuests, syncFestivalQuests, talkTo, updateQuests } from './game/quests';
+import { initSnowball, snowball, snowballDebug, startSnowball, endSnowball, throwSnowball, updateSnowball } from './game/snowball';
+import { updateFestive, FAIR, starsShown } from './world/festive';
+import { eventOn, festivalOnDate } from './data/events';
 import { applySave, clearSave, hasSave, loadSave, writeSave, SAVE_VERSION } from './game/save';
 import { maxHp, maxMp, state } from './game/state';
 import { $, toast } from './ui/dom';
@@ -73,6 +76,7 @@ async function boot(): Promise<void> {
   initNpcs();
   initTreasure();
   initLanterns();
+  initSnowball();
   spawnEnemies();
   initQuests();
   initInput();
@@ -101,10 +105,11 @@ function startGame(fromSave: boolean): void {
   if (s) {
     applySave(s);
     catchUpQuests();
+    syncFestivalQuests();
     if (!RACES[state.race]) state.race = 'human';
     if (!CLASSES[state.cls]) state.cls = 'warrior';
   } else {
-    clearSave(); startNewGameQuests();
+    clearSave(); startNewGameQuests(); syncFestivalQuests();
     state.discovered = ['village'];
     state.found = [];
     state.builds = [];
@@ -161,6 +166,7 @@ function loop(): void {
     updateFishing(dt, state.time);
     updateHorses(dt);
     updateRaces(dt);
+    updateSnowball(dt); updateFestive(dt);
     updateBuilding(dt, state.time);
     updateCold(dt); updatePoison(dt); updateQuests(dt);
     { const m = mapPos(player.pos); updateWeather(dt, !state.indoors && frostAt(m.x, m.z) > 0.5); }
@@ -195,4 +201,4 @@ boot().catch(err => {
 
 // Hooks for automated tests (scripts/smoke.cjs). Not used by the game itself.
 declare global { interface Window { __game: unknown } }
-window.__game = { get ready() { return ready; }, mapPos, riverDist, BRIDGES, poison, poisonPlayer, boltsInAir, cold, setBlizzard, warmth, exposure, ICE_HOLES, races: { race, debug: raceDebug, COURSES }, horses: { debug: horseDebug, ride, get mine() { return mine; }, dismount, horseKey, mount, mounted, myHorse, riderHorse, rollHorse, startTaming, taming, tameAction, wildNear, syncPaddocks }, motes, setQuality, useItem, frostAt, gloomAt, meadowAt, roadDist, PLACES, fishing, fishSpot, startFishing, stopFishing, fishAction, pickFish, cam, day, state, openBag, closeBag, renderBag, setBagTab, equip, rebuildPlayer, rollLoot, currentWeapon, cast, cooldowns, player, enemies, heightAt, startGame, keys, talkTo, doorAt, useDoor, rooms, openShop, openJournal, openMap, fastTravel, treasureAt, openTreasure, lanternAt, lightLantern, nodeAt, nearestNode, gather, openCraft, craft, openUpdates, closeUpdates, updatesOpen, build, buildTarget, canPlace, placePiece, removePiece, selectPiece, toggleBuild, usableAt, sleep, homePoint, groundAt, choose, writeSave, loadSave, SAVE_VERSION, loadedChunkCount, lightSources, woodShowsHealed, healLevel };
+window.__game = { get ready() { return ready; }, mapPos, riverDist, BRIDGES, poison, poisonPlayer, boltsInAir, cold, setBlizzard, warmth, exposure, ICE_HOLES, races: { race, debug: raceDebug, COURSES }, horses: { debug: horseDebug, ride, get mine() { return mine; }, dismount, horseKey, mount, mounted, myHorse, riderHorse, rollHorse, startTaming, taming, tameAction, wildNear, syncPaddocks }, motes, setQuality, useItem, frostAt, gloomAt, meadowAt, roadDist, PLACES, fishing, fishSpot, startFishing, stopFishing, fishAction, pickFish, cam, day, state, openBag, closeBag, renderBag, setBagTab, equip, rebuildPlayer, rollLoot, currentWeapon, cast, cooldowns, player, enemies, heightAt, startGame, keys, talkTo, doorAt, useDoor, rooms, openShop, openJournal, openMap, fastTravel, treasureAt, openTreasure, lanternAt, lightLantern, nodeAt, nearestNode, gather, openCraft, craft, openUpdates, closeUpdates, updatesOpen, build, buildTarget, canPlace, placePiece, removePiece, selectPiece, toggleBuild, usableAt, sleep, homePoint, groundAt, choose, writeSave, loadSave, SAVE_VERSION, loadedChunkCount, lightSources, woodShowsHealed, healLevel, snowball: { state: snowball, debug: snowballDebug, start: startSnowball, end: endSnowball, throw: throwSnowball }, FAIR, starsShown, eventOn, festivalOnDate };

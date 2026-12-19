@@ -17,6 +17,7 @@ import { CLASSES, ITEMS, RACES } from '../data';
 import { currentWeapon } from '../game/weapons';
 import { cold, exposure, warmth } from '../game/cold';
 import { itemCount, maxHp, maxMp, state, xpNeed } from '../game/state';
+import { snowball } from '../game/snowball';
 import { $, updateToast } from './dom';
 
 let lastKey = '';
@@ -95,7 +96,7 @@ export function updateHUD(dt: number): void {
   const fish = foot && !npc && !loot && !own && !node && !myHorse && !wild && !door && !fishing.on && !build.on ? fishSpot(player.pos, player.facing) : null;
   const action = npc ? `talk to ${npc.def.name}` : myHorse ? `ride ${myHorse.rec.name}` : wild ? 'climb on the wild horse' : loot ? (loot.kind === 'chest' ? 'open the chest' : 'read the page') : lamp ? 'light the old lantern' : own ? (own.kind === 'bed' ? 'sleep in your bed' : own.kind === 'campfire' ? 'cook at your campfire' : 'use your workbench') : node ? `${node.def.verb} ${ITEMS[node.def.item].name.toLowerCase()}` : door ? (door.exit ? (door.room.parent ? (door.room.parent.up ? 'go back down' : 'climb back up') : 'go outside') : door.room.parent ? `${door.room.parent.up ? 'climb up to' : 'go down to'} ${door.room.name}` : `enter ${door.room.name}`) : fish ? 'cast your line' : fishing.on && fishing.phase === 'bite' ? 'hook the fish!' : '';
   const prompt = $('prompt');
-  prompt.classList.toggle('hidden', !action);
+  prompt.classList.toggle('hidden', !action || snowball.on);
   if (action && prompt.dataset.text !== action) {
     prompt.dataset.text = action;
     prompt.replaceChildren('Press ', Object.assign(document.createElement('b'), { textContent: 'E' }), ` to ${action}`);

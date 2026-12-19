@@ -9,6 +9,8 @@ import { addCollider } from './collision';
 import { BRIDGES, deckY, heightAt } from './terrain';
 import { setDoor, updateStolenFire, webMat } from './interiors';
 import { state } from '../game/state';
+import { eventOn } from '../data/events';
+import { buildFrostfair, buildSnowden, festiveAshvale, finishFestive } from './festive';
 
 /** Hand-placed buildings and landmarks. Each place kind in places.json has a builder here. */
 
@@ -377,7 +379,15 @@ const BUILDERS: Record<string, (p: PlaceDef, rng: () => number) => void> = {
     for (const [dx, dz] of [[-5, -2], [5, 3]]) { place('flag_yellow', X + dx * 3, Z + dz * 3 - 14, 0, 6, 0, 0); addCollider({ x: X + dx * 3, z: Z + dz * 3 - 14, r: 0.3 }); }
     gates('fence_wood_straight', 'flag_red');
     treeRing();
+    if (eventOn('winter2026')) festiveAshvale(X, Z, spots);
   },
+  /** The Frostfair (winter festival only, data/events.ts): stall, snowball range, bonfire; see world/festive.ts. */
+  frostfair(p) {
+    buildFrostfair(p.x, p.z);
+    campfire(p.x + 6, p.z + 6, true);
+  },
+  /** The grumbler's hollow (winter festival only): a heap of stolen gifts, a sack, a broken sled. */
+  snowden(p) { buildSnowden(p.x, p.z); },
   /** Fernhold: a green-roofed market town under a keep. */
   town(p, rng) {
     const { X, Z, house, clutter, gates, treeRing } = townKit(p, rng);
@@ -1541,6 +1551,7 @@ export function buildStructures(): void {
     if (!b) throw new Error(`places.json: no builder for kind "${p.kind}"`);
     b(p, rng);
   }
+  finishFestive();
 }
 
 const GOLD = new THREE.Color(0xffb347), COLD = new THREE.Color(0x6fb4ff);

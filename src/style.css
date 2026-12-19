@@ -313,11 +313,11 @@ button.ghost { background: rgba(0,0,0,.3); color: #e8dcc2; border-color: rgba(21
 #horseFill.tired { background: linear-gradient(#e07050, #a03a2a); }
 #horsebar .hhint { font-size: 11px; opacity: .8; }
 #horsebar .hhint b { color: #f3d36b; }
-#racebar { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); min-width: 230px; padding: 7px 12px 8px; background: rgba(28,20,12,.8); border: 2px solid #8a6a3a; border-radius: 8px; font: 13px system-ui, sans-serif; color: #f2e6cc; text-align: center; pointer-events: none; }
-#racebar .rtop { display: flex; justify-content: space-between; gap: 16px; font: bold 15px Georgia, serif; color: #f3d36b; }
-#raceTime { font-variant-numeric: tabular-nums; color: #fff; }
-#raceInfo { margin: 3px 0 4px; }
-#raceInfo b { color: #f3d36b; }
+#racebar, #snowbar { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); min-width: 230px; padding: 7px 12px 8px; background: rgba(28,20,12,.8); border: 2px solid #8a6a3a; border-radius: 8px; font: 13px system-ui, sans-serif; color: #f2e6cc; text-align: center; pointer-events: none; }
+#racebar .rtop, #snowbar .rtop { display: flex; justify-content: space-between; gap: 16px; font: bold 15px Georgia, serif; color: #f3d36b; }
+#raceTime, #snowTime { font-variant-numeric: tabular-nums; color: #fff; }
+#raceInfo, #snowInfo { margin: 3px 0 4px; }
+#raceInfo b, #snowInfo b { color: #f3d36b; }
 #raceList { display: flex; justify-content: center; gap: 10px; font-size: 12px; opacity: .85; }
 #raceList .me { color: #7fd36a; font-weight: bold; opacity: 1; }
 #racecount { position: absolute; top: 30%; left: 50%; transform: translate(-50%, -50%); font: bold 84px Georgia, serif; color: #f3d36b; text-shadow: 0 3px 0 #3a2410, 0 0 24px rgba(0,0,0,.6); pointer-events: none; }
@@ -325,3 +325,4 @@ button.ghost { background: rgba(0,0,0,.3); color: #e8dcc2; border-color: rgba(21
 /* frame counter (P) */
 .perf { position: fixed; left: 50%; top: 8px; transform: translateX(-50%); padding: 3px 10px; border-radius: 6px;
   background: rgba(20, 16, 12, 0.72); color: #f3e6c4; font: 12px/1.4 ui-monospace, monospace; pointer-events: none; z-index: 30; }
+#snowbar .shint { font-size: 11px; opacity: .75; }

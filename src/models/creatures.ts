@@ -401,7 +401,12 @@ function goblin(P: CreatureParams): Creature {
     add(ear, new THREE.ConeGeometry(0.068, 0.36, 4), skinInner, [0, 0.2, 0.02], [1, 1, 0.25]);
     if (s < 0) add(ear, new THREE.TorusGeometry(0.03, 0.008, 4, 8), iron, [0, 0.1, 0.035], [1, 1, 1], [0, Math.PI / 2, 0]); // an iron ring in one ear
   }
-  if (P.hair) { // a scraggly tuft
+  if (P.hat) { // a floppy stocking cap with a white fur band and a pompom (festival goblins)
+    const capM = mat(col(P.hat, 0xc0303a)), fur = smooth(0xf4f2ee);
+    add(head, new THREE.TorusGeometry(0.2, 0.05, 6, 14), fur, [0, 0.33, -0.02], [1, 1, 1], [Math.PI / 2 - 0.15, 0, 0]);
+    add(head, new THREE.ConeGeometry(0.2, 0.42, 10), capM, [0, 0.52, -0.1], [1, 1, 1], [-0.75, 0, 0.15]);
+    add(head, sph(0.06, 8, 6), fur, [0.04, 0.62, -0.32]);
+  } else if (P.hair) { // a scraggly tuft
     const hair = mat(col(P.hair, 0x2a1d14));
     for (const [x, z, a] of [[0, -0.02, 0], [0.05, -0.05, 0.35], [-0.05, -0.05, -0.35], [0, -0.1, -0.1]] as V3[]) add(head, new THREE.ConeGeometry(0.025, 0.16, 5), hair, [x, 0.4, z], [1, 1, 1], [-0.7, 0, a]);
   }

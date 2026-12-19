@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { NPCS } from '../data';
+import { eventOn } from '../data/events';
 import type { NpcDef } from '../data/types';
 import { scene } from '../engine/renderer';
 import { Character } from '../models/characters';
@@ -15,6 +16,7 @@ export const npcs: Npc[] = [];
 
 export function initNpcs(): void {
   for (const [id, def] of Object.entries(NPCS)) {
+    if (!eventOn(def.event)) continue; // a festival NPC, while the festival is off
     const pos = def.room ? roomPos(def.room, def.x, def.z) : new THREE.Vector3(def.x, heightAt(def.x, def.z), def.z);
     const char = new Character(def.model);
     char.root.position.copy(pos);

@@ -18,6 +18,8 @@ import type { Choice } from './dialog';
 import { stableMenu } from './horses';
 import { raceMenu, raceTarget } from './races';
 import { litCount, nearestUnlit } from './lanterns';
+import { eventOn } from '../data/events';
+import { onRibbon, startSnowball, PRIZES, RIBBON_SCORE, ROUND } from './snowball';
 
 /**
  * Data-driven quests (see data/quests.json). Each quest has one objective:
@@ -53,6 +55,18 @@ function bossAlreadyBeaten(id: string): void {
   const o = quest(id)?.objective;
   if (o?.type === 'kill' && SPAWNS.some(s => s.enemy === o.enemy && s.unique && state.killedUniques.includes(s.unique)))
     state.quests[id] = { status: 'ready', progress: o.count };
+}
+
+/**
+ * Festival quests (`event` in quests.json, data/events.ts): while the festival is on, its invitation starts by
+ * itself; once it is over, unfinished festival quests are dropped (finished ones stay in the journal).
+ */
+export function syncFestivalQuests(): void {
+  for (const id of Object.keys(state.quests)) {
+    const ev = quest(id)?.event;
+    if (ev && !eventOn(ev) && state.quests[id].status !== 'done') delete state.quests[id];
+  }
+  for (const [id, q] of Object.entries(Q)) if (q.event && eventOn(q.event) && !q.side && !q.after && !state.quests[id] && q.objective.type === 'talk') startQuest(id, false);
 }
 
 export function startNewGameQuests(): void {
@@ -126,6 +140,7 @@ export function itemFound(item: string): void {
 }
 
 export function initQuests(): void {
+  onRibbon(() => itemFound('champion_ribbon'));
   events.on('enemyKilled', ({ enemy }) => {
     for (const [id, p] of entries()) {
       const o = quest(id).objective;
@@ -196,7 +211,7 @@ export function talkTo(npcId: string): void {
 /** A side quest the NPC could offer now: not yet taken, and its `after` quest is done. */
 function offerable(id: string): boolean {
   const q = quest(id);
-  return !state.quests[id] && (!q.after || state.quests[q.after]?.status === 'done');
+  return !state.quests[id] && eventOn(q.event) && (!q.after || state.quests[q.after]?.status === 'done');
 }
 
 /** The NPC's dialogue choices: talk topics, their shop, crafting, a bed at the inn, side quests on offer, goodbye. */
@@ -223,6 +238,13 @@ function npcMenu(npcId: string): Choice[] {
       out.push({ label: m.label, act: () => openDialog(npc.def.name, ['What can I do for you?'], undefined, stableMenu(npc.def.name, npc.pos, back)) });
     } else if (m.race) {
       out.push({ label: m.label, act: () => openDialog(npc.def.name, ['Fancy your chances? Pay the entry, bring your own horse, and beat my riders round the gates.'], undefined, raceMenu(npc.def.name, npc.pos, back)) });
+    } else if (m.snowball) {
+      const rules = [`Stand on the red mark. Snowmen pop up down the range: knock them over before they sink. A golden one is worth three.`,
+        `Turn with A and D, or the mouse; throw with E, Space or a click. ${ROUND} seconds. ${PRIZES.map(([n, t]) => `${n} points wins ${t} token${t > 1 ? 's' : ''}`).reverse().join(', ')}, and ${RIBBON_SCORE} earns the champion's ribbon.`];
+      out.push({ label: m.label, act: () => openDialog(npc.def.name, rules, undefined, [
+        { label: 'Let me at them!', act: startSnowball },
+        { label: 'Not right now.', act: back },
+      ]) });
     } else if (m.rest !== undefined) {
       const cost = m.rest;
       out.push({ label: `${m.label} (${cost} gold)`, act: () => rest(npc.def.name, cost) });
@@ -290,7 +312,7 @@ export function questTarget(): { x: number; z: number } | null {
   if (q.objective.type === 'visit') return PLACES[q.objective.place];
   if (q.objective.type === 'light') return nearestUnlit(mapPos(player.pos));
   if (!q.marker) return null;
-  let places = q.marker.places.map(k => PLACES[k]);
+  let places = q.marker.places.map(k => PLACES[k]).filter(Boolean);
   const enemy = q.marker.enemy;
   const me0 = mapPos(player.pos);
   // a region (the Gloomwood): point at the nearest live enemy of that type in it, once the player is inside

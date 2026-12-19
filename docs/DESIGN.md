@@ -142,6 +142,20 @@ north road, river trolls on Mossback Bridge, goblin raiders, firecallers and a w
 bolts now come in three looks (`boltLook`: frost, arrow, fire). Side quests from Corin and Ada, river fish (`river`
 in `fishing.json`) and troll-hide armour. Nothing new is saved, so the save version is unchanged.
 
+v0.26 is the first time-limited event, the Frostfair (winter 2026, through New Year's Day). Events are listed in
+`src/data/events.ts` (`FESTIVALS`, start and end as local dates, inclusive) and judged once at start-up from the
+player's clock (`?festival=on|off` overrides it, for tests). Any place, spawn, NPC or quest can carry `event`: while
+the event is off, its places and spawns are dropped at data load, its NPCs are not made, and its quests are not offered
+(`syncFestivalQuests()` drops unfinished ones and starts the event's invite quest when it is on). The look is in
+`src/world/festive.ts`: light strings (all bulbs one instanced mesh that twinkles), a festival tree in Ashvale and one
+at the fair (stars hidden until The Stolen Star is done), snowmen, falling snow over Ashvale and the fair. The fair
+(kind `frostfair`, west of Ashvale): Merriwen's stall (station `frostfair`, festival gear for Frostfair tokens) and
+Jory's Snowball Toss range (`src/game/snowball.ts`: a 40 s round from a fixed mark, A/D or mouse to aim, snowmen
+targets, gold ones worth 3; tokens for 8/15/22 points, the champion's ribbon at 20). Gift-snatcher goblins (a `hat` on
+the goblin body plan) and the boss Old Grumblesnow in his hollow (kind `snowden`). Quests: The Frostfair (invite),
+Gift-snatchers, Lost Gifts, Snowball Champion, The Stolen Star. Nothing new is saved, so the save version is unchanged;
+tokens and gear stay in the bag after the event.
+
 v0.22 fills the north bank: Weirford (kind `hamlet`, a fast-travel fishing hamlet west of Mossback Bridge, with Nell the
 Ferrywoman's shop and cooking fire and Old Hob), the Old Mill (kind `watermill`, a ruin with a turning water wheel:
 `spinners` in `structures.ts`) and the Sunken Chapel (kind `chapel`) in the eastern hills, whose crypt is the dungeon
@@ -271,7 +285,7 @@ Each phase should leave the game playable.
 - [x] Fishing and cooking (v0.13)
 - [x] Horses: wild herds, taming, riding, coats and star stats, stables near Ashvale and Fernhold (v0.14)
 - [x] Horse races at both stables, with rival riders, prizes, rosettes and best times (v0.15)
-- [ ] More activities (ideas: a fish collection log, card or dice game at the tavern, archery contest)
+- [ ] More activities (ideas: a fish collection log, card or dice game at the tavern, archery contest; done: Snowball Toss, v0.26, festival only)
 
 ### Phase 8: Act 2, the Frozen Highlands
 
@@ -313,6 +327,7 @@ playable:
     bag category tabs
   - [x] v0.25 Embers in the Gloom: the Cinder camp warren and its boss, cinder flingers, the Pilgrims' Rest and Brother
     Wendel, Brother Cedd's roll, healing the Gloomwood
+  - [x] v0.26 The Frostfair: the first limited-time event (winter 2026), see above
   - [ ] Next: the south side of the river, a new region, or a polish pass from the owner's playtest notes
 
 Act 2 story (draft): after Vael falls, snow starts falling in summer. Iselde suspects Vael did not wake on its own: someone

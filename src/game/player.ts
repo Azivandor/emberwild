@@ -19,6 +19,7 @@ import { dressCharacter } from './equipment';
 import { damageTaken, maxHp, maxMp, state } from './state';
 import { coldSpeed } from './cold';
 import { riderHorse, rideStep, taming } from './horses';
+import { snowball } from './snowball';
 
 export const SPAWN_POINT = { x: 2, z: 9 };
 
@@ -135,7 +136,7 @@ export function updatePlayer(dt: number): void {
   fwd.set(-Math.sin(cam.yaw), 0, -Math.cos(cam.yaw));
   right.set(Math.cos(cam.yaw), 0, -Math.sin(cam.yaw));
   let ix = 0, iz = 0;
-  if (!state.dialog) {
+  if (!state.dialog && !snowball.on) {
     const f = (keys.KeyW ? 1 : 0) - (keys.KeyS ? 1 : 0), s = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0);
     ix = fwd.x * f + right.x * s; iz = fwd.z * f + right.z * s;
     if (keys.ArrowLeft) cam.yaw += dt * 2;
@@ -168,7 +169,7 @@ export function updatePlayer(dt: number): void {
 
   // jump and gravity
   const ground = groundAt(player.pos.x, player.pos.z);
-  if (keys.Space && player.onGround && !state.dialog) { player.vy = 9; player.onGround = false; }
+  if (keys.Space && player.onGround && !state.dialog && !snowball.on) { player.vy = 9; player.onGround = false; }
   player.vy -= 26 * dt;
   player.pos.y += player.vy * dt;
   if (player.pos.y <= ground) { player.pos.y = ground; player.vy = 0; player.onGround = true; }

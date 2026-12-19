@@ -1,5 +1,41 @@
 [
   {
+    "version": "0.26.0",
+    "title": "The Frostfair",
+    "intro": "Winter has come to Ashvale, and so has the fair. It's here only until the end of New Year's Day, so come and see it while it lasts!",
+    "sections": [
+      {
+        "heading": "Ashvale lit up",
+        "items": [
+          "Strings of coloured lights twinkle over the square, a great festival tree stands by the houses, snowmen have appeared, and snow is falling over the village.",
+          "Look at the tree at night. Something seems to be missing from the top..."
+        ]
+      },
+      {
+        "heading": "The Frostfair",
+        "items": [
+          "A winter fair has set up just **west of Ashvale**, with a festival stall, a bonfire and another decorated tree. Find it on your map.",
+          "**Snowball Toss**: step up to the range and knock down as many snowmen as you can in 40 seconds. Aim with A/D or the mouse, throw with E, Space or a click. Golden snowmen are worth more. Good scores win festival tokens, and a really good one wins something special.",
+          "Festival quests: goblins in little red hats are sneaking round the fields stealing people's gifts, and they may not be working alone."
+        ]
+      },
+      {
+        "heading": "Limited festival gear",
+        "items": [
+          "Earn **Frostfair tokens** from quests, the snowball range and the gift-snatchers, and spend them at the stall.",
+          "Six festival-only pieces: a red hat, a fur-trimmed green coat, a blade of ice, a star-topped staff, a holly shield and a silver sleigh bell, plus gingerbread and hot cider.",
+          "These won't be offered again once the fair is over, but anything you get is yours to keep."
+        ]
+      },
+      {
+        "heading": "When it ends",
+        "items": [
+          "The fair, its quests and the festive decorations leave after **New Year's Day**. Spend your tokens before then, because the stall goes with the fair. Any festival gear you've bought is yours to keep."
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.25.0",
     "title": "Embers in the Gloom",
     "intro": "The last big piece of the Gloomwood: the imps' camp grows teeth, and someone has come home to the Hollow Shrine.",

@@ -1,5 +1,4 @@
-import { QUESTS, TREASURE } from '../data';
-import { npcById } from '../game/npcs';
+import { NPCS, QUESTS, TREASURE } from '../data';
 import { questLine } from '../game/quests';
 import { state } from '../game/state';
 import { foundPages, setPages } from '../game/treasure';
@@ -42,7 +41,7 @@ export function renderJournal(): void {
       head.append(el('span', 'jk', q.main ? 'Main quest' : 'Side quest'));
       row.append(head);
       if (!finished) row.append(el('div', 'jx', questLine(id)));
-      else row.append(el('div', 'jx', `Given by ${npcById(q.giver).def.name}.`));
+      else row.append(el('div', 'jx', `Given by ${NPCS[q.giver]?.name ?? 'someone'}.`));
       list.append(row);
     }
   };

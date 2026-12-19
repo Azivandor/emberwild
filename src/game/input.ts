@@ -16,6 +16,7 @@ import { closeJournal, journalOpen, openJournal } from '../ui/journal';
 import { closeMap, mapOpen, openMap } from '../ui/worldmap';
 import { useItem } from './items';
 import { keys } from './keys';
+import { aimSnowball, endSnowball, snowball, throwSnowball } from './snowball';
 import { nearestNpc } from './npcs';
 import { player } from './player';
 import { talkTo } from './quests';
@@ -79,6 +80,11 @@ export function initInput(): void {
       return;
     }
     keys[e.code] = true;
+    if (snowball.on) { // Snowball Toss: throw, or Esc to give up; everything else is ignored
+      if (e.code === 'Escape') endSnowball(true);
+      else if (['KeyE', 'Space', 'KeyJ', 'Enter'].includes(e.code)) throwSnowball();
+      return;
+    }
     if (state.dialog) {
       const n = e.code.startsWith('Digit') ? Number(e.code.slice(5)) - 1 : -1;
       if (n >= 0) choose(n);
@@ -113,6 +119,7 @@ export function initInput(): void {
     if (!state.started || state.paused) return;
     initAudio();
     if (state.dialog) { advanceDialog(); return; }
+    if (snowball.on) { if (e.button === 0) throwSnowball(); return; }
     const locked = document.pointerLockElement === canvas;
     if (e.button === 0) {
       if (!locked) {
@@ -126,6 +133,7 @@ export function initInput(): void {
   });
   addEventListener('mouseup', e => { if (e.button === 2) cam.drag = false; });
   addEventListener('mousemove', e => {
+    if ((document.pointerLockElement === canvas || cam.drag) && snowball.on) { aimSnowball(-e.movementX * 0.0035); return; }
     if (document.pointerLockElement === canvas || cam.drag) {
       cam.yaw -= e.movementX * 0.0035;
       addPitch(e.movementY * 0.003);

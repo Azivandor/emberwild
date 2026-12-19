@@ -28,7 +28,7 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
 (async () => {
   if (!fs.existsSync(path.join(DIST, 'index.html'))) { console.error('dist/ missing: run npm run build first'); process.exit(1); }
   const srv = await serve();
-  const url = `http://localhost:${srv.address().port}/`;
+  const url = `http://localhost:${srv.address().port}/?festival=on`; // the winter festival forced on, whatever the date
   const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
   const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
   const errors = [];
@@ -518,6 +518,41 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
     for (let i = 1; i <= 4; i++) { await g(id => window.__game.openTreasure(id), 'roll_' + i); await closeDialogs(); }
     await talkAll('wendel');
     check(await quest('cedds_roll') === 'done' && await g(() => window.__game.state.inventory.cedds_beads === 1), "Cedd's roll found, and Wendel gives you his prayer beads");
+
+    // --- The Frostfair (winter festival) ---
+    check(await g(() => { const G = window.__game; return G.eventOn('winter2026') && !!G.PLACES.frostfair && !!G.PLACES.grumbleDen && G.enemies.filter(e => e.type === 'gift_goblin').length >= 8 && G.enemies.some(e => e.type === 'grumblesnow'); }), 'the Frostfair, gift-snatchers and their master are out while the festival is on');
+    check(await g(() => { const G = window.__game; return G.festivalOnDate('winter2026', '2026-12-31') && G.festivalOnDate('winter2026', '2027-01-01') && !G.festivalOnDate('winter2026', '2027-01-02') && !G.festivalOnDate('winter2026', '2026-11-30'); }), "the festival ends after New Year's Day");
+    await g(() => { const G = window.__game; if (G.horses.mounted()) G.horses.dismount(); G.state.indoors = null; G.player.pos.set(-74, G.heightAt(-74, 30), 30); });
+    check(await quest('frostfair_invite') === 'active', 'the Frostfair invitation starts by itself');
+    await talkAll('merriwen');
+    check(await quest('frostfair_invite') === 'done' && await g(() => window.__game.state.inventory.frost_token >= 2), 'Merriwen welcomes you with festival tokens');
+    await g(() => window.__game.talkTo('merriwen')); await pick('Anything I can'); await pick('I will do it'); await closeDialogs();
+    await kill('gift_goblin', 6);
+    await talkAll('merriwen');
+    check(await quest('gift_snatchers') === 'done', 'six gift-snatchers chased off');
+    await g(() => window.__game.talkTo('merriwen')); await pick('Where is the star'); await pick('I will do it'); await closeDialogs();
+    check(await quest('the_stolen_star') === 'active' && !(await g(() => window.__game.starsShown())), 'the festival trees stand without their stars');
+    await kill('grumblesnow', 1);
+    await talkAll('merriwen');
+    await page.waitForTimeout(300);
+    check(await quest('the_stolen_star') === 'done' && await g(() => window.__game.starsShown()), 'the star is won back and shines on the trees again');
+    await g(() => { const G = window.__game; G.state.inventory.frost_token = 20; G.talkTo('merriwen'); }); await pick('Show me the stall');
+    check((await page.textContent('#craftName')) === "Merriwen's festival stall" && await g(() => window.__game.craft('icicle_blade') && window.__game.state.inventory.icicle_blade === 1 && window.__game.state.inventory.frost_token === 6), 'tokens buy an icicle blade at the stall');
+    await page.keyboard.press('Escape'); await page.waitForTimeout(200);
+    await g(() => window.__game.talkTo('jory')); await pick('Is there a prize'); await pick('I will do it'); await closeDialogs();
+    await g(() => window.__game.talkTo('jory')); await pick('Play Snowball'); await pick('Let me at them');
+    await page.waitForTimeout(300);
+    check(await g(() => { const G = window.__game, s = G.snowball.state; return s.on && Math.hypot(G.player.pos.x - s.x, G.player.pos.z - s.z) < 1; }) && await page.isVisible('#snowbar'), 'Jory starts a round of Snowball Toss on the mark');
+    await page.waitForFunction(() => window.__game.snowball.debug.targets.some(t => t.up), null, { timeout: 30000 }).catch(() => {});
+    check(await g(() => window.__game.snowball.debug.targets.some(t => t.up && t.g.visible)), 'snowman targets pop up on the range');
+    const thrown = await g(() => { const G = window.__game; G.snowball.state.cool = 0; G.snowball.throw(); return G.snowball.state.throws; });
+    check(thrown === 1 && await g(() => window.__game.snowball.debug.balls.some(b => b.live && b.m.visible)), 'a snowball flies');
+    await g(() => { const G = window.__game; G.snowball.state.score = 24; G.snowball.end(false); });
+    await page.waitForTimeout(200); await closeDialogs();
+    check(await g(() => { const G = window.__game; return !G.snowball.state.on && G.state.inventory.frost_token === 9; }) && !(await page.isVisible('#snowbar')), 'a top score wins three tokens');
+    check(await quest('snowball_champion') === 'ready', "twenty points win the champion's ribbon");
+    await talkAll('jory');
+    check(await quest('snowball_champion') === 'done', 'Jory names you Snowball Champion');
     await g(hp => { window.__game.state.hp = hp; }, hpBefore);
 
 
@@ -1024,6 +1059,13 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
     await shot('11-journal');
     await page.keyboard.press('Escape');
     check(!(await page.isVisible('#journal')), 'Esc closes the journal');
+
+    // --- After the festival: the game still loads, with no festival left and unfinished festival quests dropped ---
+    await g(() => { const G = window.__game; G.state.quests.lost_gifts = { status: 'active', progress: 1 }; G.state.quests.the_stolen_star = { status: 'done', progress: 1 }; G.state.inventory.icicle_blade = 1; G.writeSave(); });
+    await page.goto(url.replace('festival=on', 'festival=off')); await waitReady();
+    check(await g(() => { const G = window.__game; return !G.eventOn('winter2026') && !G.PLACES.frostfair && !G.enemies.some(e => e.type === 'gift_goblin' || e.type === 'grumblesnow'); }), 'once the festival is over, the fair and its monsters are gone');
+    await g(() => window.__game.closeUpdates()); await page.click('#btnContinue'); await page.waitForTimeout(1000);
+    check(await g(() => { const G = window.__game; return !G.state.quests.lost_gifts && G.state.quests.the_stolen_star?.status === 'done' && G.state.inventory.icicle_blade === 1; }), 'an unfinished festival quest is dropped; finished ones and festival gear are kept');
   } catch (e) {
     check(false, 'unexpected exception: ' + e.message);
   }

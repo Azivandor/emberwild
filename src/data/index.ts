@@ -19,6 +19,7 @@ import fishingJson from './fishing.json';
 import buildingJson from './building.json';
 import horsesJson from './horses.json';
 import coursesJson from './courses.json';
+import { eventOn } from './events';
 import type { SpellDef, ClassDef, CoursesFile, EnemyDef, FishingFile, GatheringFile, HorsesFile, ItemDef, PieceDef, LootTable, RecipeFile, ModelDef, NpcDef, PlaceDef, QuestFile, RaceDef, RiverDef, RoadDef, ShopDef, SpawnDef, TreasureFile } from './types';
 
 export const PLACES = placesJson as Record<string, PlaceDef>;
@@ -27,6 +28,11 @@ export const SPAWNS = spawnsJson as SpawnDef[];
 /** Ids of the rooms built in world/interiors.ts (DEFS there), for checking `room` references in the data. */
 export const ROOM_IDS = ['tavern', 'smithy', 'store', 'inn', 'keep', 'barrow', 'lodge', 'grotto', 'mine', 'deepmine', 'spire', 'spirestair', 'spirecrown', 'chapel', 'hut', 'rootdeep'];
 export const NPCS = npcsJson as Record<string, NpcDef>;
+// festival places and monsters (data/events.ts) are left out entirely while their festival is off
+/** Every place in places.json, including those of events that are off (quests of those events may name them). */
+const ALL_PLACES = new Set(Object.keys(PLACES));
+for (const [k, p] of Object.entries(PLACES)) if (!eventOn(p.event)) delete PLACES[k];
+for (let i = SPAWNS.length - 1; i >= 0; i--) if (!eventOn(SPAWNS[i].event)) SPAWNS.splice(i, 1);
 export const ITEMS = itemsJson as unknown as Record<string, ItemDef>;
 export const QUESTS = questsJson as unknown as QuestFile;
 export const MODELS = modelsJson as Record<string, ModelDef>;
@@ -103,11 +109,11 @@ export function validateData(): void {
     if (q.side && !NPCS[q.giver]?.menu?.some(m => m.quest === id)) errors.push(`quests.${id}: side quest not offered in ${q.giver}'s menu`);
     if (q.objective.type === 'kill' && !ENEMIES[q.objective.enemy]) errors.push(`quests.${id}: unknown enemy "${q.objective.enemy}"`);
     if (q.objective.type === 'talk' && !NPCS[q.objective.npc]) errors.push(`quests.${id}: unknown npc "${q.objective.npc}"`);
-    if (q.objective.type === 'visit' && !PLACES[q.objective.place]) errors.push(`quests.${id}: unknown place "${q.objective.place}"`);
+    if (q.objective.type === 'visit' && !ALL_PLACES.has(q.objective.place)) errors.push(`quests.${id}: unknown place "${q.objective.place}"`);
     if (q.objective.type === 'light' && q.objective.count > Object.keys(TREASURE.lanterns ?? {}).length) errors.push(`quests.${id}: more lanterns than there are`);
     if (q.objective.type === 'visit' && !q.speaker) errors.push(`quests.${id}: a visit quest needs a speaker`);
     if (q.objective.type === 'visit' && q.objective.take && !ITEMS[q.objective.take]) errors.push(`quests.${id}: unknown item "${q.objective.take}"`);
-    for (const p of q.marker?.places ?? []) if (!PLACES[p]) errors.push(`quests.${id}: unknown marker place "${p}"`);
+    for (const p of q.marker?.places ?? []) if (!ALL_PLACES.has(p)) errors.push(`quests.${id}: unknown marker place "${p}"`);
     for (const it of Object.keys(q.reward?.items ?? {})) if (!ITEMS[it]) errors.push(`quests.${id}: unknown reward item "${it}"`);
   }
   for (const [id, r] of Object.entries(RECIPES.recipes)) {

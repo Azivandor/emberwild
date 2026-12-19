@@ -546,5 +546,31 @@
     },
     "mapLabel": true,
     "discover": 40
+  },
+  "frostfair": {
+    "name": "The Frostfair",
+    "kind": "frostfair",
+    "x": -74,
+    "z": 24,
+    "flat": {
+      "r": 16,
+      "R": 28,
+      "h": 1.5
+    },
+    "mapLabel": true,
+    "discover": 45,
+    "event": "winter2026"
+  },
+  "grumbleDen": {
+    "name": "Grumblesnow's hollow",
+    "kind": "snowden",
+    "x": -115,
+    "z": 0,
+    "flat": {
+      "r": 9,
+      "R": 18,
+      "h": 3.6
+    },
+    "event": "winter2026"
   }
 }

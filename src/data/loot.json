@@ -48,5 +48,7 @@
   "rotwood": {"rolls": 1, "chance": 0.85, "entries": [{"item": "heartwood", "weight": 60}, {"item": "amber_sap", "weight": 16}, {"item": "potion", "weight": 12}, {"item": "greater_potion", "weight": 4}, {"item": "barkhide_vest", "weight": 2}]},
   "gnarlbark": {"rolls": 2, "chance": 1, "guaranteed": ["elderwood_maul"], "entries": [{"item": "sapstone", "weight": 3}, {"item": "barkhide_vest", "weight": 2}, {"item": "greater_potion", "weight": 3}, {"item": "amber_sap", "weight": 3}]},
   "cinder_flinger": {"rolls": 1, "chance": 0.55, "entries": [{"item": "potion", "weight": 30}, {"item": "mana_potion", "weight": 22}, {"item": "caged_cinder", "weight": 6}, {"item": "ember_wand", "weight": 3}, {"item": "tome_flame_wave", "weight": 3}]},
-  "smoulder": {"rolls": 2, "chance": 1, "guaranteed": ["hoardfire_brand"], "entries": [{"item": "imp_horn_cap", "weight": 3}, {"item": "caged_cinder", "weight": 3}, {"item": "greater_potion", "weight": 3}, {"item": "ember_amulet", "weight": 2}]}
+  "smoulder": {"rolls": 2, "chance": 1, "guaranteed": ["hoardfire_brand"], "entries": [{"item": "imp_horn_cap", "weight": 3}, {"item": "caged_cinder", "weight": 3}, {"item": "greater_potion", "weight": 3}, {"item": "ember_amulet", "weight": 2}]},
+  "gift_goblin": {"rolls": 1, "chance": 0.55, "entries": [{"item": "frost_token", "weight": 40}, {"item": "gingerbread", "weight": 30}, {"item": "potion", "weight": 30}]},
+  "grumblesnow": {"rolls": 2, "chance": 1, "guaranteed": ["frost_token"], "entries": [{"item": "frost_token", "weight": 4}, {"item": "gingerbread", "weight": 3}, {"item": "greater_potion", "weight": 2}]}
 }

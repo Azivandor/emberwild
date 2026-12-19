@@ -19,6 +19,8 @@ export interface PlaceDef {
   wide?: boolean;
   style?: 'stone' | 'wood';
   camp?: 'tollmen' | 'trolls' | 'goblins';
+  /** Only while this festival is on (data/events.ts); otherwise the place is not there at all. */
+  event?: string;
 }
 
 /** A river (rivers.json): a chain of [x, z] points carved into the terrain, `width` metres of deep water each side of the line. */
@@ -81,6 +83,8 @@ export interface SpawnDef {
   count?: number;
   radius?: number;
   unique?: string;
+  /** Only while this festival is on (data/events.ts). */
+  event?: string;
 }
 
 export interface NpcDef {
@@ -91,13 +95,15 @@ export interface NpcDef {
   idle: string[];
   /** Dialogue choices after the greeting. */
   menu?: MenuOption[];
+  /** Only while this festival is on (data/events.ts). */
+  event?: string;
 }
 
 /** One dialogue choice: say more lines, open a shop, rest at the inn (cost in gold), offer a side quest, or open a crafting station. */
 /** Building (building.json): pieces snap to a 4 m grid: a whole cell (floor, roof), a cell's edge (walls, fences) or a 1 m spot (furniture). */
 export interface PieceDef { name: string; icon: string; slot: 'cell' | 'edge' | 'roof' | 'free'; cost: Record<string, number>; desc?: string }
 
-export interface MenuOption { label: string; say?: string[]; shop?: string; rest?: number; quest?: string; craft?: string; stable?: boolean; race?: boolean }
+export interface MenuOption { label: string; say?: string[]; shop?: string; rest?: number; quest?: string; craft?: string; stable?: boolean; race?: boolean; snowball?: boolean }
 
 export interface ShopDef { name: string; greeting: string; stock: string[] }
 
@@ -236,6 +242,8 @@ export interface QuestDef {
   /** No hand-in: once the objective is met, the quest completes where the player is, its `complete` lines said by `speaker`. */
   speaker?: string;
   finale?: { toast: string; subtitle: string; title: string; text: string };
+  /** A festival quest: offered only while the festival is on (data/events.ts); unfinished ones are dropped once it ends. */
+  event?: string;
 }
 
 export interface QuestFile { start: string[]; newGameItems: Record<string, number>; quests: Record<string, QuestDef> }

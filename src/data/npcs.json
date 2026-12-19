@@ -926,5 +926,70 @@
         "shop": "wendel"
       }
     ]
+  },
+  "merriwen": {
+    "name": "Merriwen the Fairkeeper",
+    "model": "npc_fairkeeper",
+    "x": -75,
+    "z": 33.2,
+    "facing": 3.14,
+    "event": "winter2026",
+    "idle": [
+      "Welcome, welcome! Mind the snowmen, they bite. No, they don't. Probably.",
+      "Have you tried the gingerbread? I made the swords extra sharp."
+    ],
+    "menu": [
+      {
+        "label": "What is the Frostfair?",
+        "say": [
+          "Every year when the nights are longest, we bring the fair to Ashvale: lights, songs, games, and far too much gingerbread.",
+          "It packs up after the first day of the new year, so make the most of it! Everything at my stall is made for this fair alone."
+        ]
+      },
+      {
+        "label": "Anything I can help with?",
+        "quest": "gift_snatchers"
+      },
+      {
+        "label": "Seen any lost gifts?",
+        "quest": "lost_gifts"
+      },
+      {
+        "label": "Where is the star from the tree?",
+        "quest": "the_stolen_star"
+      },
+      {
+        "label": "Show me the stall",
+        "craft": "frostfair"
+      }
+    ]
+  },
+  "jory": {
+    "name": "Jory of the Snowball Range",
+    "model": "npc_rangekeeper",
+    "x": -67.5,
+    "z": 22.5,
+    "facing": -2.84,
+    "event": "winter2026",
+    "idle": [
+      "Step up, step up! Forty seconds, all the snowballs you can throw!",
+      "I built every one of those snowmen myself. Knock 'em down, I'll build 'em up."
+    ],
+    "menu": [
+      {
+        "label": "Play Snowball Toss",
+        "snowball": true
+      },
+      {
+        "label": "Is there a prize for the best?",
+        "quest": "snowball_champion"
+      },
+      {
+        "label": "Who are you?",
+        "say": [
+          "Jory! I keep the range. Every winter I build sixty snowmen, and every winter folk throw snowballs at them. It's a good life."
+        ]
+      }
+    ]
   }
 }

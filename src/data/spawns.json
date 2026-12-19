@@ -935,5 +935,45 @@
     "z": 290,
     "count": 2,
     "radius": 4
+  },
+  {
+    "enemy": "gift_goblin",
+    "x": 60,
+    "z": -30,
+    "count": 3,
+    "radius": 4,
+    "event": "winter2026"
+  },
+  {
+    "enemy": "gift_goblin",
+    "x": 80,
+    "z": 10,
+    "count": 2,
+    "radius": 3,
+    "event": "winter2026"
+  },
+  {
+    "enemy": "gift_goblin",
+    "x": -100,
+    "z": 10,
+    "count": 3,
+    "radius": 4,
+    "event": "winter2026"
+  },
+  {
+    "enemy": "gift_goblin",
+    "x": -55,
+    "z": -40,
+    "count": 2,
+    "radius": 3,
+    "event": "winter2026"
+  },
+  {
+    "enemy": "grumblesnow",
+    "place": "grumbleDen",
+    "dx": 2,
+    "dz": -2,
+    "unique": "grumblesnow",
+    "event": "winter2026"
   }
 ]

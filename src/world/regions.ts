@@ -3,6 +3,7 @@ import { hemi, scene, sun } from '../engine/renderer';
 import { cold } from '../game/cold';
 import { state } from '../game/state';
 import { frostAt, gloomAt, heightAt } from './terrain';
+import { festiveSnowAt } from './festive';
 
 /**
  * The look of special regions, applied after the day/night update each frame.
@@ -46,12 +47,14 @@ const snow = new THREE.Points(flakeGeo, flakeMat);
 snow.frustumCulled = false;
 scene.add(snow);
 export const frostLevel = () => f;
-let windX = 0;
+let windX = 0, fs = 0;
 
 function applyFrost(x: number, z: number, dt: number): void {
   const target = state.indoors ? 0 : frostAt(x, z);
   f += (target - f) * Math.min(1, dt * 1.2);
-  snow.visible = f > 0.02;
+  // the winter festival: light snow over Ashvale and the Frostfair (no fog or chill, just the flakes)
+  fs += ((state.indoors ? 0 : festiveSnowAt(x, z)) - fs) * Math.min(1, dt * 1.2);
+  snow.visible = f > 0.02 || fs > 0.02;
   if (!snow.visible) return;
   // a blizzard: the world closes in to a white blur, and the snow races sideways on the wind
   const b = cold.blizzard * f;
@@ -61,7 +64,7 @@ function applyFrost(x: number, z: number, dt: number): void {
   fog.color.lerp(FROST_FOG, f * 0.55 + b * 0.35);
   sun.intensity *= (1 - f * 0.12) * (1 - b * 0.4);
   hemi.color.lerp(FROST_SKY, f * 0.4);
-  flakeMat.opacity = f * 0.9;
+  flakeMat.opacity = Math.max(f * 0.9, fs * 0.75);
   flakeMat.size = 0.14 + b * 0.1;
   const t = state.time, h = SNOW_BOX / 2, base = heightAt(x, z) - 4, wind = 0.7 + b * 9;
   windX += dt * wind; // wind carries the whole pattern; kept as a sum so it doesn't jump when the wind changes

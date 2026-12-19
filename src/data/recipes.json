@@ -27,6 +27,10 @@
     "woodwork": {
       "name": "Osric's woodwork",
       "greeting": "Heartwood's the best timber there is, once it stops walking about. Bring me some and I'll make you something."
+    },
+    "frostfair": {
+      "name": "Merriwen's festival stall",
+      "greeting": "Tokens, not gold, this time of year! Everything here is made for the Frostfair, and once the fair packs up, that's that."
     }
   },
   "recipes": {
@@ -351,6 +355,54 @@
         "deer_hide": 2
       },
       "gold": 70
+    },
+    "gingerbread": {
+      "station": "frostfair",
+      "needs": {
+        "frost_token": 1
+      }
+    },
+    "spiced_cider": {
+      "station": "frostfair",
+      "needs": {
+        "frost_token": 1
+      }
+    },
+    "snowberry_cap": {
+      "station": "frostfair",
+      "needs": {
+        "frost_token": 6
+      }
+    },
+    "sleigh_bell": {
+      "station": "frostfair",
+      "needs": {
+        "frost_token": 8
+      }
+    },
+    "hollyberry_shield": {
+      "station": "frostfair",
+      "needs": {
+        "frost_token": 10
+      }
+    },
+    "evergreen_coat": {
+      "station": "frostfair",
+      "needs": {
+        "frost_token": 12
+      }
+    },
+    "icicle_blade": {
+      "station": "frostfair",
+      "needs": {
+        "frost_token": 14
+      }
+    },
+    "starlight_staff": {
+      "station": "frostfair",
+      "needs": {
+        "frost_token": 14
+      }
     }
   }
 }

@@ -928,5 +928,52 @@
       "Knife",
       "Throwable"
     ]
+  },
+  "gift_goblin": {
+    "proc": "goblin",
+    "profile": "creature",
+    "scale": 1,
+    "params": {
+      "skin": "#7aa046",
+      "cloth": "#b8303a",
+      "leather": "#f0ece4",
+      "eyes": "#ffd23a",
+      "hat": "#c8303a",
+      "weapon": "club"
+    }
+  },
+  "grumblesnow": {
+    "file": "quaternius/Yeti.glb",
+    "profile": "quaternius",
+    "scale": 1.5,
+    "tint": "#f4f8ff",
+    "animSpeed": 0.85
+  },
+  "npc_fairkeeper": {
+    "file": "kaykit/Mage.glb",
+    "clips": "kaykit/anims.glb",
+    "profile": "kaykit",
+    "scale": 0.86,
+    "tint": "#f0a0a0",
+    "hide": [
+      "Spellbook",
+      "Spellbook_open",
+      "1H_Wand",
+      "2H_Staff"
+    ]
+  },
+  "npc_rangekeeper": {
+    "file": "kaykit/Rogue_Hooded.glb",
+    "clips": "kaykit/anims.glb",
+    "profile": "kaykit",
+    "scale": 0.9,
+    "tint": "#e8eef4",
+    "hide": [
+      "Knife_Offhand",
+      "1H_Crossbow",
+      "2H_Crossbow",
+      "Knife",
+      "Throwable"
+    ]
   }
 }
